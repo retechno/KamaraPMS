@@ -8156,7 +8156,7 @@ export const en = {
     COMPANY_INACTIVE: 'The company is inactive.',
     COMPANY_NOT_FOUND: 'The company does not exist in this property.',
     CONFLICT: 'The change conflicts with an existing record.',
-    CORRECTION_REQUIRES_ADJUSTMENT: 'Only a receipt taken on the current business date can be voided.',
+    CORRECTION_REQUIRES_ADJUSTMENT: 'Only a transaction of the current business date can be cancelled.',
     CREDIT_LIMIT_EXCEEDED: 'The transfer would take the company above its credit limit.',
     CURRENCY_LOCKED: 'The property currency cannot change once the property has financial records.',
     DUPLICATE: 'This record already exists.',
@@ -8539,6 +8539,14 @@ export const en = {
     CONFIRMATION_MISMATCH: 'The code you typed is not the code of this tenant.',
     TENANT_ALREADY_SUSPENDED: 'The tenant is already suspended.',
     TENANT_NOT_SUSPENDED: 'The tenant is not suspended.',
+  },
+  // The sentence of an error code by what it names (the server's context.subject), when one code covers several things.
+  errorSubjects: {
+    CORRECTION_REQUIRES_ADJUSTMENT: {
+      CHARGE: 'Only a charge posted on the current business date can be reversed. Correct a charge of an earlier day with an adjustment.',
+      PAYMENT: 'Only a payment of the current business date can be voided. For a payment of an earlier day, use a refund.',
+      RECEIPT: 'Only a receipt taken on the current business date can be voided.',
+    },
   },
   fieldErrors: {
     DEPARTMENT_REQUIRED: 'A department is required: the account needs one and has no default.',

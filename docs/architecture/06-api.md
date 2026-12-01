@@ -614,7 +614,7 @@ Applies to: `POST {P}/folios/{id}/adjustments`, `POST {P}/folio-items/{id}/rever
 - **Never stored:** the password is not logged, not audited and not echoed back. Only the approver's user id is recorded.
 - **Recorded:** `approved_by` (NOT NULL, added by the M9 migration) on the correcting row: REVERSAL and ADJUSTMENT `folio_items`, VOIDED payments and REFUND payments. The audit entry carries `actor` and `approved_by` (equal when self-approved).
 - **Replays:** an `Idempotency-Key` replay returns the stored result and does not ask for approval again.
-- **Correction routes by date:** same business date → void (payments) or reversal (charges); an earlier date → an ADJUSTMENT or a REFUND posted on the current business date. A void or reversal of an earlier date is 409 `CORRECTION_REQUIRES_ADJUSTMENT`. Nothing is ever back-posted.
+- **Correction routes by date:** same business date → void (payments) or reversal (charges); an earlier date → an ADJUSTMENT or a REFUND posted on the current business date. A void or reversal of an earlier date is 409 `CORRECTION_REQUIRES_ADJUSTMENT`, with `context.subject` naming what was refused (`CHARGE`, `PAYMENT`, or `RECEIPT` for a city ledger receipt) so the screen can say it. Nothing is ever back-posted.
 
 ## 17. Companies, groups and the city ledger (after M15)
 Errors and conventions are as everywhere. Permissions: `company.manage`, `group.manage`, `cityledger.read`, `cityledger.transfer`, `cityledger.receive`.

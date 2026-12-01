@@ -44,6 +44,20 @@ describe('toApiError', () => {
 })
 
 describe('ApiError in another language', () => {
+  it('names what could not be corrected after the day changed: a charge, a payment or a receipt (KD-08)', async () => {
+    const late = (subject?: string) => toApiError({ type: 't', title: 'T', status: 409, code: 'CORRECTION_REQUIRES_ADJUSTMENT', detail: 'server', context: { business_date: '2026-10-01', ...(subject ? { subject } : {}) } }, 409)
+    try {
+      await setLocale('id')
+      expect(late('CHARGE').message).toBe('Hanya biaya yang diposting pada tanggal bisnis berjalan yang bisa di-reverse. Koreksi biaya hari sebelumnya dengan penyesuaian.')
+      expect(late('PAYMENT').message).toBe('Hanya pembayaran pada tanggal bisnis berjalan yang bisa di-void. Untuk pembayaran hari sebelumnya, pakai refund.')
+      expect(late('RECEIPT').message).toBe('Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan.')
+      // without a subject the code keeps its own sentence
+      expect(late().message).toBe('Hanya transaksi pada tanggal bisnis berjalan yang bisa dibatalkan.')
+    } finally {
+      await setLocale('en')
+    }
+  })
+
   const problem = (code: string, detail: string) => toApiError({ type: 't', title: 'T', status: 409, code, detail, errors: [{ field: 'room', code: 'REQUIRED', message: 'room is required' }] }, 409)
 
   it('keeps the server sentence in English and speaks Indonesian when the language has a text for the code', async () => {

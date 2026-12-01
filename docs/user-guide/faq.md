@@ -171,9 +171,9 @@ Folio hanya bisa ditambah, tidak bisa dihapus. Biaya yang salah hari ini dibalik
 **Reverse** hanya ada untuk biaya dan penyesuaian yang diposting pada tanggal bisnis hari ini. Untuk biaya kemarin, pakai **Penyesuaian**.
 → [Mengoreksi biaya: reverse dan penyesuaian](03-kasir-dan-pembayaran/reverse-dan-penyesuaian.md)
 
-### Saat membalik biaya kemarin, muncul pesan "Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan." Kenapa menyebut tanda terima?
+### Saat membalik biaya kemarin, muncul pesan "Hanya biaya yang diposting pada tanggal bisnis berjalan yang bisa di-reverse." Kenapa?
 
-Pesan ini muncul kalau layar belum dimuat ulang setelah audit malam (kendala yang diketahui). Yang ditolak sebenarnya biaya atau pembayaran dari hari sebelumnya. Muat ulang halaman folio, lalu koreksi biayanya dengan **Penyesuaian**. Untuk pembayaran kemarin, pakai refund (lihat [Void dan refund](03-kasir-dan-pembayaran/void-dan-refund.md)).
+Layar belum dimuat ulang setelah audit malam, sehingga tombol **Reverse** masih tampil untuk biaya yang sekarang sudah dari hari sebelumnya. Muat ulang halaman folio, lalu koreksi biayanya dengan **Penyesuaian**. Untuk pembayaran kemarin, pesannya "Hanya pembayaran pada tanggal bisnis berjalan yang bisa di-void.": pakai refund (lihat [Void dan refund](03-kasir-dan-pembayaran/void-dan-refund.md)).
 → [Mengoreksi biaya: reverse dan penyesuaian](03-kasir-dan-pembayaran/reverse-dan-penyesuaian.md)
 
 ### Saya salah memilih metode atau jumlah pembayaran. Bisakah diubah?

@@ -8153,7 +8153,7 @@ export const id: Messages = {
     COMPANY_INACTIVE: 'Perusahaan tidak aktif.',
     COMPANY_NOT_FOUND: 'Perusahaan tidak ditemukan di properti ini.',
     CONFLICT: 'Perubahan ini bertentangan dengan data yang sudah ada.',
-    CORRECTION_REQUIRES_ADJUSTMENT: 'Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan.',
+    CORRECTION_REQUIRES_ADJUSTMENT: 'Hanya transaksi pada tanggal bisnis berjalan yang bisa dibatalkan.',
     CREDIT_LIMIT_EXCEEDED: 'Pemindahan ini melampaui batas kredit perusahaan.',
     CURRENCY_LOCKED: 'Mata uang properti tidak bisa diubah setelah properti punya catatan keuangan.',
     DUPLICATE: 'Data ini sudah ada.',
@@ -8536,6 +8536,14 @@ export const id: Messages = {
     CONFIRMATION_MISMATCH: 'Kode yang Anda ketik bukan kode tenant ini.',
     TENANT_ALREADY_SUSPENDED: 'Tenant ini sudah ditangguhkan.',
     TENANT_NOT_SUSPENDED: 'Tenant ini tidak sedang ditangguhkan.',
+  },
+  // The sentence of an error code by what it names (the server's context.subject), when one code covers several things.
+  errorSubjects: {
+    CORRECTION_REQUIRES_ADJUSTMENT: {
+      CHARGE: 'Hanya biaya yang diposting pada tanggal bisnis berjalan yang bisa di-reverse. Koreksi biaya hari sebelumnya dengan penyesuaian.',
+      PAYMENT: 'Hanya pembayaran pada tanggal bisnis berjalan yang bisa di-void. Untuk pembayaran hari sebelumnya, pakai refund.',
+      RECEIPT: 'Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan.',
+    },
   },
   fieldErrors: {
     DEPARTMENT_REQUIRED: 'Departemen wajib: akun membutuhkannya dan tidak punya default.',

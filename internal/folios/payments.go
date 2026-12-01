@@ -493,7 +493,7 @@ func (s *Service) Void(ctx context.Context, propertyID, paymentID int64, in Corr
 			return apperr.Conflict("PAYMENT_ALREADY_VOIDED", "the payment is already voided")
 		case !pay.BusinessDate.Equal(day.BusinessDate):
 			return apperr.Conflict("CORRECTION_REQUIRES_ADJUSTMENT", "only a payment taken on the current business date can be voided: refund it instead").
-				WithContext("business_date", pay.BusinessDate)
+				WithContext("business_date", pay.BusinessDate).WithContext("subject", "PAYMENT")
 		}
 		sum, err := q.SumRefundsOf(ctx, foliosdb.SumRefundsOfParams{PropertyID: propertyID, PaymentID: &paymentID})
 		if err != nil {
