@@ -7041,6 +7041,8 @@ export const id: Messages = {
         above: 'Persetujuan: nominal {amount} di atas batas {limit}, perlu orang lain. Pengajuan menunggu sampai disetujui.',
         within: 'Persetujuan: nominal {amount} masih di bawah batas {limit}, bisa disetujui sendiri.',
         limit: 'Persetujuan: ada batas {limit}; nominalnya diketahui setelah pratinjau.',
+        distinctAdmin: 'Persetujuan: aturan meminta orang lain (nominal {amount}), tetapi sebagai administrator Anda boleh menyetujuinya sendiri: pelepasan langsung diposting, dan hal itu dicatat.',
+        aboveAdmin: 'Persetujuan: nominal {amount} di atas batas {limit} dan aturan meminta orang lain, tetapi sebagai administrator Anda boleh menyetujuinya sendiri: pelepasan langsung diposting, dan hal itu dicatat.',
       },
       vat: 'PPN penjualan aset tidak dihitung di sini: konsultasikan dengan konsultan pajak.', vatPkp: 'Properti ini PKP pada tanggal itu: PPN penjualan aset tidak dihitung di sini. Konsultasikan dengan konsultan pajak sebelum memposting.',
       fill: 'Isi harga dan akun penerima (atau alasan) untuk melihat pratinjau jurnal.', approveNeedsOther: 'Jumlah ini perlu persetujuan orang lain: ajukan pelepasan, lalu penyetuju memutuskannya di layar Pelepasan.', approveNow: 'Setujui sekarang', request: 'Ajukan pelepasan', confirm: 'Lepas aset',

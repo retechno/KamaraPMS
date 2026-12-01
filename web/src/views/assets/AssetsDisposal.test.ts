@@ -336,6 +336,22 @@ describe('the disposal of an asset', () => {
     expect(has('[data-testid=dispose-dialog]')).toBe(false)
   })
 
+  it('tells a tenant administrator that the disposal posts at once with their own approval, where the rule asks for someone else (KD-22)', async () => {
+    for (const [rule, threshold, line] of [['DISTINCT', '0', 'someone else (amount 25,000,000)'], ['DISTINCT_ABOVE', '10000000', 'above the limit 10,000,000']] as const) {
+      rules = [{ kind: 'ASSET_DISPOSAL', rule, threshold }]
+      await open()
+      ;(useAuthStore().me as { user: { is_tenant_admin: boolean } }).user.is_tenant_admin = true // the server lets an administrator approve their own (32-distinct-approver.md, D)
+      await fillSale()
+      const approval = body('[data-testid=dispose-approval]').text()
+      expect(approval).toContain(line)
+      expect(approval).toContain('as an administrator you may approve it yourself: the disposal is posted at once')
+      expect(body('[data-testid=dispose-confirm]').text()).toBe('Approve now')
+      expect(has('[data-testid=dispose-approve-now]')).toBe(false)
+      expect(has('[data-testid=dispose-approve-note]')).toBe(false)
+      while (mounted.length) mounted.pop()!.unmount()
+    }
+  })
+
   it('lets the person approve their own disposal below the limit of DISTINCT_ABOVE, and asks for someone else above it', async () => {
     rules = [{ kind: 'ASSET_DISPOSAL', rule: 'DISTINCT_ABOVE', threshold: '30000000' }]
     await open()

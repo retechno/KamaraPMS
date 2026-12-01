@@ -7044,6 +7044,8 @@ export const en = {
         above: 'Approval: the amount {amount} is above the limit {limit}, someone else is needed. The request waits until it is approved.',
         within: 'Approval: the amount {amount} is within the limit {limit}, you may approve it yourself.',
         limit: 'Approval: there is a limit {limit}; the amount is known after the preview.',
+        distinctAdmin: 'Approval: the rule asks for someone else (amount {amount}), but as an administrator you may approve it yourself: the disposal is posted at once, and that is recorded.',
+        aboveAdmin: 'Approval: the amount {amount} is above the limit {limit} and the rule asks for someone else, but as an administrator you may approve it yourself: the disposal is posted at once, and that is recorded.',
       },
       vat: 'The VAT of the sale of an asset is not computed here: ask your tax consultant.', vatPkp: 'The property is a VAT-registered business on that date: the VAT of the sale of an asset is not computed here. Ask your tax consultant before you post.',
       fill: 'Fill in the price and the account that receives it (or the reason) to see the preview of the journal.', approveNeedsOther: 'This amount needs the approval of someone else: request the disposal and an approver decides it on the Disposals screen.', approveNow: 'Approve now', request: 'Request disposal', confirm: 'Dispose of asset',

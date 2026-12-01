@@ -28,7 +28,7 @@
    - Langsung diposting: muncul "Pelepasan {nomor} diposting.".
    - Diajukan: muncul "Pengajuan pelepasan terkirim dan menunggu persetujuan.". Sampai diputuskan, aset tidak bisa dipindah, diubah, dibatalkan, atau disusutkan.
 
-   > 🐞 Kendala yang diketahui (KD-22): untuk administrator tenant, pratinjau tetap menyebut penyetuju lain dan tombolnya **Ajukan pelepasan**, tetapi pelepasan langsung diposting ("Pelepasan {nomor} diposting."). Administrator memang boleh menyetujui sendiri, dan jejak audit mencatatnya sebagai persetujuan oleh administrator sendiri. **Dampaknya:** administrator bisa mengira pelepasannya masih menunggu penyetuju, padahal jurnal dan laba atau ruginya sudah masuk buku. **Sementara ini:** kalau hotel ingin pelepasan diperiksa orang kedua, minta staf aset yang mengajukannya, lalu administrator memutuskannya di tab **Menunggu persetujuan**.
+   Administrator tenant boleh menyetujui sendiri walaupun aturan meminta penyetuju lain. Untuk administrator, pratinjau menulis "…tetapi sebagai administrator Anda boleh menyetujuinya sendiri: pelepasan langsung diposting, dan hal itu dicatat." dan tombolnya **Setujui sekarang**. Jejak audit mencatatnya sebagai persetujuan oleh administrator sendiri. Kalau hotel ingin pelepasan diperiksa orang kedua, minta staf aset yang mengajukannya, lalu administrator memutuskannya di tab **Menunggu persetujuan**.
 
 ### Memutuskan pengajuan
 

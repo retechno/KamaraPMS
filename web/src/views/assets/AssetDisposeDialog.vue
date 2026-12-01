@@ -15,6 +15,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/composables/useToast'
 import { t } from '@/i18n'
 import { useApprovalRulesStore } from '@/stores/approvalRules'
+import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { toMinor } from '@/utils/checkin'
 import { formatDate, formatMoney } from '@/utils/format'
@@ -27,6 +28,7 @@ const props = defineProps<{ asset: AssetDetail | null; propertyId: number }>()
 const emit = defineEmits<{ close: []; done: [status: 'POSTED' | 'PENDING'] }>()
 
 const rules = useApprovalRulesStore()
+const auth = useAuthStore()
 const property = usePropertyStore()
 const decimals = computed(() => property.current?.currency_decimals ?? 0)
 const busy = ref(false)
@@ -105,13 +107,16 @@ watch(form, () => {
 }, { deep: true })
 onBeforeUnmount(() => clearTimeout(timer))
 
-// What the rule says for the amount of the approval: nothing, someone else, or someone else above the limit.
-const ruleLine = computed<'none' | 'distinct' | 'above' | 'within' | 'limit'>(() => {
+// What the rule says for the amount of the approval: nothing, someone else, or someone else above the limit. A tenant administrator
+// approves their own where the rule asks for someone else (32-distinct-approver.md, D): the disposal posts at once, and the line says so.
+const isAdmin = computed(() => auth.me?.user.is_tenant_admin === true)
+const ruleLine = computed<'none' | 'distinct' | 'above' | 'within' | 'limit' | 'distinctAdmin' | 'aboveAdmin'>(() => {
   const r = rules.ruleOf('ASSET_DISPOSAL')
   if (!r || r.rule === 'FREE') return 'none'
-  if (r.rule === 'DISTINCT') return 'distinct'
+  if (r.rule === 'DISTINCT') return isAdmin.value ? 'distinctAdmin' : 'distinct'
   if (!preview.value) return 'limit'
-  return toMinor(preview.value.approval_amount, 3) > toMinor(r.threshold, 3) ? 'above' : 'within'
+  if (toMinor(preview.value.approval_amount, 3) <= toMinor(r.threshold, 3)) return 'within'
+  return isAdmin.value ? 'aboveAdmin' : 'above'
 })
 const limit = computed(() => formatMoney(rules.ruleOf('ASSET_DISPOSAL')?.threshold ?? '0'))
 const needsOther = computed(() => ruleLine.value === 'distinct' || ruleLine.value === 'above')
