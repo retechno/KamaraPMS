@@ -3389,7 +3389,8 @@ SELECT expect_ok('a suspended tenant with its reason', $q$UPDATE tenants SET sta
 -- The reversal of an input VAT claim (00043, 00055, 00056, 00101, 00104). A reversal names a claim of the same source (a bill line, a
 -- credit note line or a settlement) for the same amount with the sign changed, and a reversal is not reversed. These cases lock what
 -- tax_return_input_claims_reversal_check accepts and refuses, and with which SQLSTATE, across migration 00104 (its comparisons of bill_id
--- and line_no became IS DISTINCT FROM). A claim and its reversal go on the return TXR9001: they add up to 0, its input VAT.
+-- and line_no became IS DISTINCT FROM, and it compares credit_id and credit_line_no too: before it, a reversal could name another credit
+-- note line than the claim it reverses, KD-31). A claim and its reversal go on the return TXR9001: they add up to 0, its input VAT.
 -- At the end of the file: the credit note and the settlement made here would change the counts of earlier cases.
 ------------------------------------------------------------------------------------------
 WITH c AS (INSERT INTO supplier_credit_notes (tenant_id, property_id, credit_number, supplier_id, bill_id, supplier_credit_number, credit_date, reason, total, journal_id)
@@ -3397,11 +3398,18 @@ WITH c AS (INSERT INTO supplier_credit_notes (tenant_id, property_id, credit_num
          FROM supplier_bills b WHERE b.property_id = pr('BALI') AND b.bill_number = 'BL1' RETURNING id, bill_id)
 INSERT INTO supplier_credit_note_lines (tenant_id, property_id, credit_id, line_no, bill_id, bill_line_no, account_id, amount)
 SELECT tn('ABC'), pr('BALI'), c.id, 1, c.bill_id, 1, (SELECT id FROM gl_accounts WHERE property_id = pr('BALI') AND code = '1110'), 100 FROM c;
+WITH c AS (INSERT INTO supplier_credit_notes (tenant_id, property_id, credit_number, supplier_id, bill_id, supplier_credit_number, credit_date, reason, total, journal_id)
+       SELECT tn('ABC'), pr('BALI'), 'CR9102', b.supplier_id, b.id, 'SCN-9102', '2026-10-06', 'returned goods', 100, (SELECT id FROM gl_journals WHERE journal_number = 'JV000001')
+         FROM supplier_bills b WHERE b.property_id = pr('BALI') AND b.bill_number = 'BL1' RETURNING id, bill_id)
+INSERT INTO supplier_credit_note_lines (tenant_id, property_id, credit_id, line_no, bill_id, bill_line_no, account_id, amount)
+SELECT tn('ABC'), pr('BALI'), c.id, l.line_no, c.bill_id, 1, (SELECT id FROM gl_accounts WHERE property_id = pr('BALI') AND code = '1110'), l.amount
+  FROM c CROSS JOIN (VALUES (1, 60), (2, 40)) AS l (line_no, amount);
 INSERT INTO card_settlements (tenant_id, property_id, bank_account_id, account_key, journal_id, gross, net, fee)
 VALUES (tn('ABC'), pr('BALI'), (SELECT id FROM bank_accounts WHERE property_id = pr('BALI') AND name = 'Main bank'), 'CARD', (SELECT id FROM gl_journals WHERE journal_number = 'JV000001'), 1000, 980, 20);
 
 -- The INSERT of a claim on TXR9001. p_source: BILL (line 1 of BL1), BILL_OTHER (another bill), LINE_OTHER (line 2 of BL1), CREDIT (line 1
--- of CR9101), SETTLEMENT (the settlement above), SETTLEMENT_OTHER (another settlement). p_reverses: NULL (a claim), LAST (it reverses the
+-- of CR9101), CREDIT_OTHER (line 1 of CR9102, another credit note), CREDIT_LINE_OTHER (line 2 of CR9102), SETTLEMENT (the settlement
+-- above), SETTLEMENT_OTHER (another settlement). p_reverses: NULL (a claim), LAST (it reverses the
 -- claim inserted last) or NONE (it names a claim that this property does not have).
 CREATE FUNCTION pms_test.claim(p_source text, p_amount numeric, p_reverses text DEFAULT NULL) RETURNS text
 LANGUAGE plpgsql AS $$
@@ -3414,6 +3422,8 @@ BEGIN
     WHEN 'BILL_OTHER' THEN v_cols := 'bill_id, line_no'; v_vals := '999999, 1';
     WHEN 'LINE_OTHER' THEN v_cols := 'bill_id, line_no'; v_vals := $v$(SELECT id FROM supplier_bills WHERE property_id = pr('BALI') AND bill_number = 'BL1'), 2$v$;
     WHEN 'CREDIT' THEN v_cols := 'credit_id, credit_line_no'; v_vals := $v$(SELECT id FROM supplier_credit_notes WHERE property_id = pr('BALI') AND credit_number = 'CR9101'), 1$v$;
+    WHEN 'CREDIT_OTHER' THEN v_cols := 'credit_id, credit_line_no'; v_vals := $v$(SELECT id FROM supplier_credit_notes WHERE property_id = pr('BALI') AND credit_number = 'CR9102'), 1$v$;
+    WHEN 'CREDIT_LINE_OTHER' THEN v_cols := 'credit_id, credit_line_no'; v_vals := $v$(SELECT id FROM supplier_credit_notes WHERE property_id = pr('BALI') AND credit_number = 'CR9102'), 2$v$;
     WHEN 'SETTLEMENT' THEN v_cols := 'settlement_id'; v_vals := $v$(SELECT max(id) FROM card_settlements WHERE property_id = pr('BALI'))$v$;
     WHEN 'SETTLEMENT_OTHER' THEN v_cols := 'settlement_id'; v_vals := '999999';
     END CASE;
@@ -3452,6 +3462,11 @@ SELECT expect_error('a settlement claim is not reversed by a credit note line', 
 SELECT expect_error('a bill line reversal of no claim', '23503', pms_test.claim('BILL', -5, 'NONE'));
 SELECT expect_error('a credit note reversal of no claim', '23503', pms_test.claim('CREDIT', 5, 'NONE'));
 SELECT expect_error('a settlement reversal of no claim', '23514', pms_test.claim('SETTLEMENT', -5, 'NONE'));
+-- a credit note claim is reversed by its own credit note line only (KD-31, 00104): as ReversibleCreditClaims gives it, the credit note and
+-- the line of the claim
+SELECT expect_ok('a credit note claim is reversed by the same line of another credit note', pms_test.claim('CREDIT_LINE_OTHER', -5), pms_test.claim('CREDIT_LINE_OTHER', 5, 'LAST'));
+SELECT expect_error('a reversal names the credit note of the claim', '23514', pms_test.claim('CREDIT', -5), pms_test.claim('CREDIT_OTHER', 5, 'LAST'));
+SELECT expect_error('a reversal names the credit note line of the claim', '23514', pms_test.claim('CREDIT_OTHER', -5), pms_test.claim('CREDIT_LINE_OTHER', 5, 'LAST'));
 
 -- A voided settlement names who voided it (00104), beside the time, the reason and the journal of its void (00101).
 SELECT expect_error('a voided settlement names who voided it', '23514',

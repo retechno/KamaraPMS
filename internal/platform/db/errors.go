@@ -138,7 +138,7 @@ var constraintErrors = map[string]mapped{
 	"tax_filing_profiles_claims_uk":              {apperr.KindConflict, "TAX_CLAIMS_TAKEN", "another tax of this property claims the input VAT already"},
 	"tax_return_input_claims_live_uk":            {apperr.KindConflict, "TAX_INPUT_ALREADY_CLAIMED", "the VAT of this bill line is claimed on a return already"},
 	"tax_return_input_claims_reverse_uk":         {apperr.KindConflict, "TAX_INPUT_ALREADY_CLAIMED", "this claim is reversed on a return already"},
-	"tax_return_input_claims_reversal":           {apperr.KindInvalid, "INVALID_AMOUNT", "a reversal reverses a claim of the same bill line for the same amount"},
+	"tax_return_input_claims_reversal":           {apperr.KindInvalid, "INVALID_AMOUNT", "a reversal reverses a claim of the same source for the opposite amount"},
 	"tax_return_input_claims_no_delete":          {apperr.KindConflict, "LEDGER_IMMUTABLE", "input VAT claims cannot be deleted"},
 	"tax_return_input_claims_release_only":       {apperr.KindConflict, "LEDGER_IMMUTABLE", "an input VAT claim is only released, when its return is voided"},
 	"tax_returns_credit_chain":                   {apperr.KindConflict, "TAX_CREDIT_CHAIN_BROKEN", "a return starts with the credit the month before carried, and the months are filed in order"},

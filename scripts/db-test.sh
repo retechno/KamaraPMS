@@ -332,7 +332,7 @@ section up "$M103" | psql_run >/dev/null
 if psql_run -c "UPDATE folios SET status = 'CLOSED', closed_at = now() WHERE id = $OFF" >/dev/null 2>&1; then echo "FAIL: a folio off zero closed after 00103" >&2; exit 1; fi
 echo "    up with the folios balanced; a folio off zero does not close any more"
 
-echo "==> migration 00104 (the reversal of a claim, and who voided a settlement): the Up stops on a void without its author, and the check after it"
+echo "==> migration 00104 (the reversal of a claim, and who voided a settlement): the Up stops on a void without its author or a reversal of another credit note line, and the checks after it"
 M104="$(ls "$ROOT"/migrations/00104_*.sql)"
 section down "$M104" | psql_run
 SID=$(psql_run -tA -c "SELECT max(id) FROM card_settlements WHERE property_id = (SELECT id FROM properties WHERE code = 'BALI')")
@@ -345,6 +345,18 @@ echo "    up refused while a voided settlement does not say who voided it, with 
 section up "$M104" | psql_run >/dev/null
 if { echo "BEGIN;"; echo "$VOID_NO_AUTHOR"; echo "ROLLBACK;"; } | psql_run >/dev/null 2>&1; then echo "FAIL: a settlement was voided without its author after 00104" >&2; exit 1; fi
 echo "    up; a void without its author is refused after it"
+# a live reversal that names another credit note line than the claim it reverses (KD-31): the Down of 00104 lets it in, the Up stops on it
+section down "$M104" | psql_run
+CLAIM_TO="tax_return_input_claims (tenant_id, property_id, return_id, credit_id, credit_line_no, amount, reverses_claim_id) SELECT p.tenant_id, p.id, (SELECT id FROM tax_returns WHERE property_id = p.id AND return_number = 'TXR9001')"
+CREDIT_OF="(SELECT id FROM supplier_credit_notes WHERE property_id = p.id AND credit_number"
+WRONG_REVERSAL="INSERT INTO $CLAIM_TO, $CREDIT_OF = 'CR9101'), 1, -5, NULL FROM properties p WHERE p.code = 'BALI';
+INSERT INTO $CLAIM_TO, $CREDIT_OF = 'CR9102'), 1, 5, (SELECT max(id) FROM tax_return_input_claims) FROM properties p WHERE p.code = 'BALI';"
+if { echo "BEGIN;"; echo "$WRONG_REVERSAL"; section up "$M104"; } | psql_run >/dev/null 2>"${TMPDIR:-/tmp}/m104-up.err"; then echo "FAIL: 00104 went up over a reversal of another credit note line" >&2; exit 1; fi
+grep -Eq "migration 00104 stopped: a reversal of an input VAT claim names another credit note line than the claim it reverses \(claim [0-9]+ on return TXR9001\)" "${TMPDIR:-/tmp}/m104-up.err" || { echo "FAIL: 00104 was refused for another reason:" >&2; cat "${TMPDIR:-/tmp}/m104-up.err" >&2; exit 1; }
+echo "    up refused while a reversal names another credit note line than its claim, with the claim and the return"
+section up "$M104" | psql_run >/dev/null
+if { echo "BEGIN;"; echo "$WRONG_REVERSAL"; echo "ROLLBACK;"; } | psql_run >/dev/null 2>&1; then echo "FAIL: a reversal of another credit note line went in after 00104" >&2; exit 1; fi
+echo "    up; a reversal of another credit note line is refused after it"
 
 echo "==> migrate down"
 for f in $(ls "$ROOT"/migrations/*.sql | sort -r); do
