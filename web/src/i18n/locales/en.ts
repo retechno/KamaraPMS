@@ -6164,7 +6164,7 @@ export const en = {
       saveDraft: 'Save as draft',
       saved: 'The request was saved.',
       submit: 'Submit for approval',
-      sendNow: 'Save and submit',
+      sendNow: 'Send the orders to the supplier now',
       submitted: 'The request was submitted.',
       submittedAt: 'Submitted on {date}',
       recall: 'Recall',

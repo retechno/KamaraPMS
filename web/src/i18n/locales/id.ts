@@ -6161,7 +6161,7 @@ export const id: Messages = {
       saveDraft: 'Simpan sebagai draf',
       saved: 'Permintaan disimpan.',
       submit: 'Ajukan untuk persetujuan',
-      sendNow: 'Simpan dan ajukan',
+      sendNow: 'Kirim pesanan ke pemasok sekarang',
       submitted: 'Permintaan diajukan.',
       submittedAt: 'Diajukan pada {date}',
       recall: 'Tarik kembali',

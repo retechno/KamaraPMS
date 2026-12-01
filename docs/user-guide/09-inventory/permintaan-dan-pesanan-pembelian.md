@@ -50,7 +50,7 @@
 
 ### Membuat pesanan dari permintaan yang disetujui
 
-6. Setelah semua tingkat menyetujui, status menjadi **Disetujui**. Buka permintaannya. Di kotak **Pesanan pembelian**, periksa **Jumlah**, **Pemasok**, dan **Harga pesanan** setiap baris, lalu pilih gudang di **Kirim ke**. Centang kotak di sebelahnya (labelnya "Simpan dan ajukan") kalau pesanan langsung dikirim ke pemasok.
+6. Setelah semua tingkat menyetujui, status menjadi **Disetujui**. Buka permintaannya. Di kotak **Pesanan pembelian**, periksa **Jumlah**, **Pemasok**, dan **Harga pesanan** setiap baris, lalu pilih gudang di **Kirim ke**. Centang **Kirim pesanan ke pemasok sekarang** kalau pesanan langsung dikirim ke pemasok.
 
    ![Kotak Pesanan pembelian pada permintaan yang disetujui](../screenshots/inventaris-pr-06.png)
 
@@ -76,9 +76,7 @@
 > ⚠️ Penting: **Buat {n} pesanan** langsung membuat pesanan untuk semua baris, dan permintaannya tidak bisa dipesan lagi. Setiap baris harus punya pemasok, dan jumlah pesanan tidak boleh melebihi jumlah yang disetujui. Pesanan yang salah dibatalkan di halaman pesanannya.
 
 - **Tombol Pesanan baru dan Terima tanpa pesanan** tidak tampil di hotel yang mewajibkan permintaan yang disetujui (pengaturan bawaan). Semua pesanan dibuat dari permintaan.
-- **Kotak "Simpan dan ajukan" di kotak pesanan:**
-
-  > 🐞 Kendala yang diketahui (KD-18): kotak centang di kotak **Pesanan pembelian** berlabel "Simpan dan ajukan", padahal artinya "kirim pesanan ke pemasok sekarang". **Dampaknya:** staf bisa mengira pesanan baru diajukan untuk persetujuan, padahal pesanan langsung berstatus **Terkirim ke pemasok**. **Sementara ini:** centang kotak itu hanya kalau pesanan memang dikirim ke pemasok sekarang. Tanpa centang, pesanan tersimpan sebagai **Draf**.
+- **Kotak "Kirim pesanan ke pemasok sekarang"** di kotak **Pesanan pembelian**: dengan centang, pesanan langsung berstatus **Terkirim ke pemasok**. Tanpa centang, pesanan tersimpan sebagai **Draf**.
 - **Peringatan "Draf ini belum bisa diajukan: rantai persetujuan tidak lengkap."** berarti ada tingkat yang tidak punya penyetuju, misalnya departemen belum punya kepala. Minta administrator mengatur kepala departemen atau peran, lalu buka lagi permintaannya. Kalau tetap diajukan, muncul "Tidak ada yang dapat menyetujui sebuah tingkat permintaan ini: minta administrator menetapkan kepala departemen atau izinnya.".
 - **Barang yang sama dua kali** dalam satu permintaan ditolak. Gabungkan jumlahnya di satu baris.
 - **Pesan bahasa Inggris** bisa muncul di bawah baris saat membuat pesanan, misalnya jumlah yang melebihi permintaan atau baris yang belum masuk pesanan mana pun. Periksa jumlah dan pemasok setiap baris.

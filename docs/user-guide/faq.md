@@ -318,11 +318,6 @@ Tidak. Dokumen yang sudah diposting tidak bisa diedit. Pembalikan hanya bisa pad
 Gudang itu sedang dibekukan oleh opname. Tunggu opname disetujui atau dibatalkan. Opname yang masih terbuka juga menahan audit malam (bawaan, bisa diubah di **Persediaan → Harga pokok**), jadi selesaikan pada hari yang sama.
 → [Opname stok gudang](09-inventory/opname.md)
 
-### Saya mencentang "Simpan dan ajukan" di pesanan pembelian, kenapa pesanan langsung berstatus Terkirim ke pemasok?
-
-Label kotak itu menyesatkan: artinya "kirim pesanan ke pemasok sekarang", bukan mengajukan untuk persetujuan (kendala yang diketahui). Centang kotak itu hanya kalau pesanan memang dikirim ke pemasok sekarang. Tanpa centang, pesanan tersimpan sebagai **Draf**.
-→ [Permintaan pembelian dan pesanan pembelian](09-inventory/permintaan-dan-pesanan-pembelian.md)
-
 ### Saya hanya penyetuju. Apakah peran saya butuh izin melihat barang dan stok?
 
 Tidak. Izin persetujuan (kepala departemen, kontrol biaya, atau persetujuan akhir) sudah cukup untuk membuka **Persediaan → Pembelian** dan permintaan yang menunggu Anda, lalu memutuskannya. Izin **Melihat barang, gudang, stok, kartu stok, dan saldo awal** hanya perlu kalau Anda juga bekerja dengan barang dan stoknya.
