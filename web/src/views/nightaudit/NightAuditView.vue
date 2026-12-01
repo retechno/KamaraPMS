@@ -224,7 +224,8 @@ async function scrollToStep(): Promise<void> {
   document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
 }
 /** Why a night cannot be charged, or a posted night should not exist (internal/expected), in words; a code without a text stays as it is. */
-const chargeReason = (code: string): string => (te(`nightAudit.chargeReason.${code}`) ? t(`nightAudit.chargeReason.${code}`) : code)
+// a charge error may come without a reason (optional in the API): nothing is written then, as before
+const chargeReason = (code?: string): string => (!code ? '' : te(`nightAudit.chargeReason.${code}`) ? t(`nightAudit.chargeReason.${code}`) : code)
 /** A reason above the run button leads to its step on this same page: the router does not scroll, and a link to the hash the address already has does not even navigate. */
 function showStep(id: AuditStep): void {
   document.getElementById(id)?.scrollIntoView?.({ block: 'start' })

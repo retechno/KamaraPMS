@@ -250,7 +250,9 @@ describe('the actions on the asset page', () => {
 })
 
 describe('the register history of an asset (KD-09)', () => {
-  const entry = (kind: string, details: Record<string, unknown>) => ({ kind, date: '2026-10-10', reason: null, details, journal_id: null, journal_number: null, by: 'Maya', at: '2026-10-10T01:00:00Z' })
+  // the details of a revision differ by kind: the fixture type (of the first history) does not describe them
+  const entry = (kind: string, details: Record<string, unknown>) =>
+    ({ kind, date: '2026-10-10', reason: null, details, journal_id: null, journal_number: null, by: 'Maya', at: '2026-10-10T01:00:00Z' }) as unknown as (typeof history)[number]
   const kept = [...history]
   afterEach(() => { history.splice(0, history.length, ...kept) })
   it('writes the value before and after a revision, never [object Object]', async () => {
