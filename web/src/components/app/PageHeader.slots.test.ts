@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 
 // PageHeader renders only its named slots (marks, actions): whatever a page puts in the default slot is dropped.
 // This reads every view and lists the pages that put a child anywhere else.
+// One test per view: a single test that parsed all 200-odd views took about 1 s alone and went past the 5 s limit of a test when the whole
+// suite ran beside it; a view takes a few milliseconds. The parse makes no source maps (only the template AST is read).
 
 const root = join(__dirname, '..', '..', 'views')
 
@@ -39,7 +41,7 @@ function headers(nodes: TemplateChildNode[], out: ElementNode[]): void {
 }
 
 function strays(file: string): string[] {
-  const { descriptor } = parse(readFileSync(file, 'utf8'), { filename: file })
+  const { descriptor } = parse(readFileSync(file, 'utf8'), { filename: file, sourceMap: false })
   const ast = descriptor.template?.ast
   if (!ast) return []
   const found: ElementNode[] = []
@@ -59,10 +61,14 @@ function strays(file: string): string[] {
   return bad
 }
 
+const files = vueFiles(root)
+
 describe('PageHeader slots', () => {
-  it('has only #actions and #marks templates as children in every view', () => {
-    const files = vueFiles(root)
+  it('reads every view', () => {
     expect(files.length).toBeGreaterThan(100)
-    expect(files.flatMap(strays)).toEqual([])
+  })
+
+  it.each(files.map((f) => [relative(root, f).replaceAll('\\', '/'), f]))('has only #actions and #marks templates as children in %s', (_, file) => {
+    expect(strays(file)).toEqual([])
   })
 })
