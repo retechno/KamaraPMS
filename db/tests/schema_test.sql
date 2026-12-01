@@ -3386,6 +3386,82 @@ SELECT expect_error('a suspended tenant has a reason', '23514', $q$UPDATE tenant
 SELECT expect_ok('a suspended tenant with its reason', $q$UPDATE tenants SET status = 'SUSPENDED', status_reason = 'unpaid for 90 days', status_changed_at = now() WHERE id = tn('ABC')$q$);
 
 ------------------------------------------------------------------------------------------
+-- The reversal of an input VAT claim (00043, 00055, 00056, 00101, 00104). A reversal names a claim of the same source (a bill line, a
+-- credit note line or a settlement) for the same amount with the sign changed, and a reversal is not reversed. These cases lock what
+-- tax_return_input_claims_reversal_check accepts and refuses, and with which SQLSTATE, across migration 00104 (its comparisons of bill_id
+-- and line_no became IS DISTINCT FROM). A claim and its reversal go on the return TXR9001: they add up to 0, its input VAT.
+-- At the end of the file: the credit note and the settlement made here would change the counts of earlier cases.
+------------------------------------------------------------------------------------------
+WITH c AS (INSERT INTO supplier_credit_notes (tenant_id, property_id, credit_number, supplier_id, bill_id, supplier_credit_number, credit_date, reason, total, journal_id)
+       SELECT tn('ABC'), pr('BALI'), 'CR9101', b.supplier_id, b.id, 'SCN-9101', '2026-10-05', 'returned goods', 100, (SELECT id FROM gl_journals WHERE journal_number = 'JV000001')
+         FROM supplier_bills b WHERE b.property_id = pr('BALI') AND b.bill_number = 'BL1' RETURNING id, bill_id)
+INSERT INTO supplier_credit_note_lines (tenant_id, property_id, credit_id, line_no, bill_id, bill_line_no, account_id, amount)
+SELECT tn('ABC'), pr('BALI'), c.id, 1, c.bill_id, 1, (SELECT id FROM gl_accounts WHERE property_id = pr('BALI') AND code = '1110'), 100 FROM c;
+INSERT INTO card_settlements (tenant_id, property_id, bank_account_id, account_key, journal_id, gross, net, fee)
+VALUES (tn('ABC'), pr('BALI'), (SELECT id FROM bank_accounts WHERE property_id = pr('BALI') AND name = 'Main bank'), 'CARD', (SELECT id FROM gl_journals WHERE journal_number = 'JV000001'), 1000, 980, 20);
+
+-- The INSERT of a claim on TXR9001. p_source: BILL (line 1 of BL1), BILL_OTHER (another bill), LINE_OTHER (line 2 of BL1), CREDIT (line 1
+-- of CR9101), SETTLEMENT (the settlement above), SETTLEMENT_OTHER (another settlement). p_reverses: NULL (a claim), LAST (it reverses the
+-- claim inserted last) or NONE (it names a claim that this property does not have).
+CREATE FUNCTION pms_test.claim(p_source text, p_amount numeric, p_reverses text DEFAULT NULL) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_cols text;
+    v_vals text;
+BEGIN
+    CASE p_source
+    WHEN 'BILL' THEN v_cols := 'bill_id, line_no'; v_vals := $v$(SELECT id FROM supplier_bills WHERE property_id = pr('BALI') AND bill_number = 'BL1'), 1$v$;
+    WHEN 'BILL_OTHER' THEN v_cols := 'bill_id, line_no'; v_vals := '999999, 1';
+    WHEN 'LINE_OTHER' THEN v_cols := 'bill_id, line_no'; v_vals := $v$(SELECT id FROM supplier_bills WHERE property_id = pr('BALI') AND bill_number = 'BL1'), 2$v$;
+    WHEN 'CREDIT' THEN v_cols := 'credit_id, credit_line_no'; v_vals := $v$(SELECT id FROM supplier_credit_notes WHERE property_id = pr('BALI') AND credit_number = 'CR9101'), 1$v$;
+    WHEN 'SETTLEMENT' THEN v_cols := 'settlement_id'; v_vals := $v$(SELECT max(id) FROM card_settlements WHERE property_id = pr('BALI'))$v$;
+    WHEN 'SETTLEMENT_OTHER' THEN v_cols := 'settlement_id'; v_vals := '999999';
+    END CASE;
+    v_cols := v_cols || ', amount';
+    v_vals := v_vals || ', ' || p_amount;
+    IF p_reverses = 'LAST' THEN
+        v_cols := v_cols || ', reverses_claim_id'; v_vals := v_vals || ', (SELECT max(id) FROM tax_return_input_claims)';
+    ELSIF p_reverses = 'NONE' THEN
+        v_cols := v_cols || ', reverses_claim_id'; v_vals := v_vals || ', 999999999';
+    END IF;
+    RETURN format($f$INSERT INTO tax_return_input_claims (tenant_id, property_id, return_id, %s) VALUES (tn('ABC'), pr('BALI'), (SELECT id FROM tax_returns WHERE property_id = pr('BALI') AND return_number = 'TXR9001'), %s)$f$, v_cols, v_vals);
+END
+$$;
+
+-- the reversal of a claim of the same source
+SELECT expect_ok('a bill line claim is reversed by the same line', pms_test.claim('BILL', 5), pms_test.claim('BILL', -5, 'LAST'));
+SELECT expect_ok('a credit note claim is reversed by the same credit note line', pms_test.claim('CREDIT', -5), pms_test.claim('CREDIT', 5, 'LAST'));
+SELECT expect_ok('a settlement claim is reversed by the same settlement', pms_test.claim('SETTLEMENT', 5), pms_test.claim('SETTLEMENT', -5, 'LAST'));
+-- another bill line, another amount, a reversal reversed
+SELECT expect_error('a reversal names the bill of the claim', '23514', pms_test.claim('BILL', 5), pms_test.claim('BILL_OTHER', -5, 'LAST'));
+SELECT expect_error('a reversal names the line of the claim', '23514', pms_test.claim('BILL', 5), pms_test.claim('LINE_OTHER', -5, 'LAST'));
+SELECT expect_error('a reversal of a bill line is for the amount of the claim', '23514', pms_test.claim('BILL', 5), pms_test.claim('BILL', -4, 'LAST'));
+SELECT expect_error('a reversal of a credit note line is for the amount of the claim', '23514', pms_test.claim('CREDIT', -5), pms_test.claim('CREDIT', 4, 'LAST'));
+SELECT expect_error('a reversal of a settlement is for the amount of the claim', '23514', pms_test.claim('SETTLEMENT', 5), pms_test.claim('SETTLEMENT', -4, 'LAST'));
+SELECT expect_error('a reversal names the settlement of the claim', '23514', pms_test.claim('SETTLEMENT', 5), pms_test.claim('SETTLEMENT_OTHER', -5, 'LAST'));
+SELECT expect_error('a reversal of a bill line is not reversed', '23514', pms_test.claim('BILL', 5), pms_test.claim('BILL', -5, 'LAST'), pms_test.claim('BILL', -5, 'LAST'));
+SELECT expect_error('a reversal of a settlement is not reversed', '23514', pms_test.claim('SETTLEMENT', 5), pms_test.claim('SETTLEMENT', -5, 'LAST'), pms_test.claim('SETTLEMENT', -5, 'LAST'));
+-- a claim of one source is not reversed by another
+SELECT expect_error('a bill line claim is not reversed by a settlement', '23514', pms_test.claim('BILL', 5), pms_test.claim('SETTLEMENT', -5, 'LAST'));
+SELECT expect_error('a settlement claim is not reversed by a bill line', '23514', pms_test.claim('SETTLEMENT', 5), pms_test.claim('BILL', -5, 'LAST'));
+SELECT expect_error('a bill line claim is not reversed by a credit note line', '23514', pms_test.claim('BILL', 5), pms_test.claim('CREDIT', 5, 'LAST'));
+SELECT expect_error('a credit note claim is not reversed by a bill line', '23514', pms_test.claim('CREDIT', -5), pms_test.claim('BILL', -5, 'LAST'));
+SELECT expect_error('a credit note claim is not reversed by a settlement', '23514', pms_test.claim('CREDIT', -5), pms_test.claim('SETTLEMENT', -5, 'LAST'));
+SELECT expect_error('a settlement claim is not reversed by a credit note line', '23514', pms_test.claim('SETTLEMENT', 5), pms_test.claim('CREDIT', 5, 'LAST'));
+-- a claim that the property does not have: the foreign key refuses a bill line or a credit note line, the trigger a settlement
+SELECT expect_error('a bill line reversal of no claim', '23503', pms_test.claim('BILL', -5, 'NONE'));
+SELECT expect_error('a credit note reversal of no claim', '23503', pms_test.claim('CREDIT', 5, 'NONE'));
+SELECT expect_error('a settlement reversal of no claim', '23514', pms_test.claim('SETTLEMENT', -5, 'NONE'));
+
+-- A voided settlement names who voided it (00104), beside the time, the reason and the journal of its void (00101).
+SELECT expect_error('a voided settlement names who voided it', '23514',
+    $q$UPDATE card_settlements SET status = 'VOIDED', voided_at = now(), void_reason = 'wrong', void_journal_id = (SELECT id FROM gl_journals WHERE journal_number = 'JV000001')
+        WHERE id = (SELECT max(id) FROM card_settlements WHERE property_id = pr('BALI'))$q$);
+SELECT expect_ok('a voided settlement with who voided it',
+    $q$UPDATE card_settlements SET status = 'VOIDED', voided_at = now(), voided_by = us('ABC', 'admin@hotel.com'), void_reason = 'wrong', void_journal_id = (SELECT id FROM gl_journals WHERE journal_number = 'JV000001')
+        WHERE id = (SELECT max(id) FROM card_settlements WHERE property_id = pr('BALI'))$q$);
+
+------------------------------------------------------------------------------------------
 -- Summary
 ------------------------------------------------------------------------------------------
 DO $$

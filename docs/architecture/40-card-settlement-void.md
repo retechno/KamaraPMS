@@ -249,6 +249,16 @@ index of §4.2 decides that race: one live item per payment line, and the loser 
 - **Down:**
   - refuses to run while a settlement is `VOIDED` or an item released, because the old unique could not hold them;
   - otherwise it restores the old constraint and triggers.
+- **Migration `00104_claim_reversal_and_void_actor.sql`** (two notes of the review of 00101):
+  - `card_settlements_voided_ck` also requires `voided_by` on a `VOIDED` row, as this section always said; 00101 had left it
+    out. The Up stops with a message that counts the voided settlements without `voided_by`: their author is in the audit
+    log (`bank.settlement_voided`), and since `card_settlements_void_only` refuses any change to a voided settlement, a
+    database administrator fills it with that trigger disabled. The service always writes it (`VoidSettlement` needs a user).
+  - `tax_return_input_claims_reversal_check` compares `bill_id` and `line_no` with `IS DISTINCT FROM`, like `settlement_id`.
+    What it accepts and refuses is unchanged, case by case (`db/tests/schema_test.sql`, "The reversal of an input VAT
+    claim"); a reversal of a claim the property does not have is still refused by the foreign key for a bill or credit note
+    line and by the check for a settlement.
+  - Down: the check and the function of 00101.
 
 ### 7.3 Errors
 

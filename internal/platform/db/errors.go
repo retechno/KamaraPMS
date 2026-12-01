@@ -330,7 +330,7 @@ var constraintErrors = map[string]mapped{
 	"card_settlements_void_only":                   {apperr.KindConflict, "SETTLEMENT_ALREADY_VOIDED", "a settlement only changes once, from posted to voided, and is never deleted"},
 	"card_settlement_items_release_only":           {apperr.KindConflict, "SETTLEMENT_NOT_VOIDED", "a settled payment line is only released, when its settlement is voided"},
 	"card_settlements_status_ck":                   {apperr.KindInvalid, "INVALID_VALUE", "a settlement is posted or voided"},
-	"card_settlements_voided_ck":                   {apperr.KindInvalid, "INVALID_VALUE", "a voided settlement has the time, the reason and the journal of its void"},
+	"card_settlements_voided_ck":                   {apperr.KindInvalid, "INVALID_VALUE", "a voided settlement has the time, the author, the reason and the journal of its void"},
 	"tax_return_input_claims_settlement_ck":        {apperr.KindInvalid, "INVALID_AMOUNT", "the claim of a settlement is positive, and its reversal negative and names the claim it reverses"},
 	"card_settlements_amounts_ck":                  {apperr.KindInvalid, "INVALID_AMOUNT", "a settlement pays the gross as the net plus the commission"},
 	"card_settlements_journal_uk":                  {apperr.KindConflict, "DUPLICATE_REQUEST", "this settlement was posted already"},
