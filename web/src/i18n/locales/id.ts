@@ -1156,6 +1156,7 @@ export const id: Messages = {
     specialRequest: 'Permintaan khusus',
     editHint: 'Perubahan diperiksa ulang oleh server: ketersediaan, batasan penjualan dan harga malam. Tamu dan tarif malam punya editor sendiri.',
     bookerFind: 'Cari pemesan',
+    bookerRequired: 'Reservasi ini belum punya tamu pemesan: buka Ubah reservasi, cari tamunya di Cari pemesan, lalu coba lagi. Perusahaan saja tidak cukup.',
     bookerDraftHint: 'Draf baru bisa dikonfirmasi setelah ada pemesannya: cari tamu yang memesan.',
     ratePlan: 'Paket tarif',
     adults: 'Dewasa',

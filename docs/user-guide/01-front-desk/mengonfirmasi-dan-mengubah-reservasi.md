@@ -54,7 +54,7 @@ Draf tanpa pemesan tidak bisa dikonfirmasi. Di kartu **Rincian** di sisi kanan h
 ## Perlu diperhatikan
 
 - **Konfirmasi ditolak** kalau:
-  - Reservasi belum punya pemesan: "Pemesan wajib diisi: tamu atau perusahaan." Walaupun pesannya menyebut perusahaan, yang dihitung hanya **tamu** pemesan: mengisi **Perusahaan** di **Ubah reservasi** tidak cukup. Ikuti langkah 7 sampai 9.
+  - Reservasi belum punya tamu pemesan: "Reservasi ini belum punya tamu pemesan: buka Ubah reservasi, cari tamunya di Cari pemesan, lalu coba lagi. Perusahaan saja tidak cukup." Yang dihitung hanya **tamu** pemesan: mengisi **Perusahaan** di **Ubah reservasi** tidak cukup. Ikuti langkah 7 sampai 9.
   - Kamar tipe itu sudah habis pada beberapa malam: "Tipe kamar tidak tersedia pada beberapa malam."
   - Menginap itu melanggar pembatasan penjualan. Pengguna yang berwenang bisa melewatinya dengan alasan dan persetujuan.
 - **Pilih Pemesan saat membuat draf** supaya draf langsung bisa dikonfirmasi. Kalau telanjur, ikuti langkah 7 sampai 9.

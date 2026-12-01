@@ -90,6 +90,9 @@ async function printConfirmation(): Promise<void> {
   }
 }
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+// A confirmation (or a reinstatement) refused for want of a booker names the field guest_id, which this page has no input for: the notice says what to do.
+// Only a guest counts as the booker of a reservation (internal/reservations/lifecycle.go), not a company.
+const bookerMissing = computed(() => !!error.value?.fieldErrors.some((f) => f.field === 'guest_id' && f.code === 'BOOKER_REQUIRED'))
 const estimateTotal = computed(() => (res.value?.rooms ?? []).filter((r) => r.status !== 'CANCELLED').reduce((sum, r) => sum + Number(r.estimate.total), 0))
 
 function adopt(r: Reservation): void {
@@ -397,7 +400,9 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
     </template>
   </PageHeader>
 
-  <ErrorNotice :error="error" />
+  <ErrorNotice :error="error">
+    <p v-if="bookerMissing" class="m-0 mt-1 text-sm" data-testid="booker-required">{{ t('reservation.bookerRequired') }}</p>
+  </ErrorNotice>
   <p v-if="notice" class="alert warning" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('reservations.selectProperty') }}</p>
   <p v-else-if="!can('reservation.read')" class="muted" data-testid="no-access">{{ t('reservations.noAccess') }}</p>

@@ -1158,6 +1158,7 @@ export const en = {
     specialRequest: 'Special request',
     editHint: 'Changes are checked again by the server: availability, sales restrictions and the price of the nights. The guest and the rate of a night have their own editors.',
     bookerFind: 'Find the booker',
+    bookerRequired: 'This reservation has no booker guest yet: open Edit reservation, find the guest under Find the booker, then try again. A company alone is not enough.',
     bookerDraftHint: 'A draft is confirmed only with a booker: find the guest who booked.',
     ratePlan: 'Rate plan',
     adults: 'Adults',
