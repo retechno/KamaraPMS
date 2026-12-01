@@ -301,11 +301,6 @@ Belum bisa dari layar (kendala yang diketahui). Kalau pasangan barisnya dilepas 
 Pembayaran baru muncul setelah audit malam menutup hari bisnisnya. Pembayaran yang di-void tidak pernah muncul.
 → [Settlement kartu, e-wallet, dan QRIS](08-keuangan-back-office/settlement-kartu.md)
 
-### Di umur utang usaha, total Belum jatuh tempo kok ada di kolom 31–60 hari?
-
-Di baris **Total**, angka-angkanya bergeser satu kolom (kendala yang diketahui). Baca total per kolom dari baris pemasok, atau dari kolom **Total** paling kanan.
-→ [Utang usaha: pemasok, tagihan, dan pembayaran](08-keuangan-back-office/utang-usaha.md)
-
 ### Kenapa tombol Tutup bulan tidak muncul?
 
 Ada syarat yang belum terpenuhi, dan layar tidak menjelaskan yang mana. Periksa: bulan sudah berakhir, bulan sebelumnya sudah ditutup, **Hari yang dijurnalkan** lengkap, dan penyusutan aset sudah dijalankan.

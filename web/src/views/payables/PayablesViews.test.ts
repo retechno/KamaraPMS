@@ -247,6 +247,18 @@ describe('payables views', () => {
     expect(GET.mock.calls.at(-1)?.[1].params.query).toEqual({ as_of: '2026-10-01' })
   })
 
+  it('puts every total of the aging under the column it adds up (KD-07)', async () => {
+    const w = await mountView(AgingView)
+    await flushPromises()
+    const heads = w.findAll('[data-testid=aging] thead th').map((th) => th.text())
+    const totals = w.get('[data-testid=aging] tfoot [data-testid=totals]').findAll('td').map((td) => td.text())
+    expect(totals).toHaveLength(heads.length)
+    expect(totals[heads.indexOf('Not due')]).toBe('500,000')
+    expect(totals[heads.indexOf('1–30 days')]).toBe('1,000,000')
+    expect(totals[heads.indexOf('31–60 days')]).toBe('–')
+    expect(totals.at(-1)).toBe('1,500,000')
+  })
+
   it('opens the aging on the business date of the property, and asks the server for it', async () => {
     openDay = '2026-10-13'
     try {
