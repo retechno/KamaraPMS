@@ -44,7 +44,7 @@ const result = {
   },
 }
 
-function mountView(preview: object = clean(), permissions = ['nightaudit.run', 'nightaudit.no_show']) {
+function mountView(preview: object = clean(), permissions = ['nightaudit.run', 'nightaudit.no_show'], attach = false) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
@@ -55,7 +55,7 @@ function mountView(preview: object = clean(), permissions = ['nightaudit.run', '
   GET = vi.fn().mockResolvedValue({ data: preview })
   POST = vi.fn().mockResolvedValue({ data: result })
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }] })
-  return mount(NightAuditView, { global: { plugins: [pinia, router] } })
+  return mount(NightAuditView, { global: { plugins: [pinia, router] }, ...(attach ? { attachTo: document.body } : {}) })
 }
 
 describe('NightAuditView', () => {
@@ -377,6 +377,28 @@ describe('NightAuditView', () => {
     expect(w.findAll('[data-testid=cannot-run-reasons] li').map((li) => li.attributes('data-testid'))).toEqual(['reason-arrivals', 'reason-departures', 'reason-charges'])
     expect(w.get('[data-testid=reason-departures] a').attributes('href')).toBe('/night-audit#departures')
     expect(w.get('[data-testid=run]').text()).toContain('The day cannot close yet because of:')
+  })
+
+  it('scrolls to the step of a reason when its link is clicked, also a second time (KD-14)', async () => {
+    const scrolled: string[] = []
+    const keep = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this.id) }
+    const w = mountView(blocked(), undefined, true)
+    try {
+      await flushPromises()
+      expect(scrolled).toEqual([]) // the page opened without a step in its address
+      await w.get('[data-testid=reason-departures] a').trigger('click')
+      await flushPromises()
+      expect(scrolled).toEqual(['departures'])
+      await w.get('[data-testid=reason-charges] a').trigger('click')
+      await flushPromises()
+      await w.get('[data-testid=reason-departures] a').trigger('click') // the address already has #departures from before
+      await flushPromises()
+      expect(scrolled).toEqual(['departures', 'charges', 'departures'])
+    } finally {
+      w.unmount()
+      Element.prototype.scrollIntoView = keep
+    }
   })
 
   it('counts the open cashier shifts as a step of their own, lists them, and names them among the reasons', async () => {

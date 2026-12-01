@@ -12,9 +12,7 @@
 
    ![Langkah Jalankan dengan daftar yang menahan audit malam](../screenshots/auditmalam-penghalang-01.png)
 
-2. Gulir ke langkah yang disebut di daftar itu.
-
-   > 🐞 Kendala yang diketahui (KD-14): setiap baris daftar tampil sebagai tautan ke langkahnya, tetapi mengklik tautan itu tidak menggulir halaman. **Dampaknya:** tampaknya tidak terjadi apa-apa. **Sementara ini:** gulir sendiri ke langkahnya. Halaman hanya bergulir otomatis saat dibuka dari tautan di luar halaman ini, misalnya dari **Hari ini**.
+2. Klik baris di daftar itu. Halaman bergulir ke langkah yang disebut.
 
 3. **Keberangkatan yang belum selesai:** tamu yang seharusnya pulang hari ini atau sebelumnya, tetapi belum check-out. Kolom **Saldo** menunjukkan yang masih harus dibayar tamu (kuning kalau tamu masih berutang, "Tanpa folio" kalau tamu tidak punya folio).
    - Klik **Check-out**, atau **Bayar & check-out** kalau tamu masih berutang. Panel **Check-out {tamu}** terbuka di sisi kanan dengan langkah check-out yang biasa: terima pembayarannya, lalu klik **Check-out**. Lihat [Check-out](../01-front-desk/check-out.md).

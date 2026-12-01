@@ -367,11 +367,6 @@ Kolom `category` harus berisi kode kategori yang ada di properti, misalnya `FFE`
 Masih ada penghalang, yang tercantum di bawah "Hari belum bisa ditutup karena:". Yang paling sering: kedatangan yang belum check-in atau ditandai no-show, keberangkatan yang belum check-out, biaya kamar yang gagal, dan shift kasir yang masih terbuka. Selesaikan setiap butirnya, lalu klik **Muat ulang**.
 → [Menangani penghalang audit malam](11-audit-malam/menangani-penghalang.md)
 
-### Saya klik baris di daftar penghalang, tetapi tidak terjadi apa-apa. Kenapa?
-
-Setiap baris tampil sebagai tautan ke langkahnya, tetapi mengkliknya tidak menggulir halaman (kendala yang diketahui). Gulir sendiri ke langkah yang disebut. Halaman hanya bergulir otomatis saat dibuka dari tautan di luar halaman ini, misalnya dari **Hari ini**.
-→ [Menangani penghalang audit malam](11-audit-malam/menangani-penghalang.md)
-
 ### Muncul pita "Audit malam terlambat". Apa yang harus dilakukan?
 
 Tanggal kalender di hotel sudah lewat lebih dari satu hari dari tanggal bisnis. Transaksi tetap dicatat pada tanggal bisnis lama sampai audit malam menutupnya. Jalankan audit malam secepatnya: satu kali jalan menutup satu hari, jadi kalau tertinggal dua hari, jalankan dua kali.

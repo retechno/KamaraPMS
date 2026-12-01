@@ -213,7 +213,7 @@ Cari pesan yang muncul di layar pada tabel di bawah, baca penyebabnya, lalu kerj
 
 | Pesan yang muncul | Penyebab | Solusi |
 |---|---|---|
-| "Hari belum bisa ditutup karena:" | Masih ada penghalang. Mengklik barisnya tidak menggulir halaman (KD-14). | Gulir sendiri ke langkah yang disebut, lalu selesaikan butirnya. → [Menangani penghalang audit malam](11-audit-malam/menangani-penghalang.md) |
+| "Hari belum bisa ditutup karena:" | Masih ada penghalang. | Klik barisnya untuk menggulir ke langkah yang disebut, lalu selesaikan butirnya. → [Menangani penghalang audit malam](11-audit-malam/menangani-penghalang.md) |
 | "Audit malam terhalang: selesaikan dulu temuannya." | Ada penghalang baru sejak halaman dibuka, misalnya tamu yang baru tiba. | Selesaikan butir yang tercantum, lalu jalankan lagi. → [Menjalankan audit malam](11-audit-malam/menjalankan-audit-malam.md) |
 | "Tanggal bisnis belum bisa ditutup sebelum akhir harinya." atau "Tanggal bisnis belum bisa ditutup sebelum …. Waktu properti: …." | Belum waktunya menutup hari. | Jalankan setelah jam yang tertera di langkah **Waktu**. Jamnya diatur administrator di **Pengaturan → Properti**. → [Menjalankan audit malam](11-audit-malam/menjalankan-audit-malam.md) |
 | "Audit malam properti ini sedang berjalan." | Rekan Anda sedang menjalankannya. | Tunggu, lalu klik **Muat ulang**. → [Menjalankan audit malam](11-audit-malam/menjalankan-audit-malam.md) |

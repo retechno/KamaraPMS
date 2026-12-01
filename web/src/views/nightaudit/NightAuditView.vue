@@ -223,6 +223,10 @@ async function scrollToStep(): Promise<void> {
   await nextTick()
   document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
 }
+/** A reason above the run button leads to its step on this same page: the router does not scroll, and a link to the hash the address already has does not even navigate. */
+function showStep(id: AuditStep): void {
+  document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
+}
 
 function toggleAll(): void {
   noShow.selected = allSelected.value ? [] : arrivals.value.map((a) => a.reservation_room_id)
@@ -481,7 +485,7 @@ watch(pid, () => {
         <div v-if="!preview.can_run" class="mb-3" data-testid="cannot-run">
           <p class="m-0 text-sm text-muted-foreground">{{ reasons.length ? t('nightAudit.heldBy') : t('nightAudit.resolveFirst') }}</p>
           <ul v-if="reasons.length" class="m-0 mt-1 pl-5 text-sm" data-testid="cannot-run-reasons">
-            <li v-for="r in reasons" :key="r.id" :data-testid="`reason-${r.id}`"><RouterLink :to="{ path: '/night-audit', hash: `#${r.id}` }">{{ r.label }}</RouterLink></li>
+            <li v-for="r in reasons" :key="r.id" :data-testid="`reason-${r.id}`"><RouterLink :to="{ path: '/night-audit', hash: `#${r.id}` }" @click="showStep(r.id)">{{ r.label }}</RouterLink></li>
           </ul>
         </div>
         <Checkbox v-model="confirmRun" name="confirm_run" label-class="text-sm" :disabled="!preview.can_run">{{ t('nightAudit.confirmRun', { date: $date(preview.business_date) }) }}</Checkbox>
