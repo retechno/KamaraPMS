@@ -355,11 +355,6 @@ Tidak. Saldo awal tidak bisa dibatalkan, dan setiap barang hanya punya satu sald
 Pilihan itu selalu terpilih pada **Bulan mulai pakai**, walaupun pengaturan properti memakai bulan berikutnya (kendala yang diketahui), sehingga aset bisa mulai disusutkan sebulan lebih awal. Periksa dan pilih sendiri bulan mulai disusutkan setiap kali. Selama aset belum disusutkan, pilihan ini masih bisa diubah lewat **Ubah data**.
 → [Daftar tunggu dan register aset](10-aset-tetap/daftar-tunggu-dan-register.md)
 
-### Tab Riwayat register menampilkan "[object Object] → [object Object]". Di mana saya bisa melihat perubahannya?
-
-Riwayat perubahan belum bisa dibaca dari tab itu (kendala yang diketahui). Lihat **Buku besar aset** di tab yang sama untuk perubahan harga dan akumulasi, atau buka jejak audit.
-→ [Daftar tunggu dan register aset](10-aset-tetap/daftar-tunggu-dan-register.md)
-
 ### Saya administrator dan mengajukan pelepasan aset. Kenapa langsung diposting?
 
 Administrator hotel boleh menyetujui sendiri, jadi pelepasannya langsung diposting walaupun tombolnya bertuliskan **Ajukan pelepasan** (kendala yang diketahui). Kalau hotel ingin pelepasan diperiksa orang kedua, minta staf aset yang mengajukannya, lalu administrator memutuskannya di tab **Menunggu persetujuan**.

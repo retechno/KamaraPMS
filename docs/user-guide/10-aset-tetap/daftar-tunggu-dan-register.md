@@ -57,9 +57,7 @@
 - **Ekspor CSV** mengunduh register yang tampil. **Cetak label QR** mencetak label aset yang dicentang. Lihat [Opname aset dan label QR](opname-aset-dan-label-qr.md).
 - **Pilihan Mulai disusutkan** mengikuti **Mulai penyusutan (bawaan)** di [Pengaturan aset](pengaturan-aset.md). Mengubahnya di jendela **Jadikan aset** hanya berlaku untuk aset yang sedang dibuat. Selama aset belum disusutkan, pilihan ini masih bisa diubah lewat **Ubah data**.
 - **Catatan di bawah daftar tunggu** masih berbunyi "Menambah nilai pada aset yang sudah ada menyusul di rilis berikutnya.". Tombol **Tambah ke aset** sebenarnya sudah bisa dipakai.
-- **Riwayat register:**
-
-  > 🐞 Kendala yang diketahui (KD-09): tab **Riwayat register** di halaman aset menampilkan "[object Object] → [object Object]" untuk perubahan, bukan nilai lama dan barunya. Untuk penambahan nilai, jumlahnya tidak tampil. **Dampaknya:** riwayat perubahan aset tidak bisa dibaca dari halaman itu. **Sementara ini:** lihat **Buku besar aset** di tab yang sama untuk perubahan harga dan akumulasi, atau [Jejak audit](../12-laporan/jejak-audit.md).
+- **Riwayat register** di halaman aset menulis setiap perubahan dengan nilai lama dan barunya, misalnya "Umur diubah: 96 bulan → 120 bulan", "Metode diubah: Garis lurus → Saldo menurun ×2", atau "Kategori diganti: FFE → BLDG". Penambahan nilai menulis jumlah yang ditambahkan. Siapa yang mengubahnya dan kapan tercatat juga di [Jejak audit](../12-laporan/jejak-audit.md).
 
 ## Terkait
 

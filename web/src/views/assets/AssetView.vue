@@ -138,6 +138,25 @@ const detail = (e: AssetHistoryEntry, k: string): string => {
   const v = (e.details as Record<string, unknown> | null | undefined)?.[k]
   return v === null || v === undefined || v === '' ? '–' : String(v)
 }
+/** One side of a revision: the server keeps the values before ("old") and after ("new") as an object (internal/assets/changes.go). */
+const side = (e: AssetHistoryEntry, which: 'old' | 'new'): Record<string, unknown> => {
+  const v = (e.details as Record<string, unknown> | null | undefined)?.[which]
+  return v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : {}
+}
+const shownValue = (v: unknown): string => (v === null || v === undefined || v === '' ? '–' : String(v))
+/** The value a revision changed, in words: months, money, the method (with its factor), the category code. */
+function revisedValue(kind: string, s: Record<string, unknown>): string {
+  switch (kind) {
+    case 'LIFE': return s.life_months === null || s.life_months === undefined ? '–' : t('assets.schedule.months', { n: Number(s.life_months) })
+    case 'RESIDUAL': return s.residual_value === null || s.residual_value === undefined ? '–' : formatMoney(String(s.residual_value))
+    case 'METHOD': {
+      const m = shownValue(s.method)
+      const label = te(`assets.method.${m}`) ? t(`assets.method.${m}`) : m
+      return m === 'DB' && s.db_factor !== null && s.db_factor !== undefined ? `${label} ×${Number(s.db_factor)}` : label
+    }
+    default: return shownValue(s.category)
+  }
+}
 function historyText(e: AssetHistoryEntry): string {
   switch (e.kind) {
     case 'MOVE': {
@@ -147,9 +166,11 @@ function historyText(e: AssetHistoryEntry): string {
       return `${t('assets.history.kind.MOVE')}: ${parts.join('; ')}`
     }
     case 'LIFE': case 'RESIDUAL': case 'METHOD': case 'CATEGORY':
-      return `${t(`assets.history.kind.${e.kind}`)}: ${detail(e, 'old')} → ${detail(e, 'new')}`
-    case 'CAPITALIZE':
-      return `${t('assets.history.kind.CAPITALIZE')}${detail(e, 'amount') !== '–' ? `: ${formatMoney(detail(e, 'amount'))}` : ''}`
+      return `${t(`assets.history.kind.${e.kind}`)}: ${revisedValue(e.kind, side(e, 'old'))} → ${revisedValue(e.kind, side(e, 'new'))}`
+    case 'CAPITALIZE': {
+      const added = side(e, 'new').added
+      return `${t('assets.history.kind.CAPITALIZE')}${added !== null && added !== undefined ? `: ${formatMoney(String(added))}` : ''}`
+    }
     case 'DEPRECIATION':
       return `${t('assets.history.kind.DEPRECIATION')} ${detail(e, 'month') !== '–' ? formatMonth(detail(e, 'month').slice(0, 7)) : ''}: ${formatMoney(detail(e, 'amount'))}${Number(detail(e, 'months')) > 1 ? ` (${t('assets.schedule.months', { n: detail(e, 'months') })})` : ''}`
     case 'DISPOSAL': case 'DISPOSAL_REQUEST': {
