@@ -333,11 +333,6 @@ Tidak. Izin persetujuan (kepala departemen, kontrol biaya, atau persetujuan akhi
 Rantai persetujuan hanya diubah oleh peran yang boleh **Mengubah pengaturan properti**. Peran yang hanya boleh mengelola persediaan bisa membacanya, tetapi tidak mengubahnya. Minta administrator, atau manajer yang perannya boleh mengubah pengaturan properti, untuk mengubah rantainya.
 → [Rantai persetujuan: mengatur dan memutuskan](09-inventory/rantai-persetujuan.md)
 
-### Bulatan Bawaan beli dan Bawaan resep tidak terisi setelah saya klik. Apakah pilihannya tersimpan?
-
-Pilihannya tetap tercatat saat disimpan, hanya bulatannya yang tidak tampil terisi di formulir (kendala yang diketahui). Setelah menyimpan, buka barangnya lagi dan periksa bulatannya: di formulir yang baru dibuka, bulatan menunjukkan pilihan yang tersimpan.
-→ [Barang, gudang, dan saldo awal](09-inventory/barang-gudang-dan-saldo-awal.md)
-
 ### Akun persediaan sebuah kategori salah, tetapi tidak bisa diubah. Apa yang harus dilakukan?
 
 Selama belum ada barang kategori itu yang punya mutasi stok, akunnya bisa diubah langsung di formulir kategori. Setelah mutasi stok pertama, akunnya terkunci. Buat kategori baru dengan akun yang benar; barang yang belum punya stok bisa dipindah ke kategori itu lewat **Kategori** di formulir barang. Ke depan, periksa akunnya sebelum mencatat saldo awal atau penerimaan pertama.

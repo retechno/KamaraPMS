@@ -30,9 +30,7 @@
    | Catatan | Tidak | Misalnya merek atau spesifikasi. |
    | Aktif | Tidak | Hapus centangnya untuk menghentikan barang. |
 
-3. Di bagian **Satuan**, klik **Tambah satuan** untuk satuan beli atau resep yang lain. Isi **1 satuan sama dengan** berapa satuan stok, misalnya 1 `karung` = `25` / `1` kg. Centang **Beli** untuk satuan pembelian dan **Resep** untuk satuan resep, lalu pilih bulatan di sebelahnya untuk satuan bawaan.
-
-   > 🐞 Kendala yang diketahui (KD-13): bulatan **Bawaan beli** dan **Bawaan resep** pada baris satuan tidak tampil terisi setelah diklik. **Dampaknya:** Anda tidak bisa melihat di formulir satuan mana yang menjadi bawaan, walaupun pilihannya tetap tercatat saat disimpan. **Sementara ini:** setelah menyimpan, buka barangnya lagi dan periksa bulatannya. Di formulir yang baru dibuka, bulatan menunjukkan pilihan yang tersimpan.
+3. Di bagian **Satuan**, klik **Tambah satuan** untuk satuan beli atau resep yang lain. Isi **1 satuan sama dengan** berapa satuan stok, misalnya 1 `karung` = `25` / `1` kg. Centang **Beli** untuk satuan pembelian dan **Resep** untuk satuan resep, lalu pilih bulatan di sebelahnya untuk satuan bawaan. Bulatan yang diklik terisi, dan bulatan bawaan sebelumnya di kolom yang sama kosong. Satu kolom hanya punya satu satuan bawaan.
 
    ![Formulir Barang baru dengan satuan karung](../screenshots/inventaris-barang-03.png)
 
