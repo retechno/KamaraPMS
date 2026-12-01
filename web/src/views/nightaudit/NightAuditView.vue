@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from '@/composables/useToast'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
 import { methodName } from '@/views/reports/day/dayLabels'
 import { openPdf } from '@/utils/documents'
 import { findingText } from '@/utils/findings'
@@ -223,6 +223,8 @@ async function scrollToStep(): Promise<void> {
   await nextTick()
   document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
 }
+/** Why a night cannot be charged, or a posted night should not exist (internal/expected), in words; a code without a text stays as it is. */
+const chargeReason = (code: string): string => (te(`nightAudit.chargeReason.${code}`) ? t(`nightAudit.chargeReason.${code}`) : code)
 /** A reason above the run button leads to its step on this same page: the router does not scroll, and a link to the hash the address already has does not even navigate. */
 function showStep(id: AuditStep): void {
   document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
@@ -408,7 +410,7 @@ watch(pid, () => {
           <strong>{{ t('nightAudit.chargeErrors', { n: blockers.charge_errors.length }) }}</strong>
           <ul class="m-0 mt-1 pl-5">
             <li v-for="c in blockers.charge_errors" :key="`${c.stay_id}-${c.service_date}`">
-              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }}: {{ c.reason }}
+              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }}: {{ chargeReason(c.reason) }}
             </li>
           </ul>
         </div>
@@ -416,7 +418,7 @@ watch(pid, () => {
           <strong>{{ t('nightAudit.invalidCharges', { n: blockers.invalid_charges.length }) }}</strong>
           <ul class="m-0 mt-1 pl-5">
             <li v-for="c in blockers.invalid_charges" :key="c.folio_item_id">
-              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }} ({{ c.reason }}): {{ t('nightAudit.reverseOnFolio') }}
+              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }} ({{ chargeReason(c.reason) }}): {{ t('nightAudit.reverseOnFolio') }}
             </li>
           </ul>
         </div>

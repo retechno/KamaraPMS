@@ -204,8 +204,8 @@ Halaman panduan menuliskan teks ini persis seperti tampilannya, lalu memberi art
 | Semua layar, toast tanpa pesan server | `Something went wrong. Try again.` | Cadangan bahasa Inggris (`useToast.ts:72`) |
 | Console platform | `Password`, `User`, `Void` | `platform/login.id.ts:7-8,13`; `plans.id.ts:14`; `tenant.id.ts:54,103`; `tenants.id.ts:41`; `invoices.id.ts:22-23,57,61` |
 | Console platform dan Pengaturan → Langganan, nama paket bawaan | `Trial (all modules)` | Nama paket dari seed |
-| Audit malam, langkah 4, "{n} malam tidak bisa dibebankan:" | `NO_ROOM_FOR_NIGHT`, `MISSING_NIGHTLY_RATE`, `INVALID_CHARGE_CODE`, `ROUTING_TARGET_CLOSED`, `NO_OPEN_FOLIO` | Tidak ada i18n untuk alasannya (`NightAuditView.vue:406`). Sama dengan Biaya kamar di atas |
-| Audit malam, langkah 4, biaya tidak valid | `OUTSIDE_STAY`, `STAY_CANCELLED` | `NightAuditView.vue:414` |
+| Audit malam, langkah 4, "{n} malam tidak bisa dibebankan:" | `NO_ROOM_FOR_NIGHT`, `MISSING_NIGHTLY_RATE`, `INVALID_CHARGE_CODE`, `ROUTING_TARGET_CLOSED`, `NO_OPEN_FOLIO` | Tidak ada i18n untuk alasannya (`NightAuditView.vue:406`). Sama dengan Biaya kamar di atas. **Diperbaiki:** `nightAudit.chargeReason.*` (EN/ID) untuk kelima alasan ERROR dari `internal/expected`; test `NightAuditView.test.ts` membaca kodenya dari `model.go`. Halaman **Biaya kamar** belum (baris di atas) |
+| Audit malam, langkah 4, biaya tidak valid | `OUTSIDE_STAY`, `STAY_CANCELLED` | `NightAuditView.vue:414`. **Diperbaiki:** `nightAudit.chargeReason.OUTSIDE_STAY` / `STAY_CANCELLED` |
 | Audit malam, "Akuntansi belum siap…" | kode di `<code>` dan kalimat server bahasa Inggris ("the system account … is not mapped; …") | `NightAuditView.vue:433`, teks dari `internal/accounting/readiness.go:84-194` |
 | Audit malam, Peringatan, blokir yang berakhir | "Blokir OOO/OOS pada kamar …" | Jenis blokir mentah. Kunci `blockType.*` ada, tetapi tidak dipakai (`NightAuditView.vue:475`) |
 | Audit malam, penghalang `INVENTORY_BALANCE_DRIFT` | ID barang dan gudang (angka), bukan namanya | `internal/inventory/checks.go:243-249` |

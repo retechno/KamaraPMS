@@ -892,6 +892,10 @@ export const en = {
     accountingNotReady: 'Accounting is not ready, so the day cannot close with its journal ({n}):',
     invalidCharges: '{n} posted night(s) should not exist:',
     reverseOnFolio: 'reverse it on the folio.',
+    chargeReason: {
+      NO_ROOM_FOR_NIGHT: 'no room for that night', MISSING_NIGHTLY_RATE: 'no rate for that night', INVALID_CHARGE_CODE: 'the room charge code is not valid',
+      NO_OPEN_FOLIO: 'no open folio', ROUTING_TARGET_CLOSED: 'the folio the billing sends it to is closed', OUTSIDE_STAY: 'outside the stay', STAY_CANCELLED: 'the stay is cancelled',
+    },
     warnings: 'Warnings',
     warningsNote: '(do not stop the audit)',
     staleDraft: 'Draft {number} should have arrived on {date}.',

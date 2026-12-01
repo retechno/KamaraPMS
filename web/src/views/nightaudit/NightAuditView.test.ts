@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -30,7 +32,7 @@ const blocked = () => ({
       { reservation_room_id: 32, reservation_id: 10, confirmation_number: 'RES000010', guest: 'Budi', room_type: 'STD', room: '201', arrival_date: '2026-09-30' },
     ],
     unresolved_departures: [{ stay_id: 5, stay_number: 'STY000005', guest: 'Ani', room: '101', departure_date: '2026-09-30' }],
-    charge_errors: [{ stay_id: 6, stay_number: 'STY000006', service_date: '2026-09-30', reason: 'NO_NIGHTLY_RATE' }],
+    charge_errors: [{ stay_id: 6, stay_number: 'STY000006', service_date: '2026-09-30', reason: 'MISSING_NIGHTLY_RATE' }],
     invalid_charges: [{ stay_id: 7, stay_number: 'STY000007', service_date: '2026-10-05', folio_item_id: 70, reason: 'OUTSIDE_STAY' }],
   },
 })
@@ -75,8 +77,9 @@ describe('NightAuditView', () => {
     expect(w.get('[data-testid=arrival-32]').text()).toContain('STD · 201')
     expect(w.get('[data-testid=arrival-31] a').attributes('href')).toBe('/reservations/9')
     expect(w.get('[data-testid=departure-5] a').attributes('href')).toBe('/stays/5')
-    expect(w.get('[data-testid=charge-errors]').text()).toContain('NO_NIGHTLY_RATE')
-    expect(w.get('[data-testid=invalid-charges]').text()).toContain('OUTSIDE_STAY')
+    expect(w.get('[data-testid=charge-errors]').text()).toContain('STY000006 30 Sep 2026: no rate for that night')
+    expect(w.get('[data-testid=invalid-charges]').text()).toContain('STY000007 5 Oct 2026 (outside the stay)')
+    expect(w.get('[data-testid=charges]').text()).not.toMatch(/MISSING_NIGHTLY_RATE|OUTSIDE_STAY/)
     expect(w.find('[data-testid=cannot-run]').exists()).toBe(true)
     expect(w.get('[data-testid=run-audit]').attributes('disabled')).toBeDefined()
   })
@@ -377,6 +380,29 @@ describe('NightAuditView', () => {
     expect(w.findAll('[data-testid=cannot-run-reasons] li').map((li) => li.attributes('data-testid'))).toEqual(['reason-arrivals', 'reason-departures', 'reason-charges'])
     expect(w.get('[data-testid=reason-departures] a').attributes('href')).toBe('/night-audit#departures')
     expect(w.get('[data-testid=run]').text()).toContain('The day cannot close yet because of:')
+  })
+
+  it('words every reason a night cannot be charged, or should not have been, in English and Indonesian', async () => {
+    // the reasons of the resolver of room nights: the ones of an ERROR, and the two of a posted night that should not exist
+    const model = readFileSync(resolve(__dirname, '../../../../internal/expected/model.go'), 'utf8')
+    const consts = Object.fromEntries([...model.matchAll(/^\s*(Reason\w+)\s*=\s*"([A-Z_]+)"/gm)].map((m) => [m[1]!, m[2]!]))
+    const errors = [...model.matchAll(/StatusError, (Reason\w+)/g)].map((m) => consts[m[1]!]!)
+    const invalid = [...model.matchAll(/Reason: "([A-Z_]+)"\}/g)].map((m) => m[1]!)
+    expect(errors).toHaveLength(5)
+    expect(new Set(invalid)).toEqual(new Set(['OUTSIDE_STAY', 'STAY_CANCELLED']))
+    const p = blocked()
+    const preview = { ...p, blockers: { ...p.blockers,
+      charge_errors: errors.map((reason, i) => ({ stay_id: 10 + i, stay_number: `STY00001${i}`, service_date: '2026-09-30', reason })),
+      invalid_charges: invalid.map((reason, i) => ({ stay_id: 20 + i, stay_number: `STY00002${i}`, service_date: '2026-10-05', folio_item_id: 80 + i, reason })) } }
+    for (const lang of ['en', 'id'] as const) {
+      setLocale(lang)
+      const w = mountView(preview)
+      await flushPromises()
+      const text = w.get('[data-testid=charges]').text()
+      for (const code of [...errors, ...invalid]) expect(text, `${lang} ${code}`).not.toContain(code)
+      w.unmount()
+    }
+    setLocale('en')
   })
 
   it('scrolls to the step of a reason when its link is clicked, also a second time (KD-14)', async () => {

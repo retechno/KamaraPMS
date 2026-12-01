@@ -890,6 +890,10 @@ export const id: Messages = {
     accountingNotReady: 'Akuntansi belum siap, sehingga hari tidak dapat ditutup beserta jurnalnya ({n}):',
     invalidCharges: '{n} malam yang sudah diposting seharusnya tidak ada:',
     reverseOnFolio: 'koreksi (reverse) di folio.',
+    chargeReason: {
+      NO_ROOM_FOR_NIGHT: 'tidak ada kamar untuk malam itu', MISSING_NIGHTLY_RATE: 'tarif malam itu tidak ada', INVALID_CHARGE_CODE: 'kode biaya kamar tidak berlaku',
+      NO_OPEN_FOLIO: 'tidak ada folio terbuka', ROUTING_TARGET_CLOSED: 'folio tujuan penagihan sudah ditutup', OUTSIDE_STAY: 'di luar masa menginap', STAY_CANCELLED: 'menginap dibatalkan',
+    },
     warnings: 'Peringatan',
     warningsNote: '(tidak menghentikan audit malam)',
     staleDraft: 'Draf {number} seharusnya datang pada {date}.',
