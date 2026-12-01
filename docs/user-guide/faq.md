@@ -191,9 +191,9 @@ Tidak. Klik **Posting pembayaran** sekali lagi tanpa mengubah isian. Pembayaran 
 Centang biayanya, klik **Transfer…**, lalu lanjut ke persetujuan. Hanya biaya yang bisa dipindahkan: pembayaran yang salah folio di-void lalu diposting ulang di folio yang benar.
 → [Memindahkan transaksi antar folio](03-kasir-dan-pembayaran/transfer-antar-folio.md)
 
-### Di halaman Kasir ada metode bertulisan `cashier.COMP`. Apa itu?
+### Di halaman Kasir ada metode **Komplimen**. Apa itu?
 
-Itu bill POS yang ditutup sebagai komplimen; namanya belum tampil dengan benar (kendala yang diketahui). Tidak ada uang yang diterima untuk baris itu, jadi jangan menghitungnya sebagai kas atau kartu.
+Itu bill POS yang ditutup sebagai komplimen. Tidak ada uang yang diterima untuk baris itu, jadi jangan menghitungnya sebagai kas atau kartu.
 → [Daftar pembayaran di Kasir](03-kasir-dan-pembayaran/daftar-kasir.md)
 
 ## Shift kasir

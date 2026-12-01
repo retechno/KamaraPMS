@@ -963,6 +963,7 @@ export const id: Messages = {
     OTHER: 'Lainnya',
     QRIS: 'QRIS',
     CITY_LEDGER: 'Piutang perusahaan',
+    COMP: 'Komplimen',
   },
   folio: {
     taxInvoice: 'Faktur pajak',

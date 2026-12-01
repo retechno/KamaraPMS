@@ -95,7 +95,7 @@ Cari pesan yang muncul di layar pada tabel di bawah, baca penyebabnya, lalu kerj
 | "Batas tidak boleh di bawah yang sudah dibebankan outlet." | Batas baru lebih kecil dari yang sudah terpakai outlet. | Isi batas yang sama atau lebih besar dari yang sudah dibebankan. → [Membuka folio untuk outlet](03-kasir-dan-pembayaran/membuka-folio-untuk-outlet.md) |
 | "… malam tidak dapat diposting sampai masalahnya diperbaiki." | Ada malam berstatus **Gagal**, misalnya `MISSING_NIGHTLY_RATE` (tarif malam itu tidak ada) atau `NO_OPEN_FOLIO` (tidak ada folio terbuka). Malam yang gagal juga menahan audit malam. | Baca kode alasannya, lalu perbaiki: isi grid tarif, atau periksa folio dan instruksi penagihan tamu. → [Posting biaya kamar](03-kasir-dan-pembayaran/posting-biaya-kamar.md) |
 | "… malam yang diposting berada di luar masa menginap: batalkan di folio." | Masa menginap dipersingkat setelah biaya kamarnya diposting. | Minta supervisor membalik atau menyesuaikan biaya itu. → [Reverse dan penyesuaian](03-kasir-dan-pembayaran/reverse-dan-penyesuaian.md) |
-| "cashier.COMP" di kolom **Metode** atau di kotak total halaman **Kasir** | Bill POS yang ditutup sebagai komplimen; namanya belum tampil dengan benar (KD-25). | Baca sebagai komplimen. Tidak ada uang yang diterima untuk baris itu. → [Daftar pembayaran di Kasir](03-kasir-dan-pembayaran/daftar-kasir.md) |
+| **Komplimen** di kolom **Metode** atau di kotak total halaman **Kasir** | Bill POS yang ditutup sebagai komplimen. | Baca sebagai komplimen. Tidak ada uang yang diterima untuk baris itu. → [Daftar pembayaran di Kasir](03-kasir-dan-pembayaran/daftar-kasir.md) |
 
 ## Shift kasir
 

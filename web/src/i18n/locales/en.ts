@@ -965,6 +965,7 @@ export const en = {
     OTHER: 'Other',
     QRIS: 'QRIS',
     CITY_LEDGER: 'City ledger',
+    COMP: 'Complimentary',
   },
   folio: {
     taxInvoice: 'Tax invoice',

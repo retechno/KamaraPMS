@@ -41,9 +41,7 @@ Tidak ada yang berubah. Halaman ini hanya membaca pembayaran yang sudah dicatat.
 - **Untuk mencocokkan uang di laci**, pakai laporan Z shift Anda, bukan halaman ini. Halaman ini memuat pembayaran semua kasir dan semua laci. Lihat [Shift kasir](shift-kasir.md).
 - **Tombol Kuitansi** hanya muncul kalau peran Anda boleh melihat reservasi, karena kuitansi memuat nama tamu dan reservasinya.
 - **"Pembayaran tidak ditemukan."** berarti tidak ada pembayaran pada hari dan metode itu. Pilih hari lain. Kalau saringan sedang dipakai, klik **Hapus saringan** untuk kembali ke hari ini dengan semua metode.
-- **Bill outlet yang dikomplimenkan:**
-
-  > 🐞 Kendala yang diketahui (KD-25): bill POS yang ditutup sebagai komplimen tampil dengan metode `cashier.COMP`, baik di kolom **Metode** maupun di kotak totalnya, bukan dengan nama metodenya. **Dampaknya:** baris dan kotak itu sulit dibaca, dan bisa disangka kesalahan. **Sementara ini:** baca `cashier.COMP` sebagai **Komplimen**. Rinciannya per outlet ada di [Laporan outlet](../04-pos/laporan-outlet.md).
+- **Bill outlet yang dikomplimenkan** tampil dengan metode **Komplimen**, di kolom **Metode** dan di kotak totalnya. Tidak ada uang yang diterima untuk baris itu, jadi jangan menghitungnya sebagai kas atau kartu. Rinciannya per outlet ada di [Laporan outlet](../04-pos/laporan-outlet.md).
 
 ## Terkait
 
