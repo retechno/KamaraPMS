@@ -362,7 +362,7 @@ Administrator hotel boleh menyetujui sendiri, jadi pelepasannya langsung diposti
 
 ### Berkas saldo awal aset dari template ditolak dengan "Kategori tidak ada di properti ini.". Kenapa?
 
-Baris contoh di **Unduh template CSV** memakai kategori `FF&E`, yang ditolak (kendala yang diketahui). Tulis kode kategorinya, misalnya `FFE`. Daftar kode ada di pilihan **Kategori** pada formulir satu aset.
+Kolom `category` harus berisi kode kategori yang ada di properti, misalnya `FFE`, bukan nama atau singkatan lain seperti `FF&E`. Daftar kode ada di pilihan **Kategori** pada formulir satu aset.
 → [Saldo awal aset](10-aset-tetap/saldo-awal-aset.md)
 
 ## Audit malam

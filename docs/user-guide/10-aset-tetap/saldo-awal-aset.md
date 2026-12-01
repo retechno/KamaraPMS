@@ -48,9 +48,7 @@
 > ⚠️ Penting: impor tidak bisa dibatalkan sekaligus. Setiap aset bisa dibatalkan satu per satu (**Batalkan aset**) selama belum disusutkan, tetapi jurnal saldo awalnya tidak ikut dibalik. Balik jurnalnya sendiri di [Jurnal manual dan pembalikan](../07-accounting/jurnal-manual-dan-pembalikan.md). Periksa hasil uji coba dengan teliti.
 
 - **Semua impor memakai tanggal "per" yang sama.** Impor kedua dengan tanggal lain ditolak: "Register dimulai pada {month}: saldo awal adalah posisi akhir bulan sebelumnya.".
-- **Template CSV:**
-
-  > 🐞 Kendala yang diketahui (KD-11): baris contoh di **Unduh template CSV** memakai kategori `FF&E`, yang ditolak dengan "Kategori tidak ada di properti ini.". **Dampaknya:** berkas yang disusun dari template gagal diperiksa. **Sementara ini:** tulis kode kategorinya, misalnya `FFE`. Daftar kode ada di pilihan **Kategori** pada formulir satu aset.
+- **Template CSV:** kolom `category` diisi kode kategori, misalnya `FFE` seperti di baris contoh **Unduh template CSV**, bukan namanya. Kode lain ditolak dengan "Kategori tidak ada di properti ini.". Daftar kode ada di pilihan **Kategori** pada formulir satu aset.
 - **Angka di berkas** memakai titik sebagai pemisah desimal, dan tanggal ditulis tahun-bulan-hari (`2024-01-02`).
 - **Pratinjau jurnal** memakai singkatan `Dr` (debit) dan `Cr` (kredit).
 

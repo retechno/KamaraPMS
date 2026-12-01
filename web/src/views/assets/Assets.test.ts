@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -230,6 +232,23 @@ describe('an asset', () => {
 })
 
 describe('the opening balances', () => {
+  it('gives a template whose sample row names a category code the property has from the start (KD-11)', async () => {
+    // the categories every property starts with: the seed of migration 00093 (code, name_en, ...)
+    const seeded = [...readFileSync(resolve(__dirname, '../../../../migrations/00093_fixed_assets_masters.sql'), 'utf8').matchAll(/^\s*\('([A-Z_]+)',\s+'[^']*',\s+'[^']*',\s+'[A-Z_]+',\s+'\d{4}'/gm)].map((m) => m[1])
+    expect(seeded).toContain('FFE')
+    let blob: Blob | null = null
+    const create = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { blob = b as Blob; return 'blob:x' })
+    try {
+      await setup(AssetOpeningView)
+      await click('[data-testid=template-download]')
+      const [head, sample] = (await blob!.text()).trim().split('\n')
+      const category = sample!.split(',')[head!.split(',').indexOf('category')]
+      expect(seeded).toContain(category)
+    } finally {
+      create.mockRestore()
+    }
+  })
+
   async function fill(): Promise<void> {
     await type('input[name=as_of]', '2026-09-30')
     await type('[data-testid=csv-text]', 'name,category,in_service_date,cost\nWooden wardrobe,FFE,2020-01-10,36000000')

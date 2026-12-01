@@ -30,7 +30,7 @@ const TEMPLATE = [
   'name', 'category', 'location', 'department', 'supplier', 'acquisition_date', 'in_service_date', 'cost', 'residual_value', 'life_months', 'method', 'accumulated_depreciation', 'months_done',
   'unit_count', 'serial_no', 'warranty_until', 'start_rule', 'fiscal_group', 'fiscal_method', 'fiscal_accumulated_depreciation', 'fiscal_months_done',
 ]
-const SAMPLE = 'Lemari kayu kamar,FF&E,,,,2020-01-10,2020-01-10,36000000,0,96,SL,30375000,81,1,,,,G1,SL,36000000,48'
+const SAMPLE = 'Lemari kayu kamar,FFE,,,,2020-01-10,2020-01-10,36000000,0,96,SL,30375000,81,1,,,,G1,SL,36000000,48'
 
 const categories = ref<AssetCategory[]>([])
 const locations = ref<AssetLocation[]>([])

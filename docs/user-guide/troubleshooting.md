@@ -198,7 +198,7 @@ Cari pesan yang muncul di layar pada tabel di bawah, baca penyebabnya, lalu kerj
 
 | Pesan yang muncul | Penyebab | Solusi |
 |---|---|---|
-| "Kategori tidak ada di properti ini." saat memeriksa berkas saldo awal | Baris contoh di **Unduh template CSV** memakai kategori `FF&E`, yang ditolak (KD-11). | Tulis kode kategorinya, misalnya `FFE`. Daftar kode ada di pilihan **Kategori** pada formulir satu aset. → [Saldo awal aset](10-aset-tetap/saldo-awal-aset.md) |
+| "Kategori tidak ada di properti ini." saat memeriksa berkas saldo awal | Kolom `category` berisi sesuatu yang bukan kode kategori properti, misalnya nama atau `FF&E`. | Tulis kode kategorinya, misalnya `FFE`. Daftar kode ada di pilihan **Kategori** pada formulir satu aset. → [Saldo awal aset](10-aset-tetap/saldo-awal-aset.md) |
 | "Register dimulai pada …: saldo awal adalah posisi akhir bulan sebelumnya." | Semua impor saldo awal memakai tanggal "per" yang sama. | Pakai tanggal "per" yang sama dengan impor pertama. → [Saldo awal aset](10-aset-tetap/saldo-awal-aset.md) |
 | "Bulan-bulan sebelum bulan ini harus dijalankan penyusutannya dulu sebelum aset diubah." | Ada bulan yang belum disusutkan. | Jalankan dulu penyusutan bulan yang tertinggal. → [Penyusutan bulanan](10-aset-tetap/penyusutan-bulanan.md) |
 | "Umur itu tidak menyisakan bulan untuk menyusutkan sisa nilai aset." | Umur baru terlalu pendek. | Isi umur yang lebih panjang dari bulan yang sudah berjalan. → [Memindahkan dan mengubah aset](10-aset-tetap/memindahkan-dan-mengubah-aset.md) |
