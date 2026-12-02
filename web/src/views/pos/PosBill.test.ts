@@ -174,6 +174,30 @@ describe('the order and the bill', () => {
     expect(w2.find('[data-testid=void-2]').exists()).toBe(false)
   })
 
+  // Owner decision #5: a void is Own on the server for a cashier who holds pos.approve (internal/pos/bill_ops.go:245): no credentials while the rule allows it.
+  it('voids without approver fields for a cashier who holds pos.approve under a free rule, and asks for them under DISTINCT', async () => {
+    const sent = bill({ lines: [line({ id: 2, status: 'SENT', round: 1 })], totals: totals({ sold: '121000', drafts: '0', balance: '121000', payable: '121000' }) })
+    for (const rule of ['FREE', 'DISTINCT'] as const) {
+      const w = await setup(sent, ['pos.order', 'pos.cashier', 'pos.void', 'pos.approve'])
+      const base = GET
+      GET = vi.fn(async (path: string) => (path.endsWith('/approval-rules/in-force') ? { data: { data: [{ kind: 'POS_VOID', rule, threshold: null }] } } : base(path)))
+      await flushPromises()
+      await w.get('[data-testid=void-2]').trigger('click')
+      await body('[data-testid=reason]').setValue('wrong order')
+      await body('[data-testid=reason-dialog] form').trigger('submit')
+      await flushPromises()
+      expect(has('input[name=approval_password]')).toBe(rule === 'DISTINCT')
+      if (rule === 'FREE') {
+        await body('[data-testid=approval-dialog]').trigger('submit')
+        await flushPromises()
+        const call = POST.mock.calls.find((c) => String(c[0]).includes('/void'))!
+        expect(call[1].body).toEqual({ reason: 'wrong order' })
+      }
+      while (mounted.length) mounted.pop()!.unmount()
+      document.body.innerHTML = ''
+    }
+  })
+
   it('gives a discount without an approver first, and asks for one when the server says so', async () => {
     const w = await setup()
     await flushPromises()

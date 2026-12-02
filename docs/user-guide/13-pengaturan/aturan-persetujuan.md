@@ -74,6 +74,7 @@ Koreksi yang ditandai "Tanpa jumlah" hanya punya pilihan **Siapa pun yang boleh 
 ## Hasilnya
 
 - Kotak persetujuan menuliskan aturan yang berlaku, misalnya "Aturan properti ini: penyetuju harus orang lain, bukan Anda." atau "Di atas {jumlah} penyetuju harus orang lain, bukan Anda.".
+- Untuk **Balik pelepasan** aset tetap, serta void, komplimen, dan buka kembali bill POS, orang yang sendiri memegang izin penyetuju tidak mengetik kata sandi selama aturannya tidak meminta orang lain: kotak persetujuan tampil tanpa kolom email dan kata sandi. Lihat [Meminta persetujuan](../00-memulai/meminta-persetujuan.md).
 - Aturan berlaku untuk properti yang sedang dipilih saja. Ulangi di properti lain kalau perlu.
 
 ## Perlu diperhatikan

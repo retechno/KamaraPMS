@@ -19,6 +19,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { fromMinor, toMinor } from '@/utils/checkin'
 import { formatMoney } from '@/utils/format'
 import { optionLimitIssue } from '@/utils/posOptions'
 import { printReceipt } from '@/utils/posReceipt'
@@ -442,9 +443,14 @@ const approvalAmount = computed(() => {
   if (s?.kind === 'void') return String(Math.abs(Number(s.line.total)))
   if (s?.kind === 'reopen') return totals.value?.sold ?? '0'
   if (s?.kind === 'returnCharge' || s?.kind === 'returnClosed') return s.charge.amount
-  if (s?.kind === 'comp') return totals.value?.payable ?? '0'
+  // the server's amount of a complimentary is the total with tax of the lines given away (internal/pos/bill_ops.go compAmount): the totals of the lines that are not voided or comp already,
+  // before any discount, so it is never under the server's
+  if (s?.kind === 'comp') return fromMinor((bill.value?.lines ?? []).filter((l) => !l.is_comp && l.status !== 'VOID').reduce((sum, l) => sum + toMinor(l.total, 3), 0n), 3)
   return mode.value === 'amount' && figure.value ? figure.value : undefined
 })
+// A void, a complimentary and a reopening let a cashier who holds pos.approve approve their own (Own: callerApproves in internal/pos/bill_ops.go:245, :620, :686): the dialog then asks no
+// credentials when the rule allows it. A discount is not one: its dialog opens only after the server asked for an approver.
+const ownApproval = computed(() => ['void', 'comp', 'reopen'].includes(sheet.value?.kind ?? '') && can('pos.approve'))
 
 // ---- table, merge, split
 async function openTableSheet(): Promise<void> {
@@ -846,8 +852,8 @@ const canReturnClosed = computed(() => (isOpen.value || bill.value?.status === '
     </DialogContent>
   </Dialog>
   <ApprovalDialog
-    v-if="sheet && ['void', 'discount', 'comp', 'reopen', 'returnCharge', 'returnClosed'].includes(sheet.kind) && stage === 'approval'" :title="t(`posBill.sheet_${sheet.kind}`)" :kind="approvalKind" :amount="approvalAmount"
-    :busy="busy" :error="dialogError" @approve="approved" @cancel="closeSheet"
+    v-if="sheet && ['void', 'discount', 'comp', 'reopen', 'returnCharge', 'returnClosed'].includes(sheet.kind) && stage === 'approval'" :title="t(`posBill.sheet_${sheet.kind}`)" :kind="approvalKind" :amount="approvalAmount" :own="ownApproval"
+    :busy="busy" :error="dialogError" @approve="approved" @approve-own="approved(undefined)" @cancel="closeSheet"
   />
 
   <!-- move the table -->

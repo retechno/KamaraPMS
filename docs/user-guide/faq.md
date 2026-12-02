@@ -38,7 +38,7 @@ Menu dan tombol mengikuti peran Anda di properti itu. Kalau sebuah menu tidak mu
 
 ### Kenapa saya diminta email dan kata sandi atasan?
 
-Beberapa koreksi butuh persetujuan orang kedua, misalnya menurunkan tarif, membalik tagihan, penyesuaian, void, dan refund. Penyetuju mengetik **Email penyetuju** dan **Kata sandi penyetuju** miliknya sendiri langsung di layar Anda, lalu mengklik **Setujui**. Persetujuan tidak dikirim lewat pesan atau email, dan kata sandinya tidak disimpan.
+Beberapa koreksi butuh persetujuan orang kedua, misalnya menurunkan tarif, membalik tagihan, penyesuaian, void, dan refund. Penyetuju mengetik **Email penyetuju** dan **Kata sandi penyetuju** miliknya sendiri langsung di layar Anda, lalu mengklik **Setujui**. Persetujuan tidak dikirim lewat pesan atau email, dan kata sandinya tidak disimpan. Untuk balik pelepasan aset serta void, komplimen, dan buka kembali bill POS, orang yang sendiri boleh menyetujui cukup mengklik **Setujui** selama aturan properti membolehkannya: kolom email dan kata sandi tidak muncul.
 → [Meminta persetujuan](00-memulai/meminta-persetujuan.md)
 
 ### Kenapa saya tidak boleh menyetujui koreksi saya sendiri?

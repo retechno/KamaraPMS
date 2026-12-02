@@ -1070,6 +1070,8 @@ export const en = {
     email: 'Approver email',
     password: 'Approver password',
     approve: 'Approve',
+    own: 'The rule of this property lets you approve this yourself: no approver email or password is needed.',
+    ownRefused: 'The server now asks for an approver (the rule may have just changed): enter the approver\'s email and password and approve again.',
     rule: {
       distinct: 'The rule of this property: the approver must be someone other than you.',
       above: 'Above {limit} the approver must be someone other than you.',

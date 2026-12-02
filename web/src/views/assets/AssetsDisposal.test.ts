@@ -434,6 +434,54 @@ describe('the disposals and their approval', () => {
     expect(has('[data-testid=reverse-dialog]')).toBe(false) // the dialog of approval takes its place
     expect(document.body.querySelector('input[type=password]')).not.toBeNull()
   })
+
+  // Owner decision #5: the reversal is Own on the server (internal/assets/disposal.go ReverseDisposal): who holds asset.dispose approves their own while the rule allows it.
+  async function toApproval(): Promise<void> {
+    await at()
+    await click('[data-testid=tab-disposals]')
+    await click('[data-testid=reverse-FAD-000003]')
+    await type('input[name=reason]', 'entered twice')
+    await click('[data-testid=reverse-next]')
+  }
+
+  it('asks no approver under the rule FREE and reverses with the reason alone', async () => {
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'FREE', threshold: null }]
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(false)
+    expect(has('input[name=approval_email]')).toBe(false)
+    await click('[data-testid=approval-submit]')
+    expect(callTo(POST, '/disposals/{id}/reverse')?.[1].body).toEqual({ reason: 'entered twice' })
+  })
+
+  it('asks for the approver when the rule asks for someone else, with the amount of the server (the larger of the carrying value and the proceeds)', async () => {
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'DISTINCT', threshold: null }]
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(true)
+    unmountAll()
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'DISTINCT_ABOVE', threshold: '23000000' }] // carrying 22,625,000 is under it, the proceeds 25,000,000 are above
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(true)
+    expect(body('[data-testid=approval-rule]').attributes('data-rule')).toBe('above')
+    unmountAll()
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'DISTINCT_ABOVE', threshold: '25000000' }]
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(false)
+  })
+
+  it('shows the fields when the server still asks for an approver, and sends them with the same reason', async () => {
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'FREE', threshold: null }]
+    await toApproval()
+    POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Unprocessable', status: 422, code: 'APPROVAL_REQUIRED', detail: 'this change needs an approval' }))
+    await click('[data-testid=approval-submit]')
+    expect(has('input[name=approval_password]')).toBe(true)
+    expect(body('[data-testid=approval-refused]').text()).toContain('The server now asks for an approver')
+    await type('input[name=approval_email]', 'boss@hotel.test')
+    await type('input[name=approval_password]', 'secret-pass')
+    await click('[data-testid=approval-submit]')
+    const calls = POST.mock.calls.filter((c) => String(c[0]).endsWith('/disposals/{id}/reverse'))
+    expect(calls).toHaveLength(2)
+    expect(calls[1]![1].body).toEqual({ reason: 'entered twice', approval: { email: 'boss@hotel.test', password: 'secret-pass' } })
+  })
 })
 
 describe('the waiting list adds value to an asset', () => {

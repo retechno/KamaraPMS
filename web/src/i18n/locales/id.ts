@@ -1068,6 +1068,8 @@ export const id: Messages = {
     email: 'Email penyetuju',
     password: 'Kata sandi penyetuju',
     approve: 'Setujui',
+    own: 'Aturan properti ini membolehkan Anda menyetujuinya sendiri: email dan kata sandi penyetuju tidak diperlukan.',
+    ownRefused: 'Server kini meminta penyetuju (aturannya mungkin baru diubah): isi email dan kata sandi penyetuju, lalu setujui lagi.',
     rule: {
       distinct: 'Aturan properti ini: penyetuju harus orang lain, bukan Anda.',
       above: 'Di atas {limit} penyetuju harus orang lain, bukan Anda.',

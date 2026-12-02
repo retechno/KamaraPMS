@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { useAssetAccess } from '@/composables/useAssetAccess'
 import { toast } from '@/composables/useToast'
 import { t, te } from '@/i18n'
+import { toMinor } from '@/utils/checkin'
 import { formatDate, formatDateTime, formatMoney } from '@/utils/format'
 
 /** The disposals (docs/architecture/37-fixed-assets.md 4.7, mockup 57): the requests that wait for an approver, and the disposals that were posted, with the reversal of a posted one. */
@@ -97,14 +98,20 @@ const reversing = ref<AssetDisposal | null>(null)
 const approving = ref(false)
 const reason = ref('')
 const approveError = ref<ApiError | null>(null)
-async function reverse(approval: Approval): Promise<void> {
+// The amount of the approval is the server's: the larger of the carrying value written off and the proceeds (internal/assets/disposal.go ReverseDisposal). The reversal lets the person who
+// holds asset.dispose approve their own (Own: true there), so the dialog asks no credentials when the rule allows it.
+const reverseAmount = (d: AssetDisposal): string => {
+  const carrying = d.carrying_removed.replace(/^-/, '')
+  return toMinor(carrying, 3) >= toMinor(d.proceeds, 3) ? carrying : d.proceeds
+}
+async function reverse(approval?: Approval): Promise<void> {
   const propertyId = pid.value
   const d = reversing.value
   if (propertyId === null || !d) return
   busy.value = true
   approveError.value = null
   try {
-    await api.POST('/api/v1/properties/{propertyId}/assets/disposals/{id}/reverse', { params: { path: { propertyId, id: d.id } }, body: { reason: reason.value.trim(), approval } })
+    await api.POST('/api/v1/properties/{propertyId}/assets/disposals/{id}/reverse', { params: { path: { propertyId, id: d.id } }, body: { reason: reason.value.trim(), ...(approval ? { approval } : {}) } })
     approving.value = false
     reversing.value = null
     toast.success(t('assets.disposals.reversed', { number: d.number }))
@@ -197,7 +204,7 @@ async function reverse(approval: Approval): Promise<void> {
     </DialogContent>
   </Dialog>
   <ApprovalDialog
-    v-if="approving && reversing" kind="ASSET_DISPOSAL" :amount="reversing.carrying_removed" :title="t('assets.disposals.approvalTitle')" :message="t('assets.disposals.approvalMessage')" :busy="busy" :error="approveError"
-    @approve="reverse" @cancel="approving = false"
+    v-if="approving && reversing" kind="ASSET_DISPOSAL" :amount="reverseAmount(reversing)" :own="canDispose" :title="t('assets.disposals.approvalTitle')" :message="t('assets.disposals.approvalMessage')" :busy="busy" :error="approveError"
+    @approve="reverse" @approve-own="reverse()" @cancel="approving = false"
   />
 </template>
