@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { formatMoney } from '@/utils/format'
+import { fiscalYearName } from '@/utils/periods'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -60,8 +62,8 @@ async function close(y: FiscalYear): Promise<void> {
   const propertyId = pid.value
   if (propertyId === null) return
   const question = {
-    title: t('accounting.fyCloseTitle', { label: y.label }),
-    description: t('accounting.fyCloseHint', { amount: y.net_income }),
+    title: t('accounting.fyCloseTitle', { label: fiscalYearName(y) }),
+    description: t('accounting.fyCloseHint', { amount: formatMoney(y.net_income) }),
     destructive: true,
   }
   if (!(await confirm(question))) return
@@ -70,7 +72,7 @@ async function close(y: FiscalYear): Promise<void> {
   notice.value = ''
   try {
     await api.POST(path.close, { params: { path: { propertyId, start: y.year_start } } })
-    notice.value = t('accounting.fyIsClosed', { label: y.label })
+    notice.value = t('accounting.fyIsClosed', { label: fiscalYearName(y) })
     await load()
   } catch (e) {
     error.value = e instanceof ApiError ? e : null
@@ -117,7 +119,7 @@ watch(() => pid.value, () => {
     <Card v-if="reopening && !reopening.asking" class="mb-4">
       <form novalidate data-testid="reopen-form" @submit.prevent="reopening.asking = true">
         <CardHeader>
-          <CardTitle>{{ t('accounting.reopenTitle', { label: reopening.label }) }}</CardTitle>
+          <CardTitle>{{ t('accounting.fyReopenTitle', { label: reopening.label }) }}</CardTitle>
           <p class="m-0 text-sm text-muted-foreground">{{ t('accounting.fyReopenHint') }}</p>
         </CardHeader>
         <CardContent>
@@ -134,7 +136,7 @@ watch(() => pid.value, () => {
     <Card>
       <EmptyState v-if="loaded && !years.length" :description="t('emptyState.fiscalYears')" :title="t('accounting.fyEmpty')" data-testid="empty" />
       <DataTable v-else :columns="columns" :rows="years" row-key="year_start" :row-test-id="(y) => `year-${y.label}`" :caption="t('accounting.fyTitle')" data-testid="years">
-        <template #cell-label="{ row }"><b>{{ row.label }}</b></template>
+        <template #cell-label="{ row }"><b>{{ fiscalYearName(row) }}</b></template>
         <template #cell-range="{ row }">{{ $date(row.year_start) }} – {{ $date(row.year_end) }}</template>
         <template #cell-months="{ row }">{{ t('accounting.fyOf', { n: row.closed_months, total: row.months }) }}</template>
         <template #cell-status="{ row }">
@@ -145,7 +147,7 @@ watch(() => pid.value, () => {
         <template #cell-actions="{ row }">
           <div class="flex justify-end gap-2">
             <Button v-if="can('accounting.close') && row.closable" type="button" size="sm" :disabled="busy" :data-testid="`close-${row.label}`" @click="close(row)">{{ t('accounting.fyCloseYear') }}</Button>
-            <Button v-if="can('accounting.close') && row.reopenable" type="button" variant="outline" size="sm" :data-testid="`reopen-${row.label}`" @click="reopening = { start: row.year_start, label: row.label, reason: '', asking: false }">{{ t('accounting.reopen') }}</Button>
+            <Button v-if="can('accounting.close') && row.reopenable" type="button" variant="outline" size="sm" :data-testid="`reopen-${row.label}`" @click="reopening = { start: row.year_start, label: fiscalYearName(row), reason: '', asking: false }">{{ t('accounting.reopen') }}</Button>
           </div>
         </template>
       </DataTable>

@@ -31,11 +31,11 @@
 
 ### Menutup tahun buku
 
-5. Buka **Akuntansi → Tahun buku**. Setiap tahun, misalnya `FY2026`, menunjukkan **Dari – sampai**, **Bulan ditutup**, **Hasil** (laba bersih tahun itu), dan **Status**.
+5. Buka **Akuntansi → Tahun buku**. Setiap tahun, misalnya `2026` (atau `2025/2026` kalau tahun buku dimulai di tengah tahun), menunjukkan **Dari – sampai**, **Bulan ditutup**, **Hasil** (laba bersih tahun itu), dan **Status**.
 
    ![Daftar tahun buku](../screenshots/akuntansi-periode-05.png)
 
-6. Klik **Tutup tahun**. Jendela konfirmasi menjelaskan bahwa hasil tahun itu dipindahkan ke laba ditahan. Klik **Konfirmasi**. Muncul "{tahun} ditutup.".
+6. Klik **Tutup tahun**. Jendela konfirmasi menjelaskan bahwa hasil tahun itu dipindahkan ke laba ditahan. Klik **Konfirmasi**. Muncul "Tahun buku {tahun} ditutup.".
 7. Untuk membukanya kembali, klik **Buka kembali**, isi **Alasan**, lalu klik **Lanjutkan**. Penyetuju menyetujuinya di jendela **Setujui pembukaan kembali**.
 
 ## Hasilnya
@@ -53,7 +53,6 @@
 - **Bulan dalam tahun buku yang sudah ditutup** tidak bisa dibuka: "Bulan ini termasuk tahun buku yang sudah ditutup: buka dulu tahunnya.".
 - **Periode tertutup tidak mengunci folio.** Folio dikunci oleh hari bisnis yang sudah ditutup audit malam.
 - **Tanggal mulai akuntansi dan bulan awal tahun buku** (bawaannya Januari) tidak bisa diubah dari layar.
-- **Label tahun buku** memakai singkatan bahasa Inggris, misalnya `FY2026` (tahun buku 2026). Jumlah di jendela konfirmasi tutup tahun tampil tanpa pemisah ribuan.
 
 ## Terkait
 

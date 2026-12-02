@@ -27,3 +27,10 @@ export function fiscalYearToDate(years: readonly Pick<FiscalYear, 'year_start' |
   const year = years.find((y) => y.year_start <= businessDate && businessDate <= y.year_end)
   return year ? { from: year.year_start, to: businessDate } : null
 }
+
+/** The years of a fiscal year, for its name: "2026" when it is a calendar year, "2025/2026" when it starts in one year and ends in the next. */
+export function fiscalYearName(year: Pick<FiscalYear, 'year_start' | 'year_end'>): string {
+  const from = year.year_start.slice(0, 4)
+  const to = year.year_end.slice(0, 4)
+  return from === to ? to : `${from}/${to}`
+}

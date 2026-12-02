@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import DepartmentsView from './DepartmentsView.vue'
@@ -20,13 +21,19 @@ const departments = [
   dept({ id: 9, parent_id: 2, parent_code: 'FB', code: 'REST', name: 'Restaurant', level: 2, in_use: false }),
   dept({ id: 3, code: 'SPA', name: 'Spa', sort_order: 30, is_active: false, in_use: false }),
 ]
+// The chart: two accounts take FB as their default department (one of them switched off), none takes ROOMS.
+const accounts = [
+  { id: 1, code: '5110', name: 'Food cost', account_type: 'EXPENSE', is_postable: true, is_active: true, default_department_id: 2 },
+  { id: 2, code: '4110', name: 'Room revenue', account_type: 'REVENUE', is_postable: true, is_active: true, default_department_id: null },
+  { id: 3, code: '5100', name: 'Old food cost', account_type: 'EXPENSE', is_postable: true, is_active: false, default_department_id: 2 },
+]
 
 function mountView(permissions = ['accounting.view', 'accounting.manage'], setup: unknown = { ok: true, issues: [] }) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, email: 'a@b.c', is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
   usePropertyStore().currentId = 7
-  GET = vi.fn().mockImplementation((path: string) => Promise.resolve(path.endsWith('/department-setup') ? { data: setup } : { data: { data: departments } }))
+  GET = vi.fn().mockImplementation((path: string) => Promise.resolve(path.endsWith('/department-setup') ? { data: setup } : path.endsWith('/accounting/accounts') ? { data: { data: accounts } } : { data: { data: departments } }))
   POST = vi.fn().mockResolvedValue({ data: dept({ id: 10 }) })
   PATCH = vi.fn().mockResolvedValue({ data: dept({}) })
   DELETE = vi.fn().mockResolvedValue({})
@@ -130,6 +137,47 @@ describe('DepartmentsView', () => {
     await w.get('[data-testid=toggle-SPA]').trigger('click')
     await flushPromises()
     expect(PATCH.mock.calls[1]?.[1].body).toEqual({ is_active: true })
+  })
+
+  it('does not offer to switch off a department that an account takes as its default, and says which account', async () => {
+    const w = mountView()
+    await flushPromises()
+    const fb = w.get('[data-testid=toggle-FB]')
+    expect((fb.element as HTMLButtonElement).disabled).toBe(true)
+    expect(w.get('[data-testid=default-of-FB]').text()).toContain('5100, 5110') // inactive accounts count too, as on the server
+    expect((w.get('[data-testid=toggle-ROOMS]').element as HTMLButtonElement).disabled).toBe(false)
+    expect(w.find('[data-testid=default-of-ROOMS]').exists()).toBe(false)
+    expect((w.get('[data-testid=toggle-SPA]').element as HTMLButtonElement).disabled).toBe(false) // switching on is not held
+    await w.get('[data-testid=more-FB] [data-slot=row-menu-trigger]').trigger('click')
+    await flushPromises()
+    const off = Array.from(document.body.querySelectorAll('[data-slot=row-menu] button')).find((b) => b.textContent === 'Switch off') as HTMLButtonElement
+    expect(off.disabled).toBe(true)
+    w.unmount()
+    document.body.innerHTML = ''
+    const viewer = mountView(['accounting.view'])
+    await flushPromises()
+    expect(GET.mock.calls.some((c) => String(c[0]).endsWith('/accounting/accounts'))).toBe(false)
+    expect(viewer.find('[data-testid=default-of-FB]').exists()).toBe(false)
+  })
+
+  it('names the account when the server still refuses to switch a department off, in English and Indonesian', async () => {
+    const refusal = () => new ApiError({ type: 't', title: 'Conflict', status: 409, code: 'DEPARTMENT_IN_USE', detail: 'the department is the default department of account 6100: choose another default first', context: { account_code: '6100' } } as never)
+    const w = mountView()
+    await flushPromises()
+    PATCH.mockRejectedValueOnce(refusal())
+    await w.get('[data-testid=toggle-ROOMS]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-testid=department-refused]').text()).toBe('ROOMS is the default department of account 6100: give that account another default in the chart of accounts first.')
+    expect(w.find('[data-testid=department-error]').exists()).toBe(false)
+    try {
+      await setLocale('id')
+      PATCH.mockRejectedValueOnce(refusal())
+      await w.get('[data-testid=toggle-ROOMS]').trigger('click')
+      await flushPromises()
+      expect(w.get('[data-testid=department-refused]').text()).toBe('ROOMS adalah departemen default akun 6100: ganti dulu default akun itu di Bagan akun.')
+    } finally {
+      await setLocale('en')
+    }
   })
 
   it('deletes after asking', async () => {

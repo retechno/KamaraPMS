@@ -280,6 +280,41 @@ describe('report views', () => {
       expect(w.get('[data-testid=control-SOMETHING_NEW]').text()).toContain('a new basis')
       await setLocale('en')
     })
+
+    it('names the rows of the stock in the language of the page: the stock of an inventory account, and goods received not invoiced', async () => {
+      // As internal/accounting/reports.go:505-508 writes them: "Inventory " + the name of the account, or the bare name for goods received not invoiced.
+      const stock = [
+        { key: 'INVENTORY_1310', title: 'Inventory Persediaan makanan', account: '1310 Persediaan makanan', ledger: '5', source: '5', difference: '0', basis: 'The stock ledger, valued by the category of the items, up to the date' },
+        { key: 'INVENTORY_2130', title: 'Barang diterima belum ditagih', account: '2130 Barang diterima belum ditagih', ledger: '2', source: '2', difference: '0', basis: 'Goods received less returns, less the bills and the credit notes on the account, from the stock tables and the bills, up to the date' },
+      ]
+      try {
+        await setLocale('id')
+        const w = await mountView(ReconciliationView, ['accounting.view'], '', { '/reconciliation': { ...behind, controls: stock } })
+        await flushPromises()
+        const food = w.get('[data-testid=control-INVENTORY_1310]').text()
+        expect(food).toContain('Stok: Persediaan makanan')
+        expect(food).toContain('Buku stok, dinilai menurut kategori barangnya')
+        expect(food).not.toMatch(/Inventory|stock ledger/)
+        const grni = w.get('[data-testid=control-INVENTORY_2130]').text()
+        expect(grni).toContain('Barang diterima belum ditagih')
+        expect(grni).not.toContain('Stok:')
+        expect(grni).toContain('Barang diterima dikurangi retur')
+        expect(grni).not.toContain('Goods received')
+      } finally {
+        await setLocale('en')
+      }
+    })
+  })
+
+  it('shows the dates inside the text of a ledger entry as dates of the language', async () => {
+    const ledger = answers['/ledger'] as { lines: object[] }
+    const w = await mountView(GeneralLedgerView, ['accounting.view'], '', { '/ledger': { ...ledger, lines: [{ ...ledger.lines[0], description: 'Day close 2026-11-24' }] } })
+    await flushPromises()
+    await w.get('select[name=account]').setValue(1)
+    await w.get('[data-testid=apply]').trigger('submit')
+    await flushPromises()
+    expect(w.get('[data-testid=entry-0]').text()).toContain('Day close 24 Nov 2026')
+    expect(w.get('[data-testid=entry-0]').text()).not.toContain('2026-11-24')
   })
 
   it('needs accounting.view', async () => {

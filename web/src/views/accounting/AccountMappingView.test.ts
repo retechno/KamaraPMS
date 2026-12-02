@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import AccountMappingView from './AccountMappingView.vue'
@@ -28,15 +29,15 @@ const issues = {
   ],
 }
 
-function mountView(permissions = ['accounting.view', 'accounting.manage'], report: object = issues) {
+function mountView(permissions = ['accounting.view', 'accounting.manage'], report: object = issues, entries: object[] = map, chart: object[] = accounts) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
   usePropertyStore().currentId = 7
   GET = vi.fn(async (path: string) => {
-    if (path.endsWith('/account-map')) return { data: { data: map } }
+    if (path.endsWith('/account-map')) return { data: { data: entries } }
     if (path.endsWith('/unmapped')) return { data: report }
-    return { data: { data: accounts } }
+    return { data: { data: chart } }
   })
   PUT = vi.fn().mockResolvedValue({ data: { data: map } })
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }] })
@@ -58,6 +59,42 @@ describe('AccountMappingView', () => {
     expect(w.findAll('select[name=map_SUSPENSE] option')).toHaveLength(4) // suspense may be anything that takes postings
     expect(w.findAll('select[name=map_QRIS] option').map((o) => o.text())).toEqual(cash) // QRIS is received into an asset that takes postings, like the other methods
     expect((w.get('[data-testid=save-map]').element as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  // The keys of the server with the type each needs (internal/accounting/model.go:76-101; "" = any type).
+  const SERVER_KEYS: Record<string, string> = {
+    CASH: 'ASSET', CARD: 'ASSET', BANK_TRANSFER: 'ASSET', OTHER_PAYMENT: 'ASSET', QRIS: 'ASSET', FOLIO_TRANSFER: 'ASSET', CITY_LEDGER: 'ASSET', GUEST_LEDGER: 'ASSET',
+    ADVANCE_DEPOSITS: 'LIABILITY', TAX_PAYABLE: 'LIABILITY', SERVICE_PAYABLE: 'LIABILITY', SUSPENSE: '', RETAINED_EARNINGS: 'EQUITY', ACCOUNTS_PAYABLE: 'LIABILITY',
+    INPUT_VAT: 'ASSET', COMP: 'EXPENSE', CASH_OVER_SHORT: 'EXPENSE', INV_GRNI: 'LIABILITY', INV_PPV: 'EXPENSE', INV_WASTE: 'EXPENSE', INV_COUNT_VARIANCE: 'EXPENSE',
+    INV_COGS_FOOD: 'EXPENSE', INV_COGS_BEVERAGE: 'EXPENSE', INV_STAFF_MEAL: 'EXPENSE', INV_ENTERTAINMENT: 'EXPENSE', ASSET_DISPOSAL: 'EXPENSE',
+  }
+
+  it('offers every key of the server only accounts of the type it needs, as the save checks (WRONG_TYPE)', async () => {
+    const chart = [
+      acc(1, '1110', 'Cash on hand', 'ASSET'), acc(2, '2130', 'Goods received not invoiced', 'LIABILITY'), acc(3, '3100', 'Retained earnings', 'EQUITY'),
+      acc(4, '4110', 'Room revenue', 'REVENUE'), acc(5, '5290', 'Waste', 'EXPENSE'),
+    ]
+    const type = Object.fromEntries(chart.map((a) => [`${a.code} · ${a.name}`, a.account_type]))
+    const w = mountView(['accounting.view', 'accounting.manage'], issues, Object.keys(SERVER_KEYS).map((k) => entry(k, k, 1)), chart)
+    await flushPromises()
+    for (const [key, want] of Object.entries(SERVER_KEYS)) {
+      const offered = w.findAll(`select[name=map_${key}] option`).map((o) => type[o.text()])
+      if (want === '') expect(offered, key).toHaveLength(chart.length)
+      else expect(offered.length > 0 && offered.every((t) => t === want), `${key}: ${offered.join(',')}`).toBe(true)
+    }
+  })
+
+  it('says what every key of the server means in Indonesian, with no English sentence of the server left', async () => {
+    const w = mountView(['accounting.view', 'accounting.manage'], issues, Object.keys(SERVER_KEYS).map((k) => entry(k, `server sentence ${k}`, 1)))
+    await flushPromises()
+    try {
+      await setLocale('id')
+      expect(w.get('[data-testid=map]').text()).not.toContain('server sentence')
+      expect(w.get('[data-testid=map-INV_GRNI]').text()).toContain('Barang diterima belum ditagih')
+      expect(w.get('[data-testid=map-ASSET_DISPOSAL]').text()).toContain('pelepasan aset tetap')
+    } finally {
+      await setLocale('en')
+    }
   })
 
   it('saves only the keys that changed', async () => {

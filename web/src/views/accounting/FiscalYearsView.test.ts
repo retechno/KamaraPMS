@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import FiscalYearsView from './FiscalYearsView.vue'
@@ -50,6 +51,24 @@ describe('FiscalYearsView', () => {
     expect(w.find('[data-testid=reopen-FY2025]').exists()).toBe(true)
   })
 
+  it('names a year by its years, not by the FY label of the server, in English and Indonesian', async () => {
+    const w = mountView()
+    await flushPromises()
+    expect(w.get('[data-testid=year-FY2026]').text()).toContain('2025/2026')
+    expect(w.get('[data-testid=year-FY2026]').text()).not.toContain('FY')
+    try {
+      await setLocale('id')
+      const confirmed = vi.spyOn(window, 'confirm').mockReturnValue(false)
+      await w.get('[data-testid=close-FY2026]').trigger('click')
+      expect(confirmed.mock.calls[0]?.[0]).toContain('Tutup tahun buku 2025/2026?')
+      expect(confirmed.mock.calls[0]?.[0]).toContain('(1.840.000)') // the result with the separators of the language
+      await w.get('[data-testid=reopen-FY2025]').trigger('click')
+      expect(w.get('[data-testid=reopen-form]').text()).toContain('Buka kembali tahun buku 2024/2025')
+    } finally {
+      await setLocale('en')
+    }
+  })
+
   it('closes a year after asking, and shows a refusal', async () => {
     const w = mountView()
     await flushPromises()
@@ -65,7 +84,7 @@ describe('FiscalYearsView', () => {
     await flushPromises()
     expect(POST.mock.calls.at(-1)?.[0]).toBe('/api/v1/properties/{propertyId}/accounting/fiscal-years/{start}/close')
     expect(POST.mock.calls.at(-1)?.[1].params.path).toEqual({ propertyId: 7, start: '2025-10-01' })
-    expect(w.get('[data-testid=notice]').text()).toContain('FY2026 is closed')
+    expect(w.get('[data-testid=notice]').text()).toContain('Fiscal year 2025/2026 is closed')
   })
 
   it('reopens with a reason and an approval', async () => {
@@ -83,7 +102,7 @@ describe('FiscalYearsView', () => {
     expect(path).toBe('/api/v1/properties/{propertyId}/accounting/fiscal-years/{start}/reopen')
     expect(init.params.path).toEqual({ propertyId: 7, start: '2024-10-01' })
     expect(init.body).toEqual({ reason: 'audit adjustment', approval: { email: 'a@b.c', password: 'pw' } })
-    expect(w.get('[data-testid=notice]').text()).toContain('FY2025 is open again')
+    expect(w.get('[data-testid=notice]').text()).toContain('Fiscal year 2024/2025 is open again')
   })
 
   it('shows only what the role may do', async () => {

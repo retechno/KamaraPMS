@@ -62,8 +62,8 @@ Anda mendapat laporan keuangan untuk rentang tanggal yang dipilih, dalam format 
 - **"… hari bisnis yang ditutup belum punya jurnal"** di **Akun kontrol**: minta pengguna yang boleh menutup periode mengklik **Jurnalkan hari yang hilang** di halaman **Jurnal**.
 - **Buku besar** menampilkan paling banyak 5000 entri. Kalau lebih, persempit rentangnya.
 - **Neraca** selalu menampilkan catatan "Ekuitas mencakup laba semua periode sampai saat ini: tidak ada jurnal penutup akhir tahun.", juga setelah tahun buku ditutup.
-- **Keterangan entri buatan sistem** di buku besar tampil dalam bahasa Inggris, misalnya `Charges ROOM` (biaya kamar), dengan tanggal mentah seperti `2026-11-24`.
-- **Akun kontrol untuk persediaan** tampil dengan judul bahasa Inggris, misalnya "Inventory …" (persediaan …).
+- **Keterangan entri buatan sistem** di buku besar tampil dalam bahasa Inggris, misalnya `Charges ROOM` (biaya kamar) atau `Day close 24 Nov 2026` (penutupan hari).
+- **Akun kontrol untuk persediaan:** setiap akun persediaan tampil sebagai "Stok: {nama akun}" dan dibandingkan dengan buku stok. Akun barang diterima belum ditagih tampil dengan namanya sendiri dan dibandingkan dengan penerimaan barang dan tagihan pemasok.
 - **Akun kontrol** di menu ini bukan rekonsiliasi bank. Rekonsiliasi rekening koran ada di [Rekonsiliasi bank](../08-keuangan-back-office/rekonsiliasi-bank.md).
 
 ## Terkait

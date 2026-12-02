@@ -57,7 +57,7 @@
 
 - **Kode dan induk** sebuah departemen tidak pernah berubah, supaya yang sudah diposting tetap di tempatnya.
 - **Hapus** hanya untuk departemen yang belum dipakai apa pun dan tidak punya sub-departemen. Departemen yang sudah dipakai: klik **Nonaktifkan**. Departemen nonaktif tidak bisa dipilih lagi, tetapi riwayatnya tetap.
-- **Departemen yang menjadi departemen default sebuah akun** tidak bisa dinonaktifkan. Ganti dulu default akun itu di [Bagan akun](bagan-akun-dan-akun-sistem.md).
+- **Departemen yang menjadi departemen default sebuah akun** tidak bisa dinonaktifkan. Tombol **Nonaktifkan**-nya tidak aktif, dan di bawah statusnya tertulis "Departemen default akun {kode}: ganti dulu default itu untuk menonaktifkannya.". Ganti dulu default akun itu di [Bagan akun](bagan-akun-dan-akun-sistem.md).
 - **Pemeriksaan setup departemen** muncul di atas daftar kalau ada masalah. Lencana **Masalah** berarti ada akun yang mewajibkan departemen, tetapi sumber postingnya tidak punya departemen. Masalah ini menahan audit malam, jadi perbaiki sebelum audit malam berikutnya. Pesannya masih dalam bahasa Inggris, misalnya "account 4110 … requires a department, but no department is configured for charge code ROOM" (akun 4110 mewajibkan departemen, tetapi kode biaya ROOM tidak punya departemen).
 - **Kepala dan wakil** harus dua pengguna aktif di properti ini.
 

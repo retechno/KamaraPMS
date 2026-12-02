@@ -5,7 +5,7 @@ import { localizeDates } from '@/utils/format'
 import { computed, reactive, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
-import type { Approval, GlAccount, Journal } from '@/api/types'
+import type { Approval, GlAccount, GlAccountMapEntry, Journal } from '@/api/types'
 import ApprovalDialog from '@/components/ApprovalDialog.vue'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
@@ -33,6 +33,7 @@ const property = usePropertyStore()
 
 const journals = ref<Journal[]>([])
 const accounts = ref<GlAccount[]>([])
+const accountMap = ref<GlAccountMapEntry[]>([])
 const opened = ref<Journal | null>(null)
 const loaded = ref(false)
 const error = ref<ApiError | null>(null)
@@ -48,7 +49,13 @@ let postKey = newIdempotencyKey()
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
-const postable = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active))
+/**
+ * The system accounts that only the day close and the payables post to (internal/accounting/journals.go:549, controlKeys): a manual journal to one is refused
+ * with CONTROL_ACCOUNT (journals.go:653-688), so they are not offered. The stock and fixed asset control accounts are refused too, but the page cannot see them.
+ */
+const CONTROL_KEYS = ['GUEST_LEDGER', 'CITY_LEDGER', 'ADVANCE_DEPOSITS', 'ACCOUNTS_PAYABLE']
+const controlIds = computed(() => new Set(accountMap.value.filter((e) => CONTROL_KEYS.includes(e.map_key)).map((e) => e.account_id)))
+const postable = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active && !controlIds.value.has(a.id)))
 const sums = computed(() => totals(form.lines))
 const balanced = computed(() => sums.value.valid && sums.value.debit === sums.value.credit && sums.value.debit > 0n)
 /** The ledger of an account for the month of the journal, so the line can be seen among its neighbours. */
@@ -60,7 +67,8 @@ function ledgerLink(accountId: number, date: string): { path: string; query: Rec
 }
 const activeFilters = computed(() => (filter.from ? 1 : 0) + (filter.to ? 1 : 0) + (filter.type ? 1 : 0))
 const typeLabel = (k: string): string => t(`journals.t_${k}` as 'journals.t_MANUAL')
-const TYPES = ['DAY_CLOSE', 'MANUAL', 'REVERSAL', 'CLOSING', 'PAYABLES', 'BANK', 'TAX'] as const
+// Every type the server writes (internal/accounting/journals.go:26-38).
+const TYPES = ['DAY_CLOSE', 'MANUAL', 'REVERSAL', 'CLOSING', 'PAYABLES', 'BANK', 'TAX', 'RECEIVABLES', 'CASHIER', 'ASSET'] as const
 const columns = computed<Column<Journal>[]>(() => [
   { key: 'journal_date', label: t('journals.date'), format: 'date' as const },
   { key: 'journal_number', label: t('journals.number'), card: 'primary' as const },
@@ -86,7 +94,13 @@ async function load(): Promise<void> {
       },
     })
     journals.value = data?.data ?? []
-    if (!accounts.value.length) accounts.value = await listAccounts(propertyId, { active: true })
+    if (!accounts.value.length) {
+      accounts.value = await listAccounts(propertyId, { active: true })
+      if (can('accounting.post')) {
+        const map = await api.GET('/api/v1/properties/{propertyId}/accounting/account-map', { params: { path: { propertyId } } }).catch(() => null)
+        accountMap.value = map?.data?.data ?? []
+      }
+    }
   } catch (e) {
     error.value = e instanceof ApiError ? e : null
   } finally {
@@ -183,6 +197,7 @@ async function postPending(): Promise<void> {
 watch(() => pid.value, () => {
   journals.value = []
   accounts.value = []
+  accountMap.value = []
   opened.value = null
   loaded.value = false
   void load()
@@ -325,10 +340,10 @@ watch(() => pid.value, () => {
                   <tr v-for="l in opened.lines" :key="l.line_no" class="border-b border-border">
                     <td class="py-1 pr-3">{{ l.line_no }}</td>
                     <td class="px-3"><RouterLink :to="ledgerLink(l.account_id, row.journal_date)" class="text-primary hover:underline" :data-testid="`ledger-link-${l.line_no}`">{{ l.account_code }} · {{ l.account_name }}</RouterLink></td>
-                    <td class="px-3"><small class="text-muted-foreground">{{ l.description }}</small></td>
+                    <td class="px-3"><small class="text-muted-foreground">{{ localizeDates(l.description) }}</small></td>
                     <td class="px-3" :data-testid="`line-department-${l.line_no}`"><small v-if="l.department_code" :title="l.department_name">{{ l.department_code }}</small></td>
-                    <td class="px-3 text-right tabular-nums">{{ Number(l.debit) ? l.debit : '' }}</td>
-                    <td class="pl-3 text-right tabular-nums">{{ Number(l.credit) ? l.credit : '' }}</td>
+                    <td class="px-3 text-right tabular-nums">{{ Number(l.debit) ? $money(l.debit) : '' }}</td>
+                    <td class="pl-3 text-right tabular-nums">{{ Number(l.credit) ? $money(l.credit) : '' }}</td>
                   </tr>
                 </tbody>
               </table>

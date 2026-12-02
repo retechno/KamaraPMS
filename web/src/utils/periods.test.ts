@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fiscalYearToDate, lastMonth, thisMonth } from './periods'
+import { fiscalYearName, fiscalYearToDate, lastMonth, thisMonth } from './periods'
 
 describe('periods', () => {
   it('counts this month from its first day to the business date', () => {
@@ -20,5 +20,10 @@ describe('periods', () => {
     expect(fiscalYearToDate(years, '2026-06-30')).toEqual({ from: '2025-07-01', to: '2026-06-30' })
     expect(fiscalYearToDate(years, '2028-01-01')).toBeNull()
     expect(fiscalYearToDate([], '2026-10-10')).toBeNull()
+  })
+
+  it('names a fiscal year by its years: one for a calendar year, both when it runs into the next', () => {
+    expect(fiscalYearName({ year_start: '2026-01-01', year_end: '2026-12-31' })).toBe('2026')
+    expect(fiscalYearName({ year_start: '2025-10-01', year_end: '2026-09-30' })).toBe('2025/2026')
   })
 })

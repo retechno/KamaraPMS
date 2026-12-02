@@ -20,6 +20,7 @@ import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { listAccounts } from './accountApi'
 import { documentPath, openPdf } from '@/utils/documents'
+import { localizeDates } from '@/utils/format'
 import { downloadCsv, money } from './reportApi'
 
 const auth = useAuthStore()
@@ -136,6 +137,7 @@ watch(() => pid.value, () => {
         <p v-if="report.truncated" class="alert" data-testid="truncated">{{ t('accountingBooks.glTruncated') }}</p>
         <p class="mb-2 mt-0 text-sm" data-testid="opening"><span class="text-muted-foreground">{{ t('accountingBooks.opening') }}:</span> <b class="tabular-nums">{{ $money(report.opening_balance) }}</b></p>
         <DataTable :columns="columns" :rows="entries" row-key="idx" :row-test-id="(l) => `entry-${l.idx}`" :caption="t('accountingBooks.glTitle')" data-testid="ledger">
+          <template #cell-description="{ row }">{{ localizeDates(row.description) }}</template>
           <template #cell-debit="{ row }">{{ money(row.debit) }}</template>
           <template #cell-credit="{ row }">{{ money(row.credit) }}</template>
           <template #footer>

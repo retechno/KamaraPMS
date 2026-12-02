@@ -4,7 +4,7 @@ import ErrorNotice from '@/components/app/ErrorNotice.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
-import type { Department, DepartmentHeadCandidate, DepartmentSetupReport } from '@/api/types'
+import type { Department, DepartmentHeadCandidate, DepartmentSetupReport, GlAccount } from '@/api/types'
 import EmptyState from '@/components/app/EmptyState.vue'
 import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
@@ -18,6 +18,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { listAccounts } from './accountApi'
 
 /**
  * The departments of the property and their sub-departments (two levels). The code and the parent never change, so what was posted keeps its place:
@@ -36,10 +37,20 @@ const editing = ref<{ id: number; name: string; sort_order: string; head: number
 const candidates = ref<DepartmentHeadCandidate[]>([])
 const form = reactive({ code: '', name: '', parent_id: '', sort_order: '' })
 const setup = ref<DepartmentSetupReport | null>(null)
+const accounts = ref<GlAccount[]>([])
+/** Why the last switch-off was refused, when the server named the account that keeps the department as its default. */
+const refused = ref('')
 
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const tops = computed(() => departments.value.filter((d) => d.level === 1 && d.is_active))
+/**
+ * The accounts that take a department as their default: while there is one, the department is not switched off (internal/departments/service.go:235-243,
+ * AccountsDefaultingTo in queries.sql: every account of the chart, active or not, by code).
+ */
+const defaultOf = (d: Department): string[] => accounts.value.filter((a) => a.default_department_id === d.id).map((a) => a.code).sort()
+const lockedOn = (d: Department): boolean => d.is_active && defaultOf(d).length > 0
+const lockedHint = (d: Department): string => t('departments.defaultOf', { codes: defaultOf(d).join(', ') })
 
 async function load(): Promise<void> {
   const propertyId = pid.value
@@ -52,6 +63,7 @@ async function load(): Promise<void> {
     if (can('accounting.manage')) {
       const people = await api.GET('/api/v1/properties/{propertyId}/departments/head-candidates', { params: { path: { propertyId } } })
       candidates.value = people.data?.data ?? []
+      accounts.value = await listAccounts(propertyId)
     }
   } catch (e) {
     error.value = e instanceof ApiError ? e : null
@@ -64,6 +76,7 @@ async function run(action: () => Promise<void>): Promise<boolean> {
   busy.value = true
   error.value = null
   notice.value = ''
+  refused.value = ''
   try {
     await action()
     await load()
@@ -99,7 +112,7 @@ async function create(): Promise<void> {
 const rowItems = (d: Department): RowMenuItem[] => [
   ...(d.level === 1 && d.is_active ? [{ key: 'sub', label: t('departments.addSub') }] : []),
   { key: 'edit', label: t('common.edit') },
-  { key: 'toggle', label: d.is_active ? t('departments.switchOff') : t('departments.switchOn'), disabled: busy.value },
+  { key: 'toggle', label: d.is_active ? t('departments.switchOff') : t('departments.switchOn'), disabled: busy.value || lockedOn(d) },
   ...(!d.in_use && d.child_count === 0 ? [{ key: 'delete', label: t('common.delete'), destructive: true }] : []),
 ]
 function rowAction(d: Department, key: string): void {
@@ -130,10 +143,23 @@ async function saveEdit(): Promise<void> {
 async function toggle(d: Department): Promise<void> {
   const propertyId = pid.value
   if (propertyId === null) return
-  await run(async () => {
+  busy.value = true
+  error.value = null
+  notice.value = ''
+  refused.value = ''
+  try {
     await api.PATCH('/api/v1/properties/{propertyId}/departments/{id}', { params: { path: { propertyId, id: d.id } }, body: { is_active: !d.is_active } })
     notice.value = t(d.is_active ? 'departments.switchedOff' : 'departments.switchedOn', { code: d.code })
-  })
+    await load()
+  } catch (e) {
+    // An account was given this department as its default after the page was loaded: say which one, and load the accounts again.
+    if (e instanceof ApiError && e.code === 'DEPARTMENT_IN_USE' && typeof e.context.account_code === 'string') {
+      refused.value = t('departments.defaultOfAccount', { code: d.code, account: e.context.account_code })
+      await load()
+    } else error.value = e instanceof ApiError ? e : null
+  } finally {
+    busy.value = false
+  }
 }
 
 async function remove(d: Department): Promise<void> {
@@ -148,6 +174,8 @@ async function remove(d: Department): Promise<void> {
 
 watch(() => pid.value, () => {
   departments.value = []
+  accounts.value = []
+  refused.value = ''
   setup.value = null
   loaded.value = false
   adding.value = false
@@ -165,6 +193,7 @@ watch(() => pid.value, () => {
   <ErrorNotice v-if="error" :error="error" inline data-testid="department-error">
 <template v-for="(f, i) in error.fieldErrors ?? []" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
 </ErrorNotice>
+  <p v-if="refused" class="alert" role="alert" data-testid="department-refused">{{ refused }}</p>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
   <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('departments.noAccess', { permission: 'accounting.view' }) }}</p>
@@ -255,13 +284,14 @@ watch(() => pid.value, () => {
             <td class="px-3 py-2 text-right tabular-nums">{{ d.sort_order }}</td>
             <td class="px-3 py-2">
               <Badge :variant="d.is_active ? 'success' : 'outline'">{{ d.is_active ? t('departments.inUse') : t('departments.off') }}</Badge>
+              <small v-if="can('accounting.manage') && lockedOn(d)" class="mt-1 block text-xs text-muted-foreground" :data-testid="`default-of-${d.code}`">{{ lockedHint(d) }}</small>
             </td>
             <td class="whitespace-nowrap px-3 py-2 text-right">
               <template v-if="can('accounting.manage')">
                 <div class="hidden md:block">
                   <Button v-if="d.level === 1 && d.is_active" type="button" variant="ghost" size="sm" :data-testid="`sub-${d.code}`" @click="startAdding(d)">{{ t('departments.addSub') }}</Button>
                   <Button type="button" variant="ghost" size="sm" :data-testid="`edit-${d.code}`" @click="startEditing(d)">{{ t('common.edit') }}</Button>
-                  <Button type="button" variant="ghost" size="sm" :disabled="busy" :data-testid="`toggle-${d.code}`" @click="toggle(d)">{{ d.is_active ? t('departments.switchOff') : t('departments.switchOn') }}</Button>
+                  <Button type="button" variant="ghost" size="sm" :disabled="busy || lockedOn(d)" :title="lockedOn(d) ? lockedHint(d) : undefined" :data-testid="`toggle-${d.code}`" @click="toggle(d)">{{ d.is_active ? t('departments.switchOff') : t('departments.switchOn') }}</Button>
                   <Button v-if="!d.in_use && d.child_count === 0" type="button" variant="ghost" size="sm" class="text-destructive" :data-testid="`delete-${d.code}`" @click="remove(d)">{{ t('common.delete') }}</Button>
                 </div>
                 <div class="md:hidden" :data-testid="`more-${d.code}`">
