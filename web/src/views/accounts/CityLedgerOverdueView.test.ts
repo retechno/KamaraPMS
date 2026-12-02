@@ -107,7 +107,8 @@ describe('CityLedgerOverdueView', () => {
     expect(w.find('[data-testid=late-fee]').exists()).toBe(false)
     const denied = mountView([])
     await flushPromises()
-    expect(denied.find('[data-testid=no-access]').exists()).toBe(true)
+    expect(denied.get('[data-testid=no-access]').text()).toContain('"View city ledger accounts, statements and ageing"') // the name of the permission, not its code
+    expect(denied.get('[data-testid=no-access]').text()).not.toContain('cityledger.read')
     expect(GET).not.toHaveBeenCalled()
   })
 })

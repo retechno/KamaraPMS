@@ -48,7 +48,7 @@
 - **Batas kredit** diperiksa setiap kali saldo dipindahkan: "Pemindahan ini melampaui batas kredit perusahaan.".
 - **Hanya perusahaan aktif** yang ditawarkan di tempat lain.
 - **Folio perusahaan** (dari instruksi tagihan) hanya bisa dipindahkan ke perusahaan itu: "Folio ini ditagihkan ke perusahaan lain: hanya bisa dipindahkan ke perusahaan itu.".
-- **Kotak centang untuk POS** tampil dengan label mentah `companies.posBilling` (artinya: outlet POS boleh menagih perusahaan ini). Centang kalau outlet boleh membebankan bill ke perusahaan ini.
+- **Kotak centang "Outlet boleh menagihkan ke perusahaan ini (bill dipindahkan ke akunnya)"**: centang kalau outlet POS boleh membebankan bill ke perusahaan ini.
 - **Pilihan perusahaan** di instruksi tagihan hanya menampilkan nama, tanpa kode.
 - **Kesalahan isian instruksi tagihan** hanya tampil sebagai "Ada isian yang tidak valid.", tanpa tanda di field yang salah. Periksa apakah setiap aturan sudah punya perusahaan dan kode biaya.
 

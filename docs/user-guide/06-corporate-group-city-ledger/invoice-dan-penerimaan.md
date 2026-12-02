@@ -105,8 +105,8 @@ Alokasi yang dilepas tetap tampil dicoret, dengan tanggal dan alasannya. Invoice
 - **Membatalkan penerimaan** hanya bisa pada tanggal bisnis yang sama, lewat **Batalkan** di rekening koran, dengan persetujuan: "Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan.".
 - **"Tanda terima melebihi utang perusahaan."**: jumlah penerimaan lebih besar dari saldo piutang.
 - **Faktur pajak** untuk invoice dibuat lewat tautan **Faktur pajak** pada barisnya. Lihat [Pajak dan faktur](../08-keuangan-back-office/pajak-dan-faktur.md).
-- **Rekening koran** menampilkan keterangan dalam bahasa Inggris, misalnya `Receipt (BANK_TRANSFER)` (penerimaan, transfer bank). Kolom **Debit** dan **Kredit** tampil tanpa pemisah ribuan.
-- **Kolom Check-out** di **Invoice baru** menampilkan tanggal mentah, misalnya `2026-11-24`.
+- **Keterangan di rekening koran** menyebut asal setiap baris: "Folio FOL…" untuk pemindahan, "Penerimaan (Transfer bank)" untuk penerimaan, dan "Nota kredit · invoice …" atau "Penghapusan piutang · invoice …" untuk potongan.
+- **Kolom Check-out** di **Invoice baru** menampilkan tanggal dan jam check-out menurut jam hotel, misalnya "24 Nov 2026 11:30".
 
 ## Terkait
 
