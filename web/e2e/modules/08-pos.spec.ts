@@ -128,6 +128,13 @@ test.describe('POS outlet', () => {
         await dialog.getByTestId('approval-submit').click()
         await expect(dialog).toHaveCount(0)
       }
+      // a reopening by a holder of pos.approve is their own approval (internal/pos/bill_ops.go:620, Own) and the rule asks no one else: no credentials
+      const approveOwn = async () => {
+        const dialog = page.getByTestId('approval-dialog')
+        await expect(dialog.locator('input[name=approval_email]')).toHaveCount(0)
+        await dialog.getByTestId('approval-submit').click()
+        await expect(dialog).toHaveCount(0)
+      }
 
       // charged to the room by mistake
       await loginAs('admin', '/pos/floor')
@@ -148,7 +155,7 @@ test.describe('POS outlet', () => {
       await page.getByTestId('reopen').click()
       await page.getByTestId('reason').fill('Salah kamar (E2E)')
       await page.getByTestId('reason-submit').click()
-      await approve()
+      await approveOwn()
       await expect(page.getByTestId('actions')).toBeVisible()
       const charges = page.getByTestId('room-charges')
       await expect(charges).toContainText(ih.room.number)
