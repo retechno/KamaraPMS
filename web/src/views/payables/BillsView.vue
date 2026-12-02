@@ -9,6 +9,7 @@ import ApprovalDialog from '@/components/ApprovalDialog.vue'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
@@ -49,6 +50,13 @@ let postKey = newIdempotencyKey()
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+const fieldLabels = computed(() => ({
+  supplier_id: t('payables.supplier'), supplier_invoice_number: t('payables.supplierInvoiceNumber'), bill_date: t('payables.billDate'), due_date: t('payables.dueDate'),
+  description: t('payables.description'), lines: (i: number) => t('fieldPath.line', { n: i + 1 }), account_id: t('payables.chargedTo'), department_id: t('payables.department'),
+  amount: t('payables.amount'), vat_amount: t('payables.vat'),
+}))
+/** The server refuses to void a bill that has live payments or credit notes (internal/payables/bills.go:399-412): paid or credited is above zero then. */
+const voidable = (b: Bill) => b.status === 'POSTED' && !(Number(b.paid) > 0) && !(Number(b.credited) > 0)
 const chargeable = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active && a.account_type !== 'REVENUE'))
 const total = computed(() => {
   let sum = 0n
@@ -196,7 +204,7 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="bill-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 6)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['supplier_id', 'supplier_invoice_number', 'bill_date', 'due_date', 'lines', 'lines[].account_id', 'lines[].department_id', 'lines[].amount', 'lines[].vat_amount']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
@@ -348,7 +356,8 @@ watch(() => pid.value, () => {
               </p>
               <div v-if="can('payables.post') && opened.status === 'POSTED' && row.id === opened.id" class="mt-2" @click.stop>
                 <RouterLink v-if="!voiding" class="mr-2 text-sm" :to="{ path: '/payables/credit-notes', query: { bill: String(opened.id) } }" data-testid="credit-note">{{ t('supplierCredits.creditNote') }}</RouterLink>
-                <Button v-if="!voiding" type="button" variant="outline" size="sm" data-testid="void" @click="voiding = { reason: '', asking: false }">{{ t('payables.voidEllipsis') }}</Button>
+                <Button v-if="!voiding && voidable(opened)" type="button" variant="outline" size="sm" data-testid="void" @click="voiding = { reason: '', asking: false }">{{ t('payables.voidEllipsis') }}</Button>
+                <small v-else-if="!voiding" class="text-xs text-muted-foreground" data-testid="void-blocked">{{ t('payables.voidBlocked') }}</small>
                 <form v-else class="flex flex-wrap items-end gap-3" novalidate @submit.prevent="voiding.asking = true">
                   <FormField class="w-80" :label="t('payables.reason')">
                     <template #default="{ id }"><Input :id="id" v-model="voiding.reason" name="reason" maxlength="500" /></template>

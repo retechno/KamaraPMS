@@ -37,12 +37,16 @@ const budget = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
-async function mountView(permissions = ['budget.view', 'budget.manage'], b: Record<string, unknown> = budget(), departments: unknown[] = []) {
+async function mountView(permissions = ['budget.view', 'budget.manage'], b: Record<string, unknown> = budget(), departments: unknown[] = [], versions: unknown[] = []) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, email: 'a@b.c', is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
   usePropertyStore().currentId = 7
-  GET = vi.fn(async (path: string) => (path.endsWith('/departments') ? { data: { data: departments } } : { data: b }))
+  GET = vi.fn(async (path: string) => {
+    if (path.endsWith('/departments')) return { data: { data: departments } }
+    if (path.endsWith('/budgets')) return { data: { data: versions } }
+    return { data: b }
+  })
   POST = vi.fn().mockResolvedValue({ data: b })
   PUT = vi.fn().mockResolvedValue({ data: b })
   PATCH = vi.fn().mockResolvedValue({ data: { ...b, name: 'Renamed' } })
@@ -69,7 +73,8 @@ describe('BudgetEditorView', () => {
   it('shows the grid of a draft with the totals of the rows, the months and the year', async () => {
     const { w } = await mountView()
     expect(GET.mock.calls[0]?.[1].params.path).toEqual({ propertyId: 7, id: 5 })
-    expect(w.get('h1').text()).toContain('FY2026 v1 · Plan 2026')
+    expect(w.get('h1').text()).toContain('2026 v1 · Plan 2026')
+    expect(w.get('h1').text()).not.toContain('FY2026')
     expect(w.get('[data-testid=status]').attributes('data-status')).toBe('DRAFT')
     expect((cell(w, '4110', 1).element as HTMLInputElement).value).toBe('1000000')
     expect(w.get('[data-testid=total-4110]').text()).toBe('3,000,000')
@@ -153,7 +158,7 @@ describe('BudgetEditorView', () => {
     POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the spread is invalid', errors: [{ field: 'method', code: 'NO_PATTERN', message: 'none' }] }))
     await w.get('[data-testid=spread-form]').trigger('submit')
     await flushPromises()
-    expect(w.get('[data-testid=budget-error]').text()).toContain('method')
+    expect(w.get('[data-testid=budget-error]').text()).toContain('Spread: none') // the label of the field, not its path
     expect(w.find('[data-testid=spread-form]').exists()).toBe(true)
   })
 
@@ -195,7 +200,7 @@ describe('BudgetEditorView', () => {
     POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the file is invalid', errors: [{ field: 'csv', code: 'MISSING_COLUMN', message: 'needs code' }] }))
     await w.get('[data-testid=import-check]').trigger('click')
     await flushPromises()
-    expect(w.get('[data-testid=budget-error]').text()).toContain('csv')
+    expect(w.get('[data-testid=budget-error]').text()).toContain('CSV file: needs code')
     expect((w.get('[data-testid=import-apply]').element as HTMLButtonElement).disabled).toBe(true)
   })
 
@@ -228,6 +233,26 @@ describe('BudgetEditorView', () => {
     expect(push).toHaveBeenCalledWith('/budget')
   })
 
+  it('offers no delete on a draft another version was copied from (BUDGET_IN_USE)', async () => {
+    const { w } = await mountView(undefined, budget(), [], [budget({ id: 6, version: 2, copied_from_id: 5 }), budget()])
+    expect(GET.mock.calls.find((c) => String(c[0]).endsWith('/budgets'))?.[1].params.query).toEqual({ year_start: '2026-01-01' })
+    expect(w.find('[data-testid=delete]').exists()).toBe(false)
+    expect(w.get('[data-testid=delete-blocked]').text()).toContain('Another version was copied from this draft')
+    const { w: free } = await mountView(undefined, budget(), [], [budget({ id: 6, version: 2, copied_from_id: 4 }), budget()])
+    expect(free.find('[data-testid=delete]').exists()).toBe(true)
+  })
+
+  it('names a refused cell by its row and month, never by its path', async () => {
+    const { w } = await mountView()
+    PUT.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the grid is invalid', errors: [{ field: 'rows[1].amounts[8]', code: 'INVALID_AMOUNT', message: 'at most the decimals of the currency' }] } as never))
+    await cell(w, '4110', 4).setValue('5')
+    await w.get('[data-testid=save]').trigger('click')
+    await flushPromises()
+    const notice = w.get('[data-testid=budget-error]').text()
+    expect(notice).toContain('5110 · Sep: at most the decimals of the currency')
+    expect(notice).not.toContain('rows[1]')
+  })
+
   it('makes the draft active with an approval', async () => {
     const { w } = await mountView()
     expect(w.find('[data-testid=approval]').exists()).toBe(false)
@@ -242,7 +267,7 @@ describe('BudgetEditorView', () => {
     expect(path).toBe('/api/v1/properties/{propertyId}/budgets/{id}/activate')
     expect(init.body).toEqual({ approval: { email: 'boss@b.c', password: 'pw' } })
     expect(w.find('[data-testid=approval]').exists()).toBe(false)
-    expect(w.get('[data-testid=notice]').text()).toContain('FY2026 version 1 is now the active budget')
+    expect(w.get('[data-testid=notice]').text()).toContain('Fiscal year 2026 version 1 is now the active budget')
     expect(w.get('[data-testid=status]').attributes('data-status')).toBe('ACTIVE')
     expect(w.find('input[name=a-4110-1]').exists()).toBe(false) // now fixed
   })

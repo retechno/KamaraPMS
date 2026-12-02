@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
@@ -51,6 +52,16 @@ let payKey = newIdempotencyKey()
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+const fieldLabels = computed(() => ({
+  tax_id: t('taxReturns.tax'), period_start: t('taxReturns.month'), filed_on: t('taxReturns.filedOn'), filing_reference: t('taxReturns.filingReference'), notes: t('taxReturns.notes'),
+  payment_date: t('taxReturns.paymentDate'), amount: t('taxReturns.amount'), payment_method: t('taxReturns.paidFrom'), reference_number: t('taxReturns.billingCode'),
+  penalty: t('taxReturns.penalty'), penalty_account_id: t('taxReturns.penaltyAccount'), department_id: t('departments.field'), reason: t('taxReturns.reason'),
+}))
+/** Only the latest filed return of a tax can be voided (internal/taxfiling/service.go:768-773, TAX_RETURN_NOT_LATEST): no later month of the list is filed. */
+const isLatestFiled = computed(() => {
+  const f = filed.value
+  return !!f && !periods.value.some((p) => p.status === 'FILED' && p.period_start > f.period_start)
+})
 const expenses = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active && a.account_type === 'EXPENSE'))
 const statusText = (s: string): string => t(`taxReturns.st_${s}` as 'taxReturns.st_OPEN')
 const payText = (s: string): string => t(`taxReturns.pay_${s}` as 'taxReturns.pay_PAID')
@@ -225,7 +236,7 @@ watch([() => pid.value, taxId], () => {
 <template>
   <PageHeader :title="t('taxReturns.title')" />
   <ErrorNotice v-if="error" :error="error" inline data-testid="tax-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 4)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['payment_date', 'amount', 'penalty', 'penalty_account_id', 'filed_on']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
@@ -265,8 +276,8 @@ watch([() => pid.value, taxId], () => {
           <template #cell-month="{ row }"><span :class="row.overdue ? 'text-destructive' : undefined">{{ monthLabel(row.period_start) }}</span></template>
           <template #cell-due_date="{ row }">{{ $date(row.due_date) }}<small v-if="row.overdue" class="text-destructive"> · {{ t('taxReturns.overdue') }}</small></template>
           <template #cell-status="{ row }"><Badge :variant="row.status === 'FILED' ? 'success' : row.status === 'READY' ? 'warning' : 'outline'">{{ statusText(row.status) }}</Badge></template>
-          <template #cell-paid="{ row }">{{ row.status === 'FILED' ? row.paid : '' }}</template>
-          <template #cell-outstanding="{ row }">{{ row.status === 'FILED' ? row.outstanding : '' }}</template>
+          <template #cell-paid="{ row }">{{ row.status === 'FILED' ? $money(row.paid) : '' }}</template>
+          <template #cell-outstanding="{ row }">{{ row.status === 'FILED' ? $money(row.outstanding) : '' }}</template>
           <template #cell-credit="{ row }">{{ row.status === 'FILED' && Number(row.credit_carried_forward) ? $money(row.credit_carried_forward) : '' }}</template>
           <template #detail>
             <template v-if="worksheet">
@@ -279,7 +290,7 @@ watch([() => pid.value, taxId], () => {
                 </thead>
                 <tbody>
                   <tr v-for="l in worksheet.lines" :key="`${l.charge_code}-${l.rate}`" class="border-b border-border">
-                    <td class="py-1 pr-3"><template v-if="l.charge_code === 'CREDIT_NOTE'">{{ t('taxReturns.creditNotes') }}</template><template v-else>{{ l.charge_code }}<small v-if="l.charge_name" class="text-muted-foreground"> · {{ l.charge_name }}</small></template></td>
+                    <td class="py-1 pr-3"><template v-if="l.charge_code === 'CREDIT_NOTE'">{{ t('taxReturns.creditNotes') }}</template><span v-else :title="l.charge_code" :data-testid="`charge-${l.charge_code}`">{{ l.charge_name || l.charge_code }}</span></td>
                     <td class="px-3 text-right tabular-nums">{{ Number(l.rate) }}%</td><td class="px-3 text-right tabular-nums">{{ l.items }}</td><td class="px-3 text-right tabular-nums">{{ $money(l.base_amount) }}</td><td class="pl-3 text-right tabular-nums">{{ $money(l.tax_amount) }}</td>
                   </tr>
                   <tr v-if="!worksheet.lines.length"><td colspan="5" class="py-1 text-muted-foreground">{{ t('taxReturns.nothing') }}</td></tr>
@@ -336,7 +347,8 @@ watch([() => pid.value, taxId], () => {
                 </table>
                 <div v-if="can('tax.file') && filed.status === 'FILED'" class="my-3 flex gap-2">
                   <Button v-if="!payForm.open && Number(filed.outstanding) > 0" type="button" data-testid="pay-open" @click="startPay">{{ t('taxReturns.recordPayment') }}</Button>
-                  <Button v-if="!Number(filed.paid)" type="button" variant="outline" data-testid="void-return" @click="voiding = { kind: 'return', id: filed.id, reason: '', asking: false }">{{ t('taxReturns.voidReturn') }}</Button>
+                  <Button v-if="!Number(filed.paid) && isLatestFiled" type="button" variant="outline" data-testid="void-return" @click="voiding = { kind: 'return', id: filed.id, reason: '', asking: false }">{{ t('taxReturns.voidReturn') }}</Button>
+                  <small v-else-if="!Number(filed.paid)" class="self-center text-xs text-muted-foreground" data-testid="void-not-latest">{{ t('taxReturns.voidNotLatest') }}</small>
                 </div>
                 <form v-if="payForm.open" class="mt-2 rounded-lg border border-border bg-card p-4" novalidate data-testid="pay-form" @submit.prevent="guardForm($event) && pay()">
                   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

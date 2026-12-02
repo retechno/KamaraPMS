@@ -50,7 +50,11 @@ export class ApiError extends Error {
   /** Message for a given input field, if the server rejected it (in the language of the page when it has a text for the code). */
   fieldMessage(field: string): string | undefined {
     const e = this.fieldErrors.find((f) => f.field === field)
-    if (!e) return undefined
+    return e ? ApiError.fieldErrorText(e) : undefined
+  }
+
+  /** The message of one field error, in the language of the page when it has a text for the code. */
+  static fieldErrorText(e: FieldError): string {
     const locale = i18n.global.locale.value
     const key = `fieldErrors.${e.code}`
     return locale !== 'en' && i18n.global.te(key, locale) ? t(key as never) : (e.message ?? e.code)

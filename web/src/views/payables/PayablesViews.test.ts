@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import AgingView from './AgingView.vue'
@@ -133,7 +134,8 @@ describe('payables views', () => {
   })
 
   it('shows the lines of a bill and voids it with a reason and an approval', async () => {
-    const w = await mountView(BillsView)
+    const unpaid = { data: bill(1, 'BILL000001', { paid: '0', credited: '0', lines: [{ line_no: 1, account_id: 5, account_code: '6510', account_name: 'Electricity', amount: '1000000' }] }) }
+    const w = await mountView(BillsView, undefined, '/', (path) => (path.endsWith('/bills/{id}') ? unpaid : undefined))
     await flushPromises()
     await w.get('[data-testid=bill-BILL000001]').trigger('click')
     await flushPromises()
@@ -149,6 +151,47 @@ describe('payables views', () => {
     expect(path).toBe('/api/v1/properties/{propertyId}/payables/bills/{id}/void')
     expect(init.params.path).toEqual({ propertyId: 7, id: 1 })
     expect(init.body).toEqual({ reason: 'duplicate', approval: { email: 'a@b.c', password: 'pw' } })
+  })
+
+  it('offers no void on a bill that is paid or credited, as the server refuses it (BILL_HAS_PAYMENTS, BILL_HAS_CREDIT_NOTES)', async () => {
+    for (const over of [{ paid: '400000', credited: '0' }, { paid: '0', credited: '100000' }]) {
+      const w = await mountView(BillsView, undefined, '/', (path) => (path.endsWith('/bills/{id}') ? { data: bill(1, 'BILL000001', { ...over, lines: [] }) } : undefined))
+      await flushPromises()
+      await w.get('[data-testid=bill-BILL000001]').trigger('click')
+      await flushPromises()
+      expect(w.find('[data-testid=void]').exists()).toBe(false)
+      expect(w.get('[data-testid=void-blocked]').text()).toContain('void its payments and credit notes first')
+      expect(w.find('[data-testid=credit-note]').exists()).toBe(true) // a credit note can still be entered
+    }
+  })
+
+  it('names a refused field of a line by its line and label, in the language of the page, never by its path', async () => {
+    const w = await mountView(BillsView)
+    await flushPromises()
+    await w.get('[data-testid=new-bill]').trigger('click')
+    await w.get('select[name=supplier_id]').setValue(1)
+    await w.get('input[name=invoice]').setValue('INV-77')
+    await w.get('input[name=bill_date]').setValue('2026-09-30')
+    await w.get('input[name=amount_0]').setValue('1000')
+    POST.mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the bill is invalid', errors: [
+      { field: 'lines[0].amount', code: 'NOT_POSITIVE', message: 'an amount above zero' },
+      { field: 'lines[0].description', code: 'TOO_LONG', message: 'at most 300 characters' },
+    ] } as never))
+    await w.get('[data-testid=bill-form]').trigger('submit')
+    await flushPromises()
+    const notice = w.get('[data-testid=bill-error]').text()
+    expect(notice).toContain('Line 1 · Description: at most 300 characters')
+    expect(notice).not.toContain('lines[0]')
+    expect(notice).not.toContain('an amount above zero') // shown under its input instead
+    expect(w.get('[data-testid=line-0]').text()).toContain('an amount above zero')
+    try {
+      await setLocale('id')
+      await flushPromises()
+      expect(w.get('[data-testid=bill-error]').text()).toContain('Baris 1 · Keterangan: Terlalu panjang.')
+      expect(w.get('[data-testid=line-0]').text()).toContain('Harus lebih dari nol.')
+    } finally {
+      await setLocale('en')
+    }
   })
 
   it('enters the VAT of a line apart from its amount, the total adding both', async () => {
@@ -216,6 +259,24 @@ describe('payables views', () => {
     expect(init.params.header['Idempotency-Key']).toBeTruthy()
     expect(init.body).toEqual({ supplier_id: 1, payment_date: '2026-09-30', payment_method: 'CASH', reference_number: undefined, remarks: undefined, allocations: [{ bill_id: 1, amount: '600000' }] })
     expect(w.get('[data-testid=notice]').text()).toContain('SPAY000002')
+  })
+
+  it('shows a refused allocation under the bill it was sent for, the server naming it by its place in the payment', async () => {
+    const w = await mountView(PaymentsView)
+    await flushPromises()
+    await w.get('[data-testid=new-payment]').trigger('click')
+    await w.get('select[name=supplier_id]').setValue(1)
+    await flushPromises()
+    await w.get('input[name=payment_date]').setValue('2026-09-30')
+    await w.get('input[name=pay_BILL000003]').setValue('500000') // the only allocation sent: allocations[0]
+    POST.mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the payment is invalid', errors: [
+      { field: 'allocations[0].amount', code: 'EXCEEDS_OUTSTANDING', message: 'more than the 400000 still owed on the bill' },
+    ] } as never))
+    await w.get('[data-testid=payment-form]').trigger('submit')
+    await flushPromises()
+    expect(w.get('[data-testid=open-BILL000003]').text()).toContain('more than the 400000 still owed')
+    expect(w.get('[data-testid=open-BILL000001]').text()).not.toContain('still owed on the bill')
+    expect(w.get('[data-testid=payment-error]').text()).not.toContain('allocations[0]')
   })
 
   it('shows a payment with what it settled and voids it with an approval', async () => {

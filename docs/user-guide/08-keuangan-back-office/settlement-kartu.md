@@ -82,7 +82,6 @@ Di halaman rekonsiliasi, pencocokan baris pencairan dari settlement yang masih b
 
 - **Aturan fee tidak bisa diubah atau dihapus.** Untuk tarif baru, tambahkan aturan baru dengan tanggal mulai yang lebih baru. Setiap pembayaran menyimpan tarif pada harinya.
 - **Pembayaran sebelum ada aturan** tidak punya perkiraan fee.
-- **Kolom nomor jurnal** di **Settlement yang dibuat** salah berlabel **Tanggal**.
 - **Daftar aturan** menampilkan hari pencairan tanpa satuan, misalnya `Kartu · 2.5% + PPN 11% · 2 · …` (2 hari).
 - **"Yang dibayar bank melebihi total pembayaran yang dipilih."**: centang pembayaran yang lebih banyak, atau pilih baris rekening koran lain.
 

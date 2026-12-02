@@ -120,6 +120,7 @@ describe('bank views', () => {
     await flushPromises()
     expect(w.get('[data-testid=statement-5]').text()).toContain('1 of 3')
     expect(w.get('[data-testid=statement-4]').text()).toContain('Reconciled')
+    expect(w.get('[data-testid=statement-4]').text()).toContain('1 Aug 2026 – 31 Aug 2026') // the period, formatted
     expect(w.find('[data-testid=delete-4]').exists()).toBe(false) // a reconciled statement is not deleted
     await w.get('[data-testid=new-statement]').trigger('click')
     expect((w.get('input[name=period_from]').element as HTMLInputElement).value).toBe('2026-10-01') // the day after the latest one
@@ -140,7 +141,8 @@ describe('bank views', () => {
     POST.mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the statement has rows that cannot be read', errors: [{ field: 'rows[3].amount', code: 'INVALID_AMOUNT', message: 'a number' }] } as never))
     await w.get('[data-testid=import-form]').trigger('submit')
     await flushPromises()
-    expect(w.get('[data-testid=import-error]').text()).toContain('rows[3].amount: a number')
+    expect(w.get('[data-testid=import-error]').text()).toContain('CSV row 3 · Amount: a number') // the line of the file and the column, not the path
+    expect(w.get('[data-testid=import-error]').text()).not.toContain('rows[3]')
   })
 
   it('deletes an open statement after asking', async () => {
@@ -412,6 +414,24 @@ describe('bank views', () => {
     await flushPromises()
     expect(POST.mock.calls.at(-1)?.[0]).toBe('/api/v1/properties/{propertyId}/bank/statements/{id}/reopen')
     expect(POST.mock.calls.at(-1)?.[1].body).toEqual({ reason: 'missed a fee', approval: { email: 'a@b.c', password: 'pw' } })
+  })
+
+  it('offers to reopen only the latest reconciled statement of the account (STATEMENT_NOT_LATEST)', async () => {
+    const done = detail({ status: 'RECONCILED', reconciled_at: '2026-10-02T00:00:00Z', summary: summary({ blockers: [], can_reconcile: false }) })
+    for (const [latestId, offered] of [[9, false], [5, true]] as const) {
+      const w = await mountView(BankReconcileView, undefined, { id: '5' })
+      GET.mockImplementation(async (p: string) => {
+        if (p.endsWith('/uncleared')) return { data: { data: [] } }
+        if (p.endsWith('/statements')) return { data: { data: [statementRow({ id: latestId, status: 'RECONCILED', period_from: '2026-10-01', period_to: '2026-10-31' }), statementRow({ status: 'RECONCILED' })] } }
+        return { data: done }
+      })
+      await (w as unknown as { setProps: (p: object) => Promise<void> }).setProps({ id: '6' })
+      await flushPromises()
+      expect(GET.mock.calls.find((c) => String(c[0]).endsWith('/statements'))?.[1].params.query).toEqual({ bank_account_id: 1, status: 'RECONCILED' })
+      expect(w.find('[data-testid=reopen]').exists()).toBe(offered)
+      expect(w.find('[data-testid=reopen-not-latest]').exists()).toBe(!offered)
+      expect(w.get('h1').text()).toContain('1 Sep 2026 – 30 Sep 2026')
+    }
   })
 
   it('shows only what the role may do', async () => {

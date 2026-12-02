@@ -97,7 +97,8 @@ describe('BudgetVsActualView', () => {
     const w = mountView()
     await flushPromises()
     expect(reportCalls()[0]?.[1].params).toEqual({ path: { propertyId: 7 }, query: { year_start: undefined, from: undefined, to: undefined, budget_id: undefined } })
-    expect(w.get('[data-testid=range]').text()).toContain('FY2026 · Plan 2026 (v2, Active)')
+    expect(w.get('[data-testid=range]').text()).toContain('2026 · Plan 2026 (v2, Active)')
+    expect(w.get('[data-testid=range]').text()).not.toContain('FY2026') // the name the books give the year
     expect(w.get('[data-testid=range]').text()).toContain('Sep 2026 – Sep 2026')
     expect(w.get('[data-testid=line-H_REVENUE]').text()).toBe('Operating revenue')
     const rooms = w.get('[data-testid=line-REV_ROOMS]').text()
@@ -127,7 +128,7 @@ describe('BudgetVsActualView', () => {
   it('asks for another year, months and version', async () => {
     const w = mountView()
     await flushPromises()
-    expect(w.findAll('select[name=year_start] option').map((o) => o.text())).toEqual(['Current fiscal year', 'FY2026', 'FY2027'])
+    expect(w.findAll('select[name=year_start] option').map((o) => o.text())).toEqual(['Current fiscal year', '2026', '2027'])
     expect(w.findAll('select[name=budget_id] option').map((o) => o.text())).toHaveLength(4) // the active one and the three versions
     await w.get('select[name=year_start]').setValue('2026-01-01')
     expect(w.findAll('select[name=budget_id] option').map((o) => o.text())).toHaveLength(3) // the two versions of that year

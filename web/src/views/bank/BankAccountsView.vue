@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '@/api/client'
@@ -34,6 +35,7 @@ const form = reactive({ account_id: 0, name: '', account_number: '', is_active: 
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+const fieldLabels = computed(() => ({ account_id: t('bankAccounts.booksAccount'), name: t('bankAccounts.name'), account_number: t('bankAccounts.accountNumber') }))
 const columns = computed<Column<BankAccount>[]>(() => [
   { key: 'name', label: t('bankAccounts.name') },
   { key: 'account', label: t('bankAccounts.booksAccount') },
@@ -115,7 +117,7 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="bank-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 4)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['account_id', 'name']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
@@ -155,7 +157,7 @@ watch(() => pid.value, () => {
           <b>{{ row.name }}</b><small v-if="row.account_number" class="text-muted-foreground"> · {{ row.account_number }}</small><small v-if="!row.is_active" class="text-muted-foreground"> · {{ t('bankAccounts.notInUse') }}</small>
         </template>
         <template #cell-account="{ row }">{{ row.account_code }} - {{ row.account_name }}</template>
-        <template #cell-reconciled_to="{ row }">{{ row.reconciled_to ?? t('bankAccounts.never') }}</template>
+        <template #cell-reconciled_to="{ row }">{{ row.reconciled_to ? $date(row.reconciled_to) : t('bankAccounts.never') }}</template>
         <template #cell-actions="{ row }">
           <div class="flex items-center justify-end gap-2">
             <RouterLink :to="{ path: '/bank/statements', query: { bank: String(row.id) } }" class="text-sm text-primary hover:underline">{{ t('bankAccounts.statements') }}</RouterLink>

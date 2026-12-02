@@ -54,13 +54,12 @@
 
 ## Perlu diperhatikan
 
-> ⚠️ Penting: rekening koran yang sudah direkonsiliasi bersifat final. Untuk mengubahnya, klik **Buka kembali…** (hanya rekening koran terakhir), isi alasan, lalu minta persetujuan.
+> ⚠️ Penting: rekening koran yang sudah direkonsiliasi bersifat final. Untuk mengubahnya, klik **Buka kembali…**, isi alasan, lalu minta persetujuan. Tombol itu hanya ada di rekening koran terakhir yang sudah direkonsiliasi di rekening itu; di rekening koran yang lebih lama tampil "Hanya rekening koran terakhir yang sudah direkonsiliasi di rekening ini yang bisa dibuka kembali.".
 
 - **Baris rekening koran** hanya bisa diimpor dari CSV, dan tidak bisa diubah satu per satu. Kalau salah, **Hapus** rekening koran yang masih terbuka, lalu impor lagi.
 - **Rekening koran diimpor berurutan**: periodenya tidak boleh tumpang tindih, dan saldo awal harus sama dengan saldo akhir sebelumnya.
 - **Membatalkan pencocokan** ("batalkan") hanya melepas pasangannya. Jurnal dari **Posting dan cocokkan** atau settlement kartu tetap ada. Untuk menghapusnya, balik jurnalnya. Lihat [Jurnal manual dan pembalikan](../07-accounting/jurnal-manual-dan-pembalikan.md).
 - **Alasan yang menghalangi rekonsiliasi** tampil dalam bahasa Inggris, misalnya `Some statement lines are not matched with the books.` (ada baris rekening koran yang belum dicocokkan).
-- **Tanggal** di daftar rekening koran dan di judul halaman rekonsiliasi tampil mentah, misalnya `2026-11-18`.
 - **Rincian jurnal** dalam bahasa Inggris, misalnya `Bank statement line 2` (baris 2 rekening koran).
 
 ## Terkait

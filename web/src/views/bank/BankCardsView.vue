@@ -60,7 +60,7 @@ const lineColumns = computed<Column<ExpectedLine>[]>(() => [
 ])
 const settlementColumns = computed<Column<CardSettlement>[]>(() => [
   { key: 'journal_date', label: t('cards.settlementDate'), format: 'date' as const },
-  { key: 'journal_number', label: t('cards.settlementDate') },
+  { key: 'journal_number', label: t('cards.settlementJournal') },
   { key: 'gross', label: t('cards.settlementGross'), align: 'right', format: 'money' as const },
   { key: 'net', label: t('cards.settlementNet'), align: 'right', format: 'money' as const },
   { key: 'fee', label: t('cards.settlementFee'), align: 'right', format: 'money' as const },

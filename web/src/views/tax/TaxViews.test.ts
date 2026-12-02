@@ -27,6 +27,10 @@ const period = (start: string, over: Record<string, unknown> = {}) => ({
   period_start: start, period_end: start.slice(0, 8) + '28', due_date: '2026-10-15', tax_amount: '220000', payable: '0', credit_carried_forward: '0', status: 'READY', return_id: null, paid: '0', outstanding: '0', overdue: false, ...over,
 })
 const periods = [period('2026-10-01', { status: 'OPEN', due_date: '2026-11-15', tax_amount: '0' }), period('2026-09-01'), period('2026-08-01', { status: 'FILED', return_id: 4, paid: '120000', outstanding: '100000', overdue: true })]
+/** The months of PB1 (tax 9) the mock answers with. */
+let pb1Periods: () => unknown[] = () => periods
+/** The months of the VAT (tax 10): none filed unless a test says so. */
+let vatPeriods: () => unknown[] = () => [period('2026-10-01', { status: 'OPEN' }), period('2026-09-01')]
 const worksheet = (over: Record<string, unknown> = {}) => ({
   profile: profile(), period_start: '2026-09-01', period_end: '2026-09-30', due_date: '2026-10-15', base_amount: '2200000', tax_amount: '220000', gl_collected: '220000', difference: '0', days: 1, posted_days: 1,
   ready: true, blockers: [], return: null, claims_input_vat: false, input: [], input_claimed: '0', credit_brought_forward: '0', offset: '0', payable: '220000', credit_carried_forward: '0',
@@ -47,10 +51,11 @@ function mountView(component: object, permissions = ['tax.view', 'tax.manage', '
   useAuthStore().me = { user: { id: 5, email: 'a@b.c', is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
   usePropertyStore().currentId = 7
   if (openDay) usePropertyStore().clock = { business_date: openDay } as never
-  GET = vi.fn(async (p: string) => {
+  GET = vi.fn(async (p: string, init?: { params?: { query?: { tax_id?: number } } }) => {
     if (p.endsWith('/tax/profiles')) return { data: { data: profileList() } }
+    if (p.endsWith('/tax/periods') && init?.params?.query?.tax_id === 10) return { data: { data: vatPeriods() } }
     if (p.endsWith('/taxes')) return { data: { data: taxes } }
-    if (p.endsWith('/tax/periods')) return { data: { data: periods } }
+    if (p.endsWith('/tax/periods')) return { data: { data: pb1Periods() } }
     if (p.endsWith('/tax/worksheet')) return { data: worksheet() }
     if (p.endsWith('/tax/returns/{id}')) return { data: filedReturn() }
     if (p.endsWith('/tax/liability')) {
@@ -74,6 +79,8 @@ describe('tax views', () => {
     PATCH = vi.fn()
     openPdf.mockReset()
     profileList = () => [profile()]
+    vatPeriods = () => [period('2026-10-01', { status: 'OPEN' }), period('2026-09-01')]
+    pb1Periods = () => periods
   })
 
   it('sets up how a tax is filed, offering only taxes that are not set up', async () => {
@@ -103,10 +110,13 @@ describe('tax views', () => {
     expect(w.get('[data-testid=period-2026-10-01]').text()).toContain('Not over')
     expect(w.get('[data-testid=period-2026-09-01]').text()).toContain('Ready to file')
     expect(w.get('[data-testid=period-2026-08-01]').text()).toContain('overdue')
+    expect(w.get('[data-testid=period-2026-08-01]').text()).toContain('120,000') // paid, grouped
+    expect(w.get('[data-testid=period-2026-08-01]').text()).toContain('100,000') // owed, grouped
     await w.get('[data-testid=period-2026-09-01]').trigger('click')
     await flushPromises()
     expect(GET.mock.calls.at(-1)?.[1].params.query).toEqual({ tax_id: 9, period: '2026-09-01' })
-    expect(w.get('[data-testid=lines]').text()).toContain('MINIBAR')
+    expect(w.get('[data-testid=lines]').text()).toContain('MINIBAR') // no name: the code
+    expect(w.get('[data-testid=charge-ROOM]').text()).toBe('Room') // the name of the charge, not its code
     expect(w.get('[data-testid=totals]').text()).toContain('220,000')
     expect(w.get('[data-testid=books-check]').text()).toContain('they agree')
     await w.get('[data-testid=pdf]').trigger('click')
@@ -179,6 +189,26 @@ describe('tax views', () => {
     expect(POST.mock.calls.at(-1)?.[0]).toBe('/api/v1/properties/{propertyId}/tax/payments/{id}/void')
     expect(POST.mock.calls.at(-1)?.[1].params.path).toEqual({ propertyId: 7, id: 21 })
     expect(POST.mock.calls.at(-1)?.[1].body).toEqual({ reason: 'paid twice', approval: { email: 'a@b.c', password: 'pw' } })
+  })
+
+  it('offers to void only the latest filed return of the tax (TAX_RETURN_NOT_LATEST)', async () => {
+    const later = [period('2026-10-01', { status: 'FILED', return_id: 5 }), period('2026-09-01'), period('2026-08-01', { status: 'FILED', return_id: 4 })]
+    for (const [list, latest] of [[later, false], [periods, true]] as const) {
+      pb1Periods = () => list
+      const w = await mountView(TaxReturnsView, undefined, '/tax/returns?tax=9')
+      await flushPromises()
+      const unpaid = filedReturn({ paid: '0', payments: [], payment_status: 'UNPAID' })
+      GET.mockImplementation(async (p: string) => {
+        if (p.endsWith('/tax/periods')) return { data: { data: list } }
+        if (p.endsWith('/tax/worksheet')) return { data: worksheet({ return: unpaid }) }
+        if (p.endsWith('/tax/returns/{id}')) return { data: unpaid }
+        return { data: { data: accounts } }
+      })
+      await w.get('[data-testid=period-2026-08-01]').trigger('click')
+      await flushPromises()
+      expect(w.find('[data-testid=void-return]').exists()).toBe(latest)
+      expect(w.find('[data-testid=void-not-latest]').exists()).toBe(!latest)
+    }
   })
 
   it('opens what is owed on the business date of the property', async () => {
@@ -312,6 +342,29 @@ describe('tax views', () => {
     await flushPromises()
     expect(POST.mock.calls[0]?.[0]).toBe('/api/v1/properties/{propertyId}/tax/profiles/{id}/opening-credit/void')
     expect(POST.mock.calls[0]?.[1].body).toMatchObject({ reason: 'wrong amount' })
+  })
+})
+
+describe('tax views, the opening credit once a return is filed', () => {
+  beforeEach(() => {
+    GET = vi.fn()
+    POST = vi.fn()
+    PATCH = vi.fn()
+  })
+
+  it('offers neither to set nor to void the opening credit once a return of the tax is filed (TAX_OPENING_CREDIT_LOCKED)', async () => {
+    vatPeriods = () => [period('2026-10-01', { status: 'OPEN' }), period('2026-09-01', { status: 'FILED', return_id: 8 })]
+    for (const credit of ['0', '7000']) {
+      profileList = () => [profile({ id: 2, tax_id: 10, tax_code: 'VAT', tax_kind: 'VAT', claims_input_vat: true, opening_credit: credit })]
+      const w = await mountView(TaxProfilesView)
+      await flushPromises()
+      expect(GET.mock.calls.find((c) => String(c[0]).endsWith('/tax/periods'))?.[1].params.query).toEqual({ tax_id: 10 })
+      expect(w.find('[data-testid=credit-VAT]').exists()).toBe(false)
+      expect(w.find('[data-testid=void-credit-VAT]').exists()).toBe(false)
+      expect(w.get('[data-testid=credit-locked-VAT]').text()).toContain('a return of this tax is filed')
+    }
+    vatPeriods = () => [period('2026-10-01', { status: 'OPEN' })]
+    profileList = () => [profile()]
   })
 })
 

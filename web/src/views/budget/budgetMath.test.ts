@@ -28,8 +28,8 @@ describe('budget figures', () => {
   })
 
   it('names fiscal years and months', () => {
-    expect(yearLabel('2026-01-01')).toBe('FY2026')
-    expect(yearLabel('2025-10-01')).toBe('FY2026')
+    expect(yearLabel('2026-01-01')).toBe('2026') // the name the books give the year, not FY2026
+    expect(yearLabel('2025-10-01')).toBe('2025/2026')
     expect(addYears('2026-07-01', 2)).toBe('2028-07-01')
     expect(monthStart('2026-09')).toBe('2026-09-01')
     expect(monthStart('')).toBe('')

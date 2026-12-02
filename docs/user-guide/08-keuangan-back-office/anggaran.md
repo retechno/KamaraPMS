@@ -40,7 +40,7 @@
 
 ### Mengaktifkan
 
-7. Klik **Aktifkan**. Di jendela **Setujui anggaran**, penyetuju mengisi email dan kata sandinya, lalu klik **Setujui**. Muncul "{tahun} versi {n} sekarang menjadi anggaran aktif.".
+7. Klik **Aktifkan**. Di jendela **Setujui anggaran**, penyetuju mengisi email dan kata sandinya, lalu klik **Setujui**. Muncul "Tahun buku {tahun} versi {n} sekarang menjadi anggaran aktif.", misalnya "Tahun buku 2026 versi 1 …". Tahun buku yang melewati pergantian tahun ditulis `2025/2026`.
 
 ### Membandingkan dengan realisasi
 
@@ -60,10 +60,9 @@
 > ⚠️ Penting: anggaran yang aktif atau diarsipkan tidak bisa diubah, dihapus, atau dikembalikan ke draf. Untuk mengubah rencana, klik **Revisi (salin)**: salinannya menjadi draf baru, lalu aktifkan draf itu.
 
 - **Selisih** adalah realisasi dikurangi anggaran. "untung" berarti baik bagi hasil (pendapatan di atas anggaran atau biaya di bawahnya), "rugi" sebaliknya.
-- **Hapus draf** hanya untuk draf yang belum pernah disalin, dan tidak bisa dibatalkan.
+- **Hapus draf** hanya untuk draf yang belum pernah disalin, dan tidak bisa dibatalkan. Draf yang sudah disalin tidak menampilkan tombol itu, melainkan "Versi lain sudah disalin dari draf ini: draf ini tidak bisa dihapus lagi.".
 - **Realisasi** hanya memuat hari yang sudah ditutup audit malam beserta jurnalnya.
 - **Tombol Aktifkan** tampil walaupun tidak ada penyetuju yang tersedia. Pastikan ada orang yang boleh menyetujui anggaran.
-- **Pilihan tahun buku** menampilkan tanggal mentah, misalnya `(2026-01-01)`.
 
 ## Terkait
 

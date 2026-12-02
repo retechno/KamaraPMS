@@ -44,7 +44,8 @@ describe('BudgetsView', () => {
     const { w } = mountView()
     await flushPromises()
     const draft = w.get('[data-testid=budget-3]')
-    expect(draft.text()).toContain('FY2026')
+    expect(draft.text()).toContain('2026')
+    expect(draft.text()).not.toContain('FY2026')
     expect(draft.text()).toContain('v2')
     expect(draft.get('[data-status]').attributes('data-status')).toBe('DRAFT')
     expect(draft.get('[data-testid=open-3]').text()).toBe('Edit')
@@ -60,8 +61,8 @@ describe('BudgetsView', () => {
     await flushPromises()
     await w.get('[data-testid=new-budget]').trigger('click')
     const options = w.findAll('select[name=year_start] option').map((o) => o.text())
-    expect(options[0]).toContain('FY2028') // two years after the latest
-    expect(options).toContain('FY2025 (2025-01-01)')
+    expect(options[0]).toContain('2028') // two years after the latest
+    expect(options).toContain('2025 (1 Jan 2025)') // the first day of the year, formatted
     expect((w.get('select[name=year_start]').element as HTMLSelectElement).value).toBe('2026-01-01') // the current year
     expect((w.get('[data-testid=create]').element as HTMLButtonElement).disabled).toBe(true) // a name is needed
     await w.get('input[name=name]').setValue('  Plan 2027  ')
@@ -104,7 +105,8 @@ describe('BudgetsView', () => {
     await w.get('[data-testid=new-form]').trigger('submit')
     await flushPromises()
     expect(w.get('[data-testid=budget-error]').text()).toContain('VALIDATION_FAILED')
-    expect(w.get('[data-testid=budget-error]').text()).toContain('year_start')
+    expect(w.get('[data-testid=budget-error]').text()).toContain('Fiscal year: too far') // the label of the field, not its path
+    expect(w.get('[data-testid=budget-error]').text()).not.toContain('year_start')
   })
 
   it('shows only what the role may do', async () => {

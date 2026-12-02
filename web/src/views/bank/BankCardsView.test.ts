@@ -84,6 +84,9 @@ describe('BankCardsView', () => {
     expect(row).toContain('2,200')
     expect(row).toContain('1,800')
     expect(w.get('[data-testid=treatment-JV9]').text()).toBe('claimed')
+    const table = w.get('[data-testid=settlement-JV9]').element.closest('table') as HTMLTableElement
+    const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent?.trim())
+    expect(heads.slice(0, 2)).toEqual(['Date', 'Journal']) // the journal number has its own heading
   })
 
   it('adds a fee rule', async () => {

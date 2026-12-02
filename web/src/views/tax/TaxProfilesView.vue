@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '@/api/client'
@@ -54,6 +55,16 @@ const isVat = computed(() => {
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+const fieldLabels = computed(() => ({
+  tax_id: t('taxProfiles.tax'), authority: t('taxProfiles.authority'), registration_number: t('taxProfiles.registration'), due_day: t('taxProfiles.dueDay'),
+  claims_input_vat: t('taxProfiles.claimsInputVat'), as_of: t('taxProfiles.creditAsOf'), amount: t('taxProfiles.creditAmount'), reason: t('taxProfiles.creditReason'),
+}))
+/**
+ * The taxes that have a filed return: their opening credit can be neither set nor voided any more
+ * (internal/taxfiling/credit.go:261-265 and :349-353, TAX_OPENING_CREDIT_LOCKED while CountLiveReturnsOfTax > 0).
+ */
+const filedTaxes = ref<Set<number>>(new Set())
+const creditOpen = (p: TaxFilingProfile) => !filedTaxes.value.has(p.tax_id)
 const columns = computed<Column<TaxFilingProfile>[]>(() => [
   { key: 'tax', label: t('taxProfiles.tax') },
   { key: 'authority', label: t('taxProfiles.authority') },
@@ -74,6 +85,7 @@ async function load(): Promise<void> {
   try {
     const { data } = await api.GET('/api/v1/properties/{propertyId}/tax/profiles', { params: { path: { propertyId } } })
     profiles.value = data?.data ?? []
+    await loadFiled(propertyId)
     if (can('tax.manage') && !taxes.value.length) {
       const res = await api.GET('/api/v1/properties/{propertyId}/taxes', { params: { path: { propertyId } } })
       taxes.value = ((res.data as { data?: TaxRow[] } | undefined)?.data ?? []).filter((x) => x.is_active)
@@ -83,6 +95,21 @@ async function load(): Promise<void> {
   } finally {
     loaded.value = true
   }
+}
+
+/** Reads, for each tax whose opening credit can be changed, whether a month of it is filed (`/tax/periods`). */
+async function loadFiled(propertyId: number): Promise<void> {
+  if (!can('tax.manage')) return
+  const filed = new Set<number>()
+  await Promise.all(profiles.value.filter((p) => p.claims_input_vat || Number(p.opening_credit)).map(async (p) => {
+    try {
+      const { data } = await api.GET('/api/v1/properties/{propertyId}/tax/periods', { params: { path: { propertyId }, query: { tax_id: p.tax_id } } })
+      if ((data?.data ?? []).some((m) => m.status === 'FILED')) filed.add(p.tax_id)
+    } catch {
+      // unknown: the buttons stay, and the server still answers TAX_OPENING_CREDIT_LOCKED
+    }
+  }))
+  filedTaxes.value = filed
 }
 
 function startNew(): void {
@@ -166,7 +193,7 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="profile-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 4)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['tax_id', 'authority', 'due_day', 'as_of', 'amount']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
@@ -244,8 +271,9 @@ watch(() => pid.value, () => {
         <template #cell-actions="{ row }">
           <div class="flex items-center justify-end gap-2">
             <RouterLink :to="{ path: '/tax/returns', query: { tax: String(row.tax_id) } }" class="text-sm text-primary hover:underline">{{ t('taxProfiles.returns') }}</RouterLink>
-            <Button v-if="can('tax.manage') && row.claims_input_vat && !Number(row.opening_credit)" type="button" variant="outline" size="sm" :data-testid="`credit-${row.tax_code}`" @click="startCredit('set', row)">{{ t('taxProfiles.setOpeningCredit') }}</Button>
-            <Button v-if="can('tax.manage') && Number(row.opening_credit)" type="button" variant="outline" size="sm" :data-testid="`void-credit-${row.tax_code}`" @click="startCredit('void', row)">{{ t('taxProfiles.voidOpeningCredit') }}</Button>
+            <Button v-if="can('tax.manage') && row.claims_input_vat && !Number(row.opening_credit) && creditOpen(row)" type="button" variant="outline" size="sm" :data-testid="`credit-${row.tax_code}`" @click="startCredit('set', row)">{{ t('taxProfiles.setOpeningCredit') }}</Button>
+            <Button v-if="can('tax.manage') && Number(row.opening_credit) && creditOpen(row)" type="button" variant="outline" size="sm" :data-testid="`void-credit-${row.tax_code}`" @click="startCredit('void', row)">{{ t('taxProfiles.voidOpeningCredit') }}</Button>
+            <small v-if="can('tax.manage') && (row.claims_input_vat || Number(row.opening_credit)) && !creditOpen(row)" class="text-xs text-muted-foreground" :data-testid="`credit-locked-${row.tax_code}`">{{ t('taxProfiles.creditLocked') }}</small>
             <Button v-if="can('tax.manage')" type="button" variant="outline" size="sm" :data-testid="`edit-${row.tax_code}`" @click="startEdit(row)">{{ t('common.edit') }}</Button>
           </div>
         </template>

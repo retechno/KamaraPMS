@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api } from '@/api/client'
@@ -48,6 +49,10 @@ let issueKey = newIdempotencyKey()
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+const fieldLabels = computed(() => ({
+  name: t('taxInvoices.buyerName'), number: t('taxInvoices.officialNumber'), from: t('taxInvoices.from'), to: t('taxInvoices.to'), reason: t('taxInvoices.reason'),
+  source_type: t('taxInvoices.source'), folio_id: t('taxInvoices.source'), city_ledger_invoice_id: t('taxInvoices.source'),
+}))
 const sourceType = computed(() => String(route.query.source_type ?? ''))
 const sourceId = computed(() => Number(route.query.id) || 0)
 const replacesId = computed(() => Number(route.query.replaces) || 0)
@@ -240,7 +245,7 @@ watch(() => [route.query.source_type, route.query.id], () => {
 <template>
   <PageHeader :title="t('taxInvoices.title')" :description="pid !== null && can('tax.view') ? t('taxInvoices.intro') : undefined" />
   <ErrorNotice v-if="error" :error="error" inline data-testid="invoice-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 4)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['buyer.name', 'number', 'from', 'to']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
