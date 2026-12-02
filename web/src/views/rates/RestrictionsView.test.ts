@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import RestrictionsView from './RestrictionsView.vue'
@@ -25,7 +26,8 @@ function mountView(permissions = ['rate.manage']) {
 }
 
 describe('RestrictionsView', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn(async (path: string, opts?: { params?: { query?: { room_type_id?: number; from?: string; to?: string } } }) => {
       if (path.endsWith('/rate-plans')) return { data: { data: [{ id: 3, code: 'BAR', name: 'Best', is_active: true }, { id: 4, code: 'CORP', name: 'Corporate', is_active: true }] } }
       if (path.endsWith('/room-types')) return { data: { data: [{ id: 5, code: 'DLX', name: 'Deluxe', is_active: true, sort_order: 1 }, { id: 6, code: 'STD', name: 'Standard', is_active: true, sort_order: 2 }] } }
@@ -128,9 +130,37 @@ describe('RestrictionsView', () => {
     const w = mountView(['reservation.read'])
     await flushPromises()
     expect(w.find('form[data-testid=fill-form]').exists()).toBe(false)
-    expect(w.get('[data-testid=read-only]').text()).toContain('rate.manage')
+    expect(w.get('[data-testid=read-only]').text()).toContain('Manage rate plans and rates')
+    expect(w.get('[data-testid=read-only]').text()).not.toContain('rate.manage')
     expect(w.get('[data-testid=cell-DLX-2026-12-03]').attributes('disabled')).toBeDefined()
     expect(w.find('[data-testid=cell-DLX-2026-12-03] [data-testid=mark-stop_sell]').exists()).toBe(true)
+  })
+
+  it('shows a refusal of what to clear under the form, and the nothing-to-change refusal in Indonesian', async () => {
+    await setLocale('id')
+    PUT = vi.fn().mockRejectedValue(new ApiError({
+      type: 't', title: 'x', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [
+        { field: 'set', code: 'NOTHING_TO_CHANGE', message: 'set or clear at least one attribute' },
+        { field: 'clear', code: 'INVALID_VALUE', message: 'each attribute once' },
+      ],
+    }))
+    const w = mountView()
+    await flushPromises()
+    await w.get('[data-testid=cell-DLX-2026-12-05]').trigger('click')
+    await w.get('form[data-testid=fill-form]').trigger('submit')
+    await flushPromises()
+    expect(w.get('[data-testid=set-error]').text()).toBe('Pilih paling sedikit satu pembatasan untuk diterapkan atau dihapus.')
+    expect(w.get('[data-testid=clear-error]').text()).toBe('Nilai tidak valid.')
+  })
+
+  it('heads the columns with the date in the language of the page, and moves by 7 days', async () => {
+    await setLocale('id')
+    const w = mountView()
+    await flushPromises()
+    const heads = w.findAll('[data-testid=grid] thead th').map((th) => th.text())
+    expect(heads[1]).toContain('1 Des')
+    expect(heads.join(' ')).not.toContain('01/12')
+    expect(w.get('[data-testid=week-next]').text()).toContain('7 hari')
   })
 
   it('says so when there is no rate plan', async () => {

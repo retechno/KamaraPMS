@@ -149,4 +149,18 @@ describe('SystemView', () => {
     await flushPromises()
     expect(wrapper.get('[data-testid=db-status]').text()).toBe('Cannot be checked')
   })
+
+  it('says what failed in words, keeps the code under the technical details, and writes the time as the page does', async () => {
+    setLocale('id')
+    GET.mockImplementation(async (path: string) => {
+      if (path === '/healthz') return { data: { status: 'ok' } }
+      throw problem(503, 'NOT_READY')
+    })
+    const wrapper = mountPage()
+    await flushPromises()
+    expect(wrapper.get('[data-testid=system-error]').text()).toBe('Database tidak dapat dijangkau.')
+    expect(wrapper.get('[role=alert] details').text()).toContain('NOT_READY')
+    expect(wrapper.get('[role=alert] details summary').text()).toBe('Rincian teknis')
+    expect(wrapper.get('[data-testid=last-checked]').text()).toMatch(/^Terakhir diperiksa \d{2}:\d{2}$/)
+  })
 })

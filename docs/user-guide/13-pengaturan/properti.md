@@ -81,9 +81,9 @@
 - **Properti baru belum punya pajak dan service charge.** Pasang sebelum menerima tamu: lihat [Pajak dan kode biaya](pajak-dan-kode-biaya.md).
 - **Properti tidak bisa dihapus.** Pilih **Status** **Nonaktif** untuk menghentikannya.
 - **"Batas paket tercapai: paket mengizinkan {limit}, dan {used} sedang dipakai."**: langganan hotel sudah penuh untuk jumlah properti. Lihat [Langganan dan sistem](langganan-dan-sistem.md).
-- **Pesan dalam bahasa Inggris** di bawah kolom:
-  - **Zona waktu**: `an IANA time zone such as Asia/Jakarta` (isi nama zona waktu seperti `Asia/Jakarta`). Pilih dari daftar supaya ejaannya tepat.
-  - **Deposit insidental saat check-in**: `more decimals than the property currency has` (desimalnya lebih banyak dari mata uang properti). Untuk rupiah, ketik tanpa desimal.
+- **Pesan di bawah kolom**:
+  - **Zona waktu**: "Pilih zona waktu dari daftar, misalnya Asia/Jakarta.". Pilih dari daftar supaya ejaannya tepat.
+  - **Deposit insidental saat check-in**: "Desimalnya lebih banyak daripada desimal mata uang properti.". Untuk rupiah, ketik tanpa desimal.
 
 ## Terkait
 

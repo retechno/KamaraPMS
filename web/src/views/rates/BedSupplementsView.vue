@@ -19,7 +19,10 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { percentText } from '@/utils/banquetMoney'
+import { formatMoney } from '@/utils/format'
 import { guardForm } from '@/utils/forms'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -44,13 +47,13 @@ const columns = computed<Column<Adjustment>[]>(() => [
   { key: 'room_type_code', label: t('bedSupplements.roomType') },
   { key: 'bed', label: t('bedSupplements.bed') },
   { key: 'supplement', label: t('bedSupplements.supplement'), align: 'right', class: 'tabular-nums' },
-  { key: 'effective_from', label: t('bedSupplements.from') },
+  { key: 'effective_from', label: t('bedSupplements.from'), format: 'date' },
   { key: 'status', label: '' },
 ])
 
 const supplement = (r: Adjustment): string => {
   const v = Number(r.amount)
-  return `${v > 0 ? '+' : ''}${r.amount}${r.adjust_kind === 'PERCENT' ? '%' : ''}`
+  return `${v > 0 ? '+' : ''}${r.adjust_kind === 'PERCENT' ? percentText(r.amount) : formatMoney(r.amount)}`
 }
 
 async function loadRows(): Promise<void> {
@@ -130,7 +133,7 @@ watch(planId, () => void loadRows())
 
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('bedSupplements.readOnly', { permission: 'rate.manage' }) }}</p>
+  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('bedSupplements.readOnly', { permission: permissionName('rate.manage') }) }}</p>
 
   <template v-if="pid !== null">
     <FormField class="mb-4 max-w-xs" :label="t('bedSupplements.ratePlan')">

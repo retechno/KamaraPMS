@@ -38,7 +38,7 @@
 
 ### Mengisi grid tarif
 
-5. Buka **Pengaturan → Grid tarif**, lalu pilih **Paket tarif**. Grid menunjukkan harga tiap tipe kamar per malam mulai tanggal bisnis. Tanda **—** berarti malam itu belum punya harga. Geser dengan **← Minggu** dan **Minggu →**, atau pilih **14 hari** / **28 hari**.
+5. Buka **Pengaturan → Grid tarif**, lalu pilih **Paket tarif**. Grid menunjukkan harga tiap tipe kamar per malam mulai tanggal bisnis. Tanda **—** berarti malam itu belum punya harga. Judul kolomnya hari dan tanggal, misalnya `Sen` `1 Des`. Geser dengan tombol **7 hari** (mundur atau maju tujuh hari), atau pilih **14 hari** / **28 hari**.
 6. Di kartu **Atur tarif**, isi rentang dan harganya. Mengklik satu sel di grid langsung mengisi kartu ini untuk tipe dan malam itu.
 
    | Field | Wajib? | Keterangan |
@@ -74,9 +74,7 @@
 - **"Properti ini sudah punya paket tarif acuan."**: hapus dulu centang **Plan acuan** pada paket yang lama.
 - **"Tidak ada hari yang dipilih yang jatuh dalam rentang."**: hari yang dicentang tidak ada di antara **Dari** dan **Sampai**.
 - **Paket Komplimen dan Pemakaian hotel** tidak muncul di grid tarif karena memang gratis. Batas bulanannya diatur di [Kuota malam gratis](pembatasan-yield-dan-kuota.md).
-- **Kalimat di bawah Jenis** untuk paket gratis menyebut izin `reservation.komplimen` (izin memesan kamar komplimen). Nama izin yang benar di halaman **Peran** adalah "Memesan kamar komplimen dan pemakaian hotel".
-- **Tanggal di grid** tampil sebagai hari dan `dd/mm`, misalnya `Sen 01/12`.
-- **Di daftar Selisih harga bed**, tanggal **Mulai** tampil seperti `2026-12-01` dan nilai selisih tanpa pemisah ribuan, misalnya `+150000`.
+- **Kalimat di bawah Jenis** untuk paket gratis menyebut izin "Memesan kamar komplimen dan pemakaian hotel", nama yang sama dengan di halaman **Peran**.
 
 ## Terkait
 

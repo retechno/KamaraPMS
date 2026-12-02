@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import BedSupplementsView from './BedSupplementsView.vue'
@@ -26,7 +27,8 @@ function mountView(permissions = ['rate.manage']) {
 }
 
 describe('BedSupplementsView', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn(async (path: string) => {
       if (path.endsWith('/bed-adjustments')) return { data: { data: [row({ id: 2, adjust_kind: 'PERCENT', amount: '10', effective_from: '2026-11-01', in_force: false }), row()] } }
       if (path.endsWith('/rate-plans')) return { data: { data: [{ id: 3, code: 'BAR', name: 'Best', occupancy_kind: 'PAID' }, { id: 4, code: 'COMP', name: 'Free', occupancy_kind: 'COMPLIMENTARY' }] } }
@@ -42,7 +44,9 @@ describe('BedSupplementsView', () => {
     await flushPromises()
     expect(w.findAll('select[name=rate_plan_id] option').map((o) => o.text())).toEqual(['BAR · Best']) // a free plan has no supplement
     expect(GET).toHaveBeenCalledWith('/api/v1/properties/{propertyId}/rate-plans/{id}/bed-adjustments', { params: { path: { propertyId: 7, id: 3 } } })
-    expect(w.get('[data-testid=supplement-1]').text()).toContain('+50000')
+    expect(w.get('[data-testid=supplement-1]').text()).toContain('+50,000')
+    expect(w.get('[data-testid=supplement-1]').text()).toContain('1 Oct 2026')
+    expect(w.get('[data-testid=supplement-1]').text()).not.toContain('2026-10-01')
     expect(w.get('[data-testid=supplement-1]').text()).toContain('In force')
     expect(w.get('[data-testid=supplement-2]').text()).toContain('+10%')
     expect(w.get('[data-testid=supplement-2]').text()).not.toContain('In force')
@@ -79,7 +83,8 @@ describe('BedSupplementsView', () => {
     const w = mountView(['reservation.read'])
     await flushPromises()
     expect(w.find('[data-testid=new-supplement]').exists()).toBe(false)
-    expect(w.get('[data-testid=read-only]').text()).toContain('rate.manage')
+    expect(w.get('[data-testid=read-only]').text()).toContain('Manage rate plans and rates')
+    expect(w.get('[data-testid=read-only]').text()).not.toContain('rate.manage')
     expect(w.find('[data-testid=supplement-1]').exists()).toBe(true)
   })
 })

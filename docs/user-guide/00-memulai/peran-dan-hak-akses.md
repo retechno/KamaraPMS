@@ -59,7 +59,6 @@ Pengguna dengan peran itu hanya melihat menu dan tombol yang diizinkan. Perubaha
 
 - **Kalau tombol menolak dengan pesan "Peran Anda tidak mengizinkan tindakan ini."**, minta izin ke administrator, atau minta rekan yang berwenang mengerjakannya.
 - **Beberapa tindakan butuh persetujuan orang kedua**, misalnya menurunkan tarif atau membalik tagihan. Izin "Menyetujui…" diberikan kepada atasan. Lihat [Meminta persetujuan](meminta-persetujuan.md).
-- Tiga kelompok izin namanya masih berbahasa Inggris di layar: **Inventory** (persediaan), **Banquet** (acara dan jamuan), dan **Fixed assets** (aset tetap).
 - Menonaktifkan pengguna langsung mengeluarkannya dari semua perangkat.
 
 ## Terkait

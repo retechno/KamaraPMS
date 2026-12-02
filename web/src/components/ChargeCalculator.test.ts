@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
 import ChargeCalculator from './ChargeCalculator.vue'
 
@@ -26,7 +27,8 @@ function mountCalc(props: Partial<{ defaultUnitPrice: string; version: number }>
 }
 
 describe('ChargeCalculator', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     POST = vi.fn()
   })
 
@@ -100,5 +102,16 @@ describe('ChargeCalculator', () => {
     await w.setProps({ version: 1 })
     await flushPromises()
     expect(POST).not.toHaveBeenCalled()
+  })
+
+  it('writes the quantity, the price and the rates as the page writes numbers', async () => {
+    await setLocale('id')
+    const w = mountCalc()
+    POST = vi.fn().mockResolvedValue({ data: { ...exclusive, quantity: '2.500', unit_price: '350000.000', taxes: [{ ...exclusive.taxes[0], rate: '12.5000' }] } })
+    await w.get('input[name=unit_price]').setValue('350000')
+    await w.get('[data-testid=calculate]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-testid=result]').text()).toContain('(2,5 × 350.000)')
+    expect(w.get('[data-testid=tax-line]').text()).toContain('12,5%')
   })
 })

@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { registerConfirmHost, useConfirmState } from '@/composables/useConfirm'
 import { setLocale } from '@/i18n'
 import RoleFormView from './RoleFormView.vue'
@@ -255,5 +256,63 @@ describe('RoleFormView', () => {
       window.dispatchEvent(after)
       expect(after.defaultPrevented).toBe(false)
     })
+  })
+
+  // Owner decision #4: the question comes only when something is not saved, whether the person leaves by Batal or by the menu.
+  describe('leaving by Batal or by the menu (decision #4)', () => {
+    it('Batal with changes asks, and leaves on "Leave"', async () => {
+      unregister = registerConfirmHost()
+      const { w, router } = await mountPage('4', ['reservation.read'])
+      await box(w, 'billing.read').setValue(true)
+      await w.get('[data-testid=discard]').trigger('click')
+      await flushPromises()
+      const { pending, answer } = useConfirmState()
+      expect(pending.value?.options.title).toBe('Leave without saving?')
+      answer(true)
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/setup/roles')
+    })
+
+    it('without changes there is no Batal to click; going back leaves at once, without a question', async () => {
+      unregister = registerConfirmHost()
+      const { w, router } = await mountPage('4', ['reservation.read'])
+      expect(w.find('[data-testid=discard]').exists()).toBe(false)
+      await w.get('[data-testid=back]').trigger('click')
+      await flushPromises()
+      expect(useConfirmState().pending.value).toBeNull()
+      expect(router.currentRoute.value.path).toBe('/setup/roles')
+    })
+
+    it('the menu with changes asks, and stays on "Keep editing"', async () => {
+      unregister = registerConfirmHost()
+      const { w, router } = await mountPage('4', ['reservation.read'])
+      await w.get('input[name=description]').setValue('Changed')
+      void router.push('/elsewhere')
+      await flushPromises()
+      const { pending, answer } = useConfirmState()
+      expect(pending.value).not.toBeNull()
+      answer(false)
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/setup/roles/4')
+    })
+
+    it('the menu without changes leaves at once, without a question', async () => {
+      unregister = registerConfirmHost()
+      const { router } = await mountPage()
+      await router.push('/elsewhere')
+      await flushPromises()
+      expect(useConfirmState().pending.value).toBeNull()
+      expect(router.currentRoute.value.path).toBe('/elsewhere')
+    })
+  })
+
+  it('shows a refused permission under the list of permissions, in Indonesian', async () => {
+    setLocale('id')
+    const { w } = await mountPage('4', ['reservation.read'])
+    PATCH = vi.fn().mockRejectedValue(new ApiError({ type: 't', title: 'x', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [{ field: 'permissions', code: 'UNKNOWN_PERMISSION', message: 'reservation.fly' }] }))
+    await box(w, 'billing.read').setValue(true)
+    await w.get('[data-testid=save]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-testid=permissions-error]').text()).toBe('Ada izin yang tidak dikenal: muat ulang halaman, lalu pilih lagi.')
   })
 })

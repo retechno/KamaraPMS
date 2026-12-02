@@ -12,7 +12,7 @@
 
 ### Pembatasan penjualan
 
-1. Buka **Pengaturan → Pembatasan penjualan**, lalu pilih **Paket tarif**. Grid menunjukkan pembatasan tiap tipe kamar per malam. Tanda di sel: **SS** tutup jual, **CTA** tutup kedatangan, **CTD** tutup keberangkatan, **≥2** menginap terpendek 2 malam, **≤7** menginap terpanjang 7 malam. Arahkan tetikus ke sebuah malam untuk melihat aturan mana yang menentukannya.
+1. Buka **Pengaturan → Pembatasan penjualan**, lalu pilih **Paket tarif**. Grid menunjukkan pembatasan tiap tipe kamar per malam; judul kolomnya hari dan tanggal, misalnya `Sen` `1 Des`. Geser dengan tombol **7 hari** (mundur atau maju tujuh hari), kembali dengan **Tanggal bisnis**, atau pilih **14 hari** / **28 hari**. Tanda di sel: **SS** tutup jual, **CTA** tutup kedatangan, **CTD** tutup keberangkatan, **≥2** menginap terpendek 2 malam, **≤7** menginap terpanjang 7 malam. Arahkan tetikus ke sebuah malam untuk melihat aturan mana yang menentukannya.
 2. Di kartu **Atur pembatasan**, isi rentang dan apa yang diatur.
 
    | Field | Wajib? | Keterangan |
@@ -68,14 +68,12 @@
 
 ## Perlu diperhatikan
 
-- **Kolom Terisi** di cek harga tampil dengan titik desimal, misalnya `2.00%` (artinya 2%).
 > ⚠️ Penting: **Hapus** pada aturan yield benar-benar menghapus aturannya ("Hapus aturan {kode}?"). Pemesanan yang sudah dibuat tetap memakai harganya. Untuk berhenti sementara, pakai **Matikan**.
 
 - **Melewati pembatasan** saat memesan butuh persetujuan. Siapa yang boleh menyetujui diatur di [Aturan persetujuan](aturan-persetujuan.md), baris **Melewati batasan penjualan**.
 - **"Tanggal ini sudah punya pembatasan untuk tipe kamar dan paket tarif ini."**: muat ulang halaman, lalu ubah pembatasan yang ada lewat kartu **Atur pembatasan**.
-- **Kalau tidak ada yang dipilih untuk diubah**, di atas tombol **Terapkan** muncul tulisan berbahasa Inggris `set or clear at least one attribute` (atur atau hapus minimal satu hal).
-- **Daftar aturan yield** menampilkan tanggal seperti `2026-12-24` dan nominal tanpa pemisah ribuan, misalnya `+50000`. Batas harga tampil seperti `(500000 to 2000000)`, dengan kata Inggris `to` (sampai).
-- **Tanggal di grid pembatasan** tampil sebagai hari dan `dd/mm`.
+- **Kalau tidak ada yang dipilih untuk diubah**, di atas tombol **Terapkan** muncul "Pilih paling sedikit satu pembatasan untuk diterapkan atau dihapus.".
+- **Daftar aturan yield** menulis syarat dan perubahannya seperti di layar lain, misalnya "menginap 24 Des 2026 sampai 31 Des 2026 · okupansi 90% sampai 100%" dan "+50.000 (500.000 sampai 2.000.000)". Di **Cek harga**, kolom **Terisi** tampil misalnya `72,00%`.
 
 ## Terkait
 

@@ -22,6 +22,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { percentText } from '@/utils/banquetMoney'
 
 const auth = useAuthStore()
 const { label: accountLabel } = useAccountNames()
@@ -69,12 +70,19 @@ const addTax = ref(0)
 const addService = ref(0)
 const rulesSaved = ref(false)
 const rulesVersion = ref(0) // bumped when rules are saved, so the calculator recalculates
+// The ids of the rules of the last save, in the order sent: the server names a refused rule by its place in that list (`taxes[1].tax_id`).
+const sentRules = ref<{ taxes: number[]; service_charges: number[] }>({ taxes: [], service_charges: [] })
+function ruleError(list: 'taxes' | 'service_charges', id: number): string | undefined {
+  const i = sentRules.value[list].indexOf(id)
+  const f = i < 0 ? undefined : error.value?.fieldErrors.find((x) => x.field.startsWith(`${list}[${i}].`))
+  return f ? ApiError.fieldErrorText(f) : undefined
+}
 
 const freeTaxes = computed(() => taxes.value.filter((x) => x.is_active && !taxRows.value.some((r) => r.id === x.id)))
 const freeServices = computed(() => services.value.filter((s) => s.is_active && !serviceRows.value.some((r) => r.id === s.id)))
 
 function summary(c: ChargeCode): string {
-  const parts = [...c.service_charges.map((s) => `${s.code} ${Number(s.rate)}%`), ...c.taxes.map((x) => `${x.code} ${Number(x.rate)}%`)]
+  const parts = [...c.service_charges.map((s) => `${s.code} ${percentText(s.rate)}`), ...c.taxes.map((x) => `${x.code} ${percentText(x.rate)}`)]
   return parts.length ? parts.join(' → ') : t('chargeCodes.summaryNone')
 }
 
@@ -101,8 +109,8 @@ async function load(): Promise<void> {
 }
 
 function loadRules(c: ChargeCode | null): void {
-  taxRows.value = (c?.taxes ?? []).map((x) => ({ id: x.tax_id, label: `${x.code} · ${Number(x.rate)}%${x.tax_on_service ? ` ${t('chargeCodes.alsoOnService')}` : ''}` }))
-  serviceRows.value = (c?.service_charges ?? []).map((s) => ({ id: s.service_charge_id, label: `${s.code} · ${Number(s.rate)}%` }))
+  taxRows.value = (c?.taxes ?? []).map((x) => ({ id: x.tax_id, label: `${x.code} · ${percentText(x.rate)}${x.tax_on_service ? ` ${t('chargeCodes.alsoOnService')}` : ''}` }))
+  serviceRows.value = (c?.service_charges ?? []).map((s) => ({ id: s.service_charge_id, label: `${s.code} · ${percentText(s.rate)}` }))
   addTax.value = 0
   addService.value = 0
   rulesSaved.value = false
@@ -136,11 +144,11 @@ function move(rows: RuleRow[], i: number, by: -1 | 1): void {
 function addRule(kind: 'tax' | 'service'): void {
   if (kind === 'tax') {
     const tx = taxes.value.find((x) => x.id === Number(addTax.value))
-    if (tx) taxRows.value.push({ id: tx.id, label: `${tx.code} · ${Number(tx.rate)}%${tx.tax_on_service ? ` ${t('chargeCodes.alsoOnService')}` : ''}` })
+    if (tx) taxRows.value.push({ id: tx.id, label: `${tx.code} · ${percentText(tx.rate)}${tx.tax_on_service ? ` ${t('chargeCodes.alsoOnService')}` : ''}` })
     addTax.value = 0
   } else {
     const s = services.value.find((x) => x.id === Number(addService.value))
-    if (s) serviceRows.value.push({ id: s.id, label: `${s.code} · ${Number(s.rate)}%` })
+    if (s) serviceRows.value.push({ id: s.id, label: `${s.code} · ${percentText(s.rate)}` })
     addService.value = 0
   }
 }
@@ -183,6 +191,7 @@ async function saveRules(): Promise<void> {
   saving.value = true
   error.value = null
   rulesSaved.value = false
+  sentRules.value = { taxes: taxRows.value.map((r) => r.id), service_charges: serviceRows.value.map((r) => r.id) }
   try {
     const { data } = await api.PUT('/api/v1/properties/{propertyId}/charge-codes/{id}/rules', {
       params: { path: { propertyId, id: editing.value.id } },
@@ -271,6 +280,7 @@ watch(() => property.currentId, load, { immediate: true })
               <div>
                 <h3 class="mb-1.5 mt-0 text-sm font-semibold">{{ t('chargeCodes.serviceCharges') }}</h3>
                 <p v-if="!serviceRows.length" class="m-0 mb-2 text-sm text-muted-foreground">{{ t('chargeCodes.none') }}</p>
+                <small v-if="fieldError('service_charges')" role="alert" class="mb-2 block text-xs text-destructive" data-testid="services-error">{{ fieldError('service_charges') }}</small>
                 <ol class="m-0 mb-2 list-decimal pl-5">
                   <li v-for="(r, i) in serviceRows" :key="r.id" class="py-1" :data-testid="`service-row-${i}`">
                     <div class="flex items-center justify-between gap-2">
@@ -281,12 +291,13 @@ watch(() => property.currentId, load, { immediate: true })
                         <Button type="button" variant="outline" size="sm" :aria-label="t('chargeCodes.removeLabel', { label: r.label })" @click="serviceRows.splice(i, 1)">{{ t('chargeCodes.remove') }}</Button>
                       </span>
                     </div>
+                    <small v-if="ruleError('service_charges', r.id)" role="alert" class="block text-xs text-destructive" :data-testid="`service-error-${i}`">{{ ruleError('service_charges', r.id) }}</small>
                   </li>
                 </ol>
                 <div v-if="freeServices.length" class="flex gap-2">
                   <NativeSelect v-model="addService" name="add_service" :aria-label="t('chargeCodes.addServiceAria')">
                     <option :value="0">{{ t('chargeCodes.addServiceOption') }}</option>
-                    <option v-for="s in freeServices" :key="s.id" :value="s.id">{{ s.code }} · {{ Number(s.rate) }}%</option>
+                    <option v-for="s in freeServices" :key="s.id" :value="s.id">{{ s.code }} · {{ percentText(s.rate) }}</option>
                   </NativeSelect>
                   <Button type="button" variant="outline" :disabled="!addService" data-testid="add-service" @click="addRule('service')">{{ t('chargeCodes.add') }}</Button>
                 </div>
@@ -294,6 +305,7 @@ watch(() => property.currentId, load, { immediate: true })
               <div>
                 <h3 class="mb-1.5 mt-0 text-sm font-semibold">{{ t('chargeCodes.taxes') }}</h3>
                 <p v-if="!taxRows.length" class="m-0 mb-2 text-sm text-muted-foreground">{{ t('chargeCodes.none') }}</p>
+                <small v-if="fieldError('taxes')" role="alert" class="mb-2 block text-xs text-destructive" data-testid="taxes-error">{{ fieldError('taxes') }}</small>
                 <ol class="m-0 mb-2 list-decimal pl-5">
                   <li v-for="(r, i) in taxRows" :key="r.id" class="py-1" :data-testid="`tax-row-${i}`">
                     <div class="flex items-center justify-between gap-2">
@@ -304,12 +316,13 @@ watch(() => property.currentId, load, { immediate: true })
                         <Button type="button" variant="outline" size="sm" :aria-label="t('chargeCodes.removeLabel', { label: r.label })" @click="taxRows.splice(i, 1)">{{ t('chargeCodes.remove') }}</Button>
                       </span>
                     </div>
+                    <small v-if="ruleError('taxes', r.id)" role="alert" class="block text-xs text-destructive" :data-testid="`tax-error-${i}`">{{ ruleError('taxes', r.id) }}</small>
                   </li>
                 </ol>
                 <div v-if="freeTaxes.length" class="flex gap-2">
                   <NativeSelect v-model="addTax" name="add_tax" :aria-label="t('chargeCodes.addTaxAria')">
                     <option :value="0">{{ t('chargeCodes.addTaxOption') }}</option>
-                    <option v-for="tx in freeTaxes" :key="tx.id" :value="tx.id">{{ tx.code }} · {{ Number(tx.rate) }}%</option>
+                    <option v-for="tx in freeTaxes" :key="tx.id" :value="tx.id">{{ tx.code }} · {{ percentText(tx.rate) }}</option>
                   </NativeSelect>
                   <Button type="button" variant="outline" :disabled="!addTax" data-testid="add-tax" @click="addRule('tax')">{{ t('chargeCodes.add') }}</Button>
                 </div>

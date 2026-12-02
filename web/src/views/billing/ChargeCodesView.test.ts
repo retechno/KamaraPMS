@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import ChargeCodesView from './ChargeCodesView.vue'
@@ -42,7 +43,8 @@ function mountView(permissions: string[], codes: unknown[] = [room, spa]) {
 }
 
 describe('ChargeCodesView', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn()
     POST = vi.fn()
     PATCH = vi.fn()
@@ -173,5 +175,33 @@ describe('ChargeCodesView', () => {
     expect(w.find('[data-testid=code-SPA]').exists()).toBe(true)
     expect(w.find('[data-testid=new-code]').exists()).toBe(false)
     expect(w.find('[data-testid=code-SPA] button').exists()).toBe(false)
+  })
+
+  it('shows a refused tax rule under that rule, found by the place it had in the list sent', async () => {
+    await setLocale('id')
+    const w = mountView(['billing_config.manage'])
+    await flushPromises()
+    PUT.mockRejectedValue(new ApiError({ type: 't', title: 'x', status: 422, code: 'VALIDATION_FAILED', detail: 'the rules are invalid', errors: [{ field: 'taxes[1].tax_id', code: 'TAX_INACTIVE', message: 'an inactive tax cannot be mapped' }] }))
+    await w.get('[data-testid=code-ROOM] button').trigger('click')
+    await w.get('select[name=add_tax]').setValue(2)
+    await w.get('[data-testid=add-tax]').trigger('click')
+    await w.get('[data-testid=save-rules]').trigger('click')
+    await flushPromises()
+    expect(w.get('[data-testid=tax-error-1]').text()).toBe('Pajak yang tidak aktif tidak bisa dipetakan.')
+    expect(w.find('[data-testid=tax-error-0]').exists()).toBe(false)
+    // moved up, the message moves with the rule it belongs to
+    await w.get('[data-testid=tax-row-1] button').trigger('click')
+    expect(w.get('[data-testid=tax-error-0]').text()).toBe('Pajak yang tidak aktif tidak bisa dipetakan.')
+    expect(w.get('[data-testid=tax-row-0]').text()).toContain('CITY · 1%')
+  })
+
+  it('writes the rates with the decimal separator of the language', async () => {
+    await setLocale('id')
+    const pb1 = { ...room, taxes: [{ tax_id: 1, code: 'PB1', name: 'PB1', rate: '12.5000', tax_on_service: false, sequence: 1 }] }
+    const w = mountView(['billing_config.manage'], [pb1, spa])
+    await flushPromises()
+    expect(w.get('[data-testid=code-ROOM] [data-testid=summary]').text()).toBe('SVC 10% → PB1 12,5%')
+    await w.get('[data-testid=code-ROOM] button').trigger('click')
+    expect(w.get('[data-testid=tax-row-0]').text()).toContain('PB1 · 12,5%')
   })
 })

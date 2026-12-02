@@ -18,6 +18,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -129,7 +130,7 @@ watch(() => property.currentId, load, { immediate: true })
 <span v-if="error.code === 'RATE_PLAN_PRICE_MODE_MISMATCH'"> {{ t('ratePlans.mismatch') }}</span>
 </ErrorNotice>
   <p v-if="property.currentId === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('ratePlans.readOnly', { permission: 'rate.manage' }) }}</p>
+  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('ratePlans.readOnly', { permission: permissionName('rate.manage') }) }}</p>
   <p v-else-if="loaded && !roomCodes.length" class="muted">{{ t('ratePlans.needCode') }}</p>
 
   <Card v-if="editing" class="mb-4">
@@ -155,7 +156,7 @@ watch(() => property.currentId, load, { immediate: true })
               <NativeSelect :id="id" v-model="form.occupancy_kind" name="occupancy_kind" :disabled="editing !== 'new'">
                 <option v-for="k in kindKeys" :key="k" :value="k">{{ t(`occupancy.kind_${k}`) }}</option>
               </NativeSelect>
-              <small v-if="form.occupancy_kind !== 'PAID'" class="text-xs text-muted-foreground" data-testid="kind-hint">{{ t('occupancy.kindHint') }}</small>
+              <small v-if="form.occupancy_kind !== 'PAID'" class="text-xs text-muted-foreground" data-testid="kind-hint">{{ t('occupancy.kindHint', { permission: permissionName('reservation.complimentary') }) }}</small>
             </template>
           </FormField>
           <FormField :label="t('ratePlans.roomChargeCode')" :error="fieldError('room_charge_code_id')">

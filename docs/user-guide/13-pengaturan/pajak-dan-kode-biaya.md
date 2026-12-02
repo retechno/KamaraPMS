@@ -66,7 +66,6 @@
 
 ## Perlu diperhatikan
 
-- **Baris "Jumlah yang ditawarkan"** di kalkulator menampilkan angka tanpa pemisah ribuan, misalnya `1 × 350000`. Angka di tabel hasil sudah berformat biasa.
 > ⚠️ Penting: **Harga bersifat** (Eksklusif/Inklusif) terkunci setelah kode dipakai paket tarif atau posting ("Mode harga kode biaya yang sudah dipakai tidak bisa diubah."). **Jenis** kode sistem (bertanda `sistem`) dan kode kamar juga tidak bisa diubah. Pilih dengan benar sejak awal.
 
 - **Tidak ada pilihan "termasuk pajak" pada pajak.** Inklusif atau eksklusif diatur pada kode biaya, bukan pada pajaknya.
@@ -76,8 +75,8 @@
 - **"Akun ini butuh departemen dan tidak ditemukan: …"**: pilih **Departemen bawaan**.
 - **Kode TRF** (Transfer antar folio) tidak punya tombol **Ubah**. Kode ini dipakai sistem untuk pemindahan antar folio.
 - **Kode biaya pembulatan POS (`POS_ROUNDING`)** berjenis **Pembulatan POS**. Jenis ini terkunci dan tidak bisa dipilih untuk kode lain. Nama, akun, dan departemennya bisa diubah lewat **Ubah**, sama seperti kode sistem lain. Jangan memetakan pajak atau biaya layanan ke kode ini: pembulatan bill ditolak kalau kode ini punya aturan.
-- **Tarif berdesimal** tampil dengan titik, misalnya `10.5%` untuk 10,5%.
-- **Petunjuk akun** di bawah kolom akun bisa memuat jenis akun dalam bahasa Inggris, misalnya `liability` (kewajiban) atau `revenue` (pendapatan).
+- **Tarif berdesimal** tampil dengan koma, misalnya `12,5%`, di daftar pajak, di aturan kode biaya, dan di kalkulator.
+- **Aturan yang ditolak saat Simpan aturan**, misalnya pajak yang sudah tidak aktif, ditandai dengan pesan merah di bawah baris aturan itu.
 
 ## Terkait
 

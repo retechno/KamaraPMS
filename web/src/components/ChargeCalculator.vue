@@ -10,6 +10,9 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
+import { percentText } from '@/utils/banquetMoney'
+import { formatMoney } from '@/utils/format'
+import { formatQty } from '@/utils/inventory'
 
 /**
  * Preview of the calculation engine for one charge code. It uses the SAVED rules (nothing is posted), so the
@@ -93,7 +96,7 @@ watch(() => props.version, () => {
       </thead>
       <tbody class="[&_td.num]:text-right [&_td.num]:tabular-nums [&_td]:py-1.5 [&_tr]:border-b [&_tr]:border-border">
         <tr>
-          <td>{{ t('calc.quoted', { quantity: result.quantity, price: result.unit_price }) }}</td>
+          <td>{{ t('calc.quoted', { quantity: formatQty(result.quantity), price: formatMoney(result.unit_price) }) }}</td>
           <td />
           <td />
           <td class="num" data-testid="base">{{ $money(result.base_amount) }}</td>
@@ -112,13 +115,13 @@ watch(() => props.version, () => {
         </tr>
         <tr v-for="c in result.service_charges" :key="`s${c.rule_id}`" data-testid="service-line">
           <td>{{ c.name }}</td>
-          <td class="num">{{ Number(c.rate) }}%</td>
+          <td class="num">{{ percentText(c.rate) }}</td>
           <td class="num">{{ $money(c.base_amount) }}</td>
           <td class="num">{{ $money(c.amount) }}</td>
         </tr>
         <tr v-for="c in result.taxes" :key="`t${c.rule_id}`" data-testid="tax-line">
           <td>{{ c.name }}<small v-if="c.tax_on_service" class="text-muted-foreground"> {{ t('calc.inclService') }}</small></td>
-          <td class="num">{{ Number(c.rate) }}%</td>
+          <td class="num">{{ percentText(c.rate) }}</td>
           <td class="num">{{ $money(c.base_amount) }}</td>
           <td class="num">{{ $money(c.amount) }}</td>
         </tr>
