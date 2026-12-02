@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { setLocale } from '@/i18n'
-import { reports } from './reportDefs'
+import { cellText, rangeError, reports } from './reportDefs'
 
 describe('reportDefs', () => {
   it('has a title, a hint and column names in both languages', () => {
@@ -58,5 +58,23 @@ describe('reportDefs', () => {
     expect(reports.find((x) => x.key === 'free-rooms-by-kind')!.table(data as never).rows[0]?.[0]).toBe('Complimentary')
     const without = reports.find((x) => x.key === 'free-rooms')!.table({ ...data, reference_plan: '', totals: { ...data.totals, missing_nights: 0 } } as never)
     expect(without.note).toContain('no reference rate plan')
+  })
+
+  it('formats a cell by its kind: a count never gets the decimals of the currency, a percentage gets its sign', () => {
+    expect(cellText('1200', 'count')).toBe('1,200')
+    expect(cellText('75.00', 'percent')).toBe('75.00%')
+    expect(cellText('32.5', 'number')).toBe('32.5')
+    expect(cellText('2026-11-23', 'date')).toBe('23 Nov 2026')
+    expect(cellText('2026-11-23', 'text')).toBe('2026-11-23')
+    expect(cellText({ value: '2026-11-23', kind: 'date' }, 'money')).toBe('23 Nov 2026') // a cell of another kind than its column
+  })
+
+  it('refuses a range as the server does: To before From, or more than 366 days with both ends counted', () => {
+    expect(rangeError('2026-01-01', '2026-12-31')).toBeUndefined() // 365 days
+    expect(rangeError('2024-01-01', '2024-12-31')).toBeUndefined() // 366 days of a leap year
+    expect(rangeError('2025-01-01', '2026-01-01')).toBeUndefined() // 366 days
+    expect(rangeError('2025-01-01', '2026-01-02')).toBe('A report covers at most 366 days.')
+    expect(rangeError('2026-01-02', '2026-01-01')).toBe('To is on or after From.')
+    expect(rangeError('', '2026-01-01')).toBeUndefined() // not complete: the date field says it
   })
 })

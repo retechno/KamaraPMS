@@ -12,6 +12,7 @@ import { DateInput } from '@/components/ui/date-input'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
+import { permissionName } from '@/utils/permissions'
 import { addDays } from '@/utils/dates'
 import { formatDate, formatDateShort, formatDateTime, formatMoney } from '@/utils/format'
 import { money } from '@/views/accounting/reportApi'
@@ -19,6 +20,7 @@ import { sumAmounts } from '@/views/budget/budgetMath'
 import { guardForm } from '@/utils/forms'
 import DayReportActions from './DayReportActions.vue'
 import { sourceName } from './dayLabels'
+import { useRangeCheck } from '../reportDefs'
 import { useDayReport } from './useDayReport'
 
 /** The cancellations and no-shows (docs/architecture/38-reports-night-audit-pack.md 7.2, mockup 64): one row for each event, and the fee only when it was posted. */
@@ -32,6 +34,9 @@ watch(businessDate, (bd) => {
 watch([allowed, businessDate], ([ok, bd]) => {
   if (ok && bd && !loaded.value) void run()
 }, { immediate: true })
+
+// the range is checked as the server checks it (internal/reports/service.go checkRange) before it is sent; the reason goes under To
+const { refusal: rangeRefusal, accepted: rangeAccepted } = useRangeCheck(() => f)
 
 const report = computed(() => data.value)
 const nights = computed(() => (report.value?.events ?? []).reduce((n, e) => n + (e.nights ?? 0) * e.rooms, 0))
@@ -52,15 +57,15 @@ const th = 'whitespace-nowrap px-2 py-2 text-left text-[12px] font-medium upperc
   <section class="flex flex-col gap-4" data-testid="cancellations">
     <PageHeader :title="t('dayReports.cancellations.title')" :description="t('dayReports.cancellations.intro')">
       <template #actions>
-        <DayReportActions :ready="!!report" :busy="busy" @csv="csv(`${f.from}_${f.to}`)" @pdf="pdf" />
+        <DayReportActions :ready="!!report" :busy="busy" @csv="rangeAccepted() && csv(`${f.from}_${f.to}`)" @pdf="rangeAccepted() && pdf()" />
       </template>
     </PageHeader>
     <ErrorNotice :error="error" inline data-testid="report-error" />
-    <p v-if="denied" class="muted m-0" data-testid="no-access">{{ t('dayReports.denied', { permission: 'report.view' }) }}</p>
+    <p v-if="denied" class="muted m-0" data-testid="no-access">{{ t('dayReports.denied', { permission: permissionName('report.view') }) }}</p>
     <template v-else>
-      <form class="mb-5 flex flex-wrap items-end gap-3 print:hidden" novalidate @submit.prevent="guardForm($event) && run()">
+      <form class="mb-5 flex flex-wrap items-end gap-3 print:hidden" novalidate @submit.prevent="guardForm($event) && rangeAccepted() && run()">
         <FormField :label="t('dayReports.from')"><template #default="{ id }"><DateInput :id="id" v-model="f.from" name="from" data-testid="cx-from" /></template></FormField>
-        <FormField :label="t('dayReports.to')"><template #default="{ id }"><DateInput :id="id" v-model="f.to" name="to" data-testid="cx-to" /></template></FormField>
+        <FormField :label="t('dayReports.to')" :error="rangeRefusal ?? error?.fieldMessage('to')"><template #default="{ id, invalid }"><DateInput :id="id" v-model="f.to" name="to" :aria-invalid="invalid" data-testid="cx-to" /></template></FormField>
         <FormField :label="t('dayReports.cancellations.kindLabel')"><template #default="{ id }">
           <NativeSelect :id="id" v-model="f.kind" name="kind" data-testid="cx-kind">
             <option value="ALL">{{ t('dayReports.all') }}</option>

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { DateInput } from '@/components/ui/date-input'
 import { t } from '@/i18n'
+import { permissionName } from '@/utils/permissions'
 import { formatDate, formatDateShort, formatMoney } from '@/utils/format'
 import { money } from '@/views/accounting/reportApi'
 import { guardForm } from '@/utils/forms'
@@ -40,7 +41,7 @@ const th = 'whitespace-nowrap px-2 py-2 text-[12px] font-medium uppercase text-m
       </template>
     </PageHeader>
     <ErrorNotice :error="error" inline data-testid="report-error" />
-    <p v-if="denied" class="muted m-0" data-testid="no-access">{{ t('dayReports.denied', { permission: 'report.view' }) }}</p>
+    <p v-if="denied" class="muted m-0" data-testid="no-access">{{ t('dayReports.denied', { permission: permissionName('report.view') }) }}</p>
     <template v-else>
       <form class="mb-5 flex flex-wrap items-end gap-3 print:hidden" novalidate @submit.prevent="guardForm($event) && run()">
         <FormField :label="t('dayReports.asOf')"><template #default="{ id }"><DateInput :id="id" v-model="asOf" name="as_of" data-testid="dl-as-of" /></template></FormField>

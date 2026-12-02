@@ -11,9 +11,11 @@ vi.mock('@/api/session', () => ({ refreshSession: vi.fn().mockResolvedValue(null
 const reports = router.getRoutes().filter((r) => r.meta.titleKey)
 
 describe('the breadcrumb of a report says what the heading says', () => {
-  it('covers the inventory and banquet reports', () => {
-    expect(reports.length).toBeGreaterThanOrEqual(29)
-    expect(reports.every((r) => r.path.startsWith('/inventory/reports') || r.path.startsWith('/banquet/reports'))).toBe(true)
+  it('covers the inventory, banquet and daily reports', () => {
+    expect(reports.length).toBeGreaterThanOrEqual(35)
+    expect(reports.every((r) => r.path.startsWith('/inventory/reports') || r.path.startsWith('/banquet/reports') || r.path.startsWith('/reports/'))).toBe(true)
+    // the six reports of the day have a title of their own in the tab of the browser, not the English one of the route
+    expect(reports.filter((r) => r.path.startsWith('/reports/')).map((r) => r.path).sort()).toEqual(['/reports/cancellations', '/reports/corrections', '/reports/daily-flash', '/reports/deposit-ledger', '/reports/guest-ledger', '/reports/z-reports'])
   })
 
   it.each(['en', 'id'] as const)('has the heading key in %s and routeTitle returns it', async (locale) => {

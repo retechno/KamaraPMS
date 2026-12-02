@@ -17,7 +17,8 @@ import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { addDays } from '@/utils/dates'
 import { guardForm } from '@/utils/forms'
-import { type ReportDef, type ReportKey, type Table, reports } from './reportDefs'
+import { permissionName } from '@/utils/permissions'
+import { type ReportDef, type ReportKey, type Table, alignsRight, cellText, reports, useRangeCheck } from './reportDefs'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -43,6 +44,10 @@ const dayReports = computed(() => [
 ] as const)
 const def = computed<ReportDef>(() => reports.find((r) => r.key === key.value) ?? reports[0]!)
 const table = computed<Table | null>(() => (data.value ? def.value.table(data.value as never) : null))
+// The server refuses an end before the start and a range of more than 366 days (internal/reports/service.go checkRange): the page says it under To
+// when the report is asked for, and sends nothing. A change of the dates takes the message away.
+const { refusal: rangeRefusal, accepted: rangeAccepted } = useRangeCheck(() => range, () => def.value.input === 'range')
+const toError = computed(() => rangeRefusal.value ?? error.value?.fieldMessage('to'))
 
 watch(businessDate, (bd) => {
   if (!bd) return
@@ -74,6 +79,7 @@ async function fetchReport(format?: 'csv'): Promise<unknown> {
 }
 
 async function run(): Promise<void> {
+  if (!rangeAccepted()) return
   busy.value = true
   error.value = null
   try {
@@ -87,6 +93,7 @@ async function run(): Promise<void> {
 }
 
 async function download(): Promise<void> {
+  if (!rangeAccepted()) return
   busy.value = true
   error.value = null
   try {
@@ -115,7 +122,7 @@ watch([key, pid], () => {
 
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!allowed" class="muted" data-testid="no-access">{{ t('reports.noAccess', { permission: 'report.view' }) }}</p>
+  <p v-else-if="!allowed" class="muted" data-testid="no-access">{{ t('reports.noAccess', { permission: permissionName('report.view') }) }}</p>
 
   <template v-else>
     <Card class="mb-4 p-4" data-testid="day-reports">
@@ -141,7 +148,7 @@ watch([key, pid], () => {
         </FormField>
         <template v-if="def.input === 'range'">
           <FormField :label="t('reports.from')"><template #default="{ id }"><DateInput :id="id" v-model="range.from" name="from" /></template></FormField>
-          <FormField :label="t('reports.to')"><template #default="{ id }"><DateInput :id="id" v-model="range.to" name="to" /></template></FormField>
+          <FormField :label="t('reports.to')" :error="toError"><template #default="{ id, invalid }"><DateInput :id="id" v-model="range.to" name="to" :aria-invalid="invalid" /></template></FormField>
         </template>
         <FormField v-else-if="def.input === 'date'" :label="t('reports.date')"><template #default="{ id }"><DateInput :id="id" v-model="range.date" name="date" /></template></FormField>
         <FormField v-else-if="def.input === 'hours'" :label="t('reports.minHours')"><template #default="{ id }"><Input :id="id" v-model.number="range.minHours" name="min_hours" type="number" min="0" /></template></FormField>
@@ -159,17 +166,17 @@ watch([key, pid], () => {
           <table class="w-full border-collapse text-sm">
             <thead>
               <tr>
-                <th v-for="(c, i) in table.columns" :key="c" :class="['whitespace-nowrap border-b border-border px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground', table.numeric.includes(i) ? 'text-right' : 'text-left']">{{ c }}</th>
+                <th v-for="(c, i) in table.columns" :key="c" :class="['whitespace-nowrap border-b border-border px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground', alignsRight(table.kinds[i]) ? 'text-right' : 'text-left']">{{ c }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(r, ri) in table.rows" :key="ri" class="border-b border-border hover:bg-accent/50">
-                <td v-for="(c, i) in r" :key="i" :class="['px-3 py-2', table.numeric.includes(i) && 'text-right tabular-nums']">{{ table.numeric.includes(i) ? $money(c) : $date(c) }}</td>
+                <td v-for="(c, i) in r" :key="i" :class="['px-3 py-2', alignsRight(table.kinds[i]) && 'text-right tabular-nums']">{{ cellText(c, table.kinds[i]) }}</td>
               </tr>
             </tbody>
             <tfoot v-if="table.footer">
               <tr data-testid="footer" class="font-semibold">
-                <th v-for="(c, i) in table.footer" :key="i" :class="['px-3 py-2', table.numeric.includes(i) ? 'text-right tabular-nums' : 'text-left']">{{ table.numeric.includes(i) ? $money(c) : c }}</th>
+                <th v-for="(c, i) in table.footer" :key="i" :class="['px-3 py-2', alignsRight(table.kinds[i]) ? 'text-right tabular-nums' : 'text-left']">{{ cellText(c, i === 0 ? 'text' : table.kinds[i]) }}</th>
               </tr>
             </tfoot>
           </table>

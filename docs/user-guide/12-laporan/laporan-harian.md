@@ -51,8 +51,6 @@ Anda sudah memeriksa hari yang ditutup: pendapatan, pembayaran, saldo tamu, depo
 - **Denda di Pembatalan dan no-show** adalah denda yang benar-benar diposting. Kalau belum diposting, kolom **Denda** menulis "belum diposting".
 - **Kartu Laporan Z semua laci** tidak tampil kalau peran Anda tidak boleh mengelola shift kasir.
 - **Istilah bahasa Inggris** di laporan ini memang dipakai di industri hotel: **Daily flash report**, **Guest ledger**, **Out of order**, **Out of service**, **House use** (pemakaian hotel), **Average room rate (ARR)**, **MTD** (bulan berjalan), **YTD** (tahun berjalan), **GTR** (total pendapatan kotor), **GTP** (total pembayaran), **Control balance**, **Allowance** (potongan harga setelah posting), dan **Pay-in/out** (kas masuk/keluar).
-- **Beberapa nilai di formulir bawah tampil sebagai kode bahasa Inggris**: di Ringkasan harian, **Status** tertulis `OPEN` (masih terbuka) atau `CLOSED` (sudah ditutup), dan **Tanggal bisnis** tertulis tahun-bulan-tanggal, misalnya `2026-11-23`. Di **Pendapatan**, kolom **Jenis** berupa kode, misalnya `ROOM` (kamar). Di **Kasir** dan baris "Pembayaran … (bersih)", metode bayar berupa kode: `CASH` (tunai), `CARD` (kartu), `BANK_TRANSFER` (transfer bank), `QRIS`, `OTHER` (lainnya), `CITY_LEDGER` (piutang perusahaan), `COMP` (komplimen).
-- **Judul tab browser** keenam laporan harian berbahasa Inggris, misalnya "Cancellations and no-shows".
 - **Neraca saldo hari itu** ada di Akuntansi, bukan di sini. Lihat [Laporan keuangan](../07-accounting/laporan-keuangan.md).
 
 ## Terkait
