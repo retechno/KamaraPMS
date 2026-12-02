@@ -258,7 +258,7 @@ const canReceive = computed(() => !!order.value && (order.value.status === 'ORDE
         </thead>
         <tbody>
           <tr v-for="l in order.lines" :key="l.line_no" class="border-t border-border" :data-testid="`order-line-${l.line_no}`">
-            <td class="py-2 pr-2">{{ l.item_name }} <span class="text-xs text-muted-foreground">{{ l.item_code }}</span> <Badge v-if="l.closed" variant="outline">{{ t('inventory.order.closedShort') }}</Badge></td>
+            <td class="py-2 pr-2">{{ l.item_name }} <span class="text-xs text-muted-foreground">{{ l.item_code }}</span> <Badge v-if="l.closed" variant="outline" :title="t('inventory.order.closedShort')" :data-testid="`line-closed-${l.line_no}`">{{ t('inventory.order.closedBadge') }}</Badge></td>
             <td class="py-2 pr-2 text-right">{{ formatQty(l.qty) }}</td><td class="py-2 pr-2 text-right">{{ formatQty(l.qty_received) }}</td><td class="py-2 pr-2">{{ l.unit_code }}</td>
             <td class="py-2 pr-2 text-right">{{ formatMoney(l.unit_price) }}</td><td class="py-2 text-right">{{ formatMoney(l.amount) }}</td>
           </tr>

@@ -42,7 +42,7 @@
 
 ### Memutuskan permintaan
 
-5. Buka **Persediaan → Perlu saya setujui**, atau klik lonceng di bilah atas lalu **Buka kotak persetujuan**. Daftar berisi permintaan pembelian dan permintaan gudang yang tingkat aktifnya bisa Anda putuskan sekarang (di sebelah nomornya tertulis **Permintaan pembelian** atau **Permintaan gudang**), walaupun kalimat di bawah judulnya hanya menyebut permintaan pembelian.
+5. Buka **Persediaan → Perlu saya setujui**, atau klik lonceng di bilah atas lalu **Buka kotak persetujuan**. Daftar berisi permintaan pembelian dan permintaan gudang yang tingkat aktifnya bisa Anda putuskan sekarang (di sebelah nomornya tertulis **Permintaan pembelian** atau **Permintaan gudang**).
 
    ![Daftar Perlu saya setujui](../screenshots/inventaris-rantai-05.png)
 
@@ -71,7 +71,7 @@
 - **Siapa yang mengubah rantai:** hanya peran yang boleh **Mengubah pengaturan properti**, sama seperti aturan persetujuan koreksi. Manajer persediaan tanpa izin itu melihat rantainya dalam keadaan terkunci.
 - **Penyetuju tanpa izin melihat persediaan:** peran yang hanya boleh menyetujui (kepala departemen, kontrol biaya, persetujuan akhir) tetap bisa membuka **Persediaan → Pembelian** dan permintaan yang harus diputuskannya, lalu memutuskannya. Izin **Melihat barang, gudang, stok, kartu stok, dan saldo awal** tidak diperlukan untuk itu.
 - **Persetujuan selisih tagihan dan persetujuan opname** tidak memakai rantai ini. Keduanya diputuskan oleh orang yang boleh menyetujui selisih persediaan. Lihat [Penerimaan, tagihan, dan retur](penerimaan-tagihan-dan-retur.md) dan [Opname](opname.md).
-- **Nama tingkat bawaan** `Cost control` tampil dalam bahasa Inggris (artinya: kontrol biaya).
+- **Nama tingkat bawaan** `Cost control` adalah istilah industri hotel yang dipakai apa adanya (artinya: kontrol biaya, petugas yang memeriksa harga dan anggaran).
 
 ## Terkait
 

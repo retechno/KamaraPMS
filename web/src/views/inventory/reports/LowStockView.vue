@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
 import type { InventoryLowStockRow } from '@/api/types'
@@ -91,7 +91,6 @@ watch(pid, load, { immediate: true })
     <div class="mb-4 flex flex-wrap items-center justify-end gap-2 print:hidden">
       <span v-if="selected.length" class="text-sm text-muted-foreground print:hidden" data-testid="low-selected">{{ t('inventory.reports.lowStock.selected', { n: selected.length }) }}</span>
       <Button v-if="canRequest" type="button" size="sm" :disabled="busy || !selected.length" class="print:hidden" data-testid="low-make-pr" @click="makeRequest">{{ t('inventory.reports.lowStock.makePr') }}</Button>
-      <Button v-if="canRequest" as-child variant="outline" size="sm"><RouterLink to="/inventory/requests/new" data-testid="low-request">{{ t('inventory.reports.low.request') }}</RouterLink></Button>
       <span class="flex gap-2 print:hidden"><Button type="button" variant="outline" size="sm" data-testid="report-print" @click="print">{{ t('inventory.reports.print') }}</Button><Button type="button" variant="outline" size="sm" data-testid="report-csv" @click="csv">{{ t('inventory.reports.csv') }}</Button></span>
     </div>
     <p v-if="warning" class="m-0 mb-3 text-sm text-destructive" role="alert" data-testid="low-warning">{{ warning }}</p>

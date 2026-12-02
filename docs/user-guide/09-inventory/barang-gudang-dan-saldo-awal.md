@@ -78,7 +78,7 @@
 - **Gudang berisi stok tidak bisa dinonaktifkan** atau diganti jenis dan outletnya: "Gudang berisi stok atau sudah punya mutasi: tidak dapat dinonaktifkan atau diubah begitu.".
 - **Outlet yang sudah punya gudang**: "Outlet sudah punya gudang aktif.". Nonaktifkan dulu gudang lama yang sudah kosong.
 - **Barcode ganda**: "Barang lain memakai barcode ini.".
-- **Jumlah terlalu kecil** untuk satuan stok ditolak dengan pesan bahasa Inggris di bawah kotaknya. Pakai satuan yang lebih kecil atau jumlah yang lebih besar.
+- **Jumlah terlalu kecil** untuk satuan stok ditolak dengan "Lebih kecil dari jumlah terkecil satuan stok." di bawah kotaknya. Pakai satuan yang lebih kecil atau jumlah yang lebih besar.
 
 ## Terkait
 

@@ -67,7 +67,7 @@
 - **Kotak Terima dan tagih sekaligus** hanya tampil untuk peran yang boleh menagih dan memposting utang usaha.
 - **Draf tagihan tidak bisa dibuang** dari layar. Kalau sebuah draf memang tidak akan ditagih, hubungi administrator hotel (lihat [Bantuan dan kontak](../README.md#bantuan-dan-kontak)). Administrator hotel akan meneruskannya ke tim dukungan KamaraPMS.
 - **Daftar Nota kredit** di halaman retur kosong untuk peran yang tidak boleh melihat utang usaha.
-- **Pesan bahasa Inggris** bisa muncul di bawah baris retur atau tagihan, misalnya jumlah yang melebihi penerimaan, atau penerimaan dari pemasok lain. Periksa jumlah dan pilihan penerimaannya.
+- **Isian yang ditolak** ditandai di bawah barisnya, atau disebut per barang di kotak merah di atas formulir, misalnya "Melebihi sisa baris penerimaan yang belum diretur." atau "Penerimaan ini dari pemasok lain.". Periksa jumlah dan pilihan penerimaannya.
 - **Penerimaan yang dibatalkan** menampilkan alasannya di bawah label kalimat panjang "Penerimaan hanya bisa dibatalkan pada hari diposting…", bukan "Alasan".
 
 ## Terkait

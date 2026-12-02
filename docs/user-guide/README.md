@@ -145,7 +145,7 @@ Ringkasan satu halaman untuk setiap peran, dengan tautan ke halaman lengkapnya:
 - [Permintaan pembelian dan pesanan pembelian](09-inventory/permintaan-dan-pesanan-pembelian.md)
 - [Penerimaan barang, tagihan pemasok, dan retur](09-inventory/penerimaan-tagihan-dan-retur.md)
 - [Permintaan barang gudang dan transfer](09-inventory/permintaan-barang-dan-transfer.md)
-- [Pemakaian, waste, makan karyawan, dan entertainment](09-inventory/pemakaian-dan-waste.md)
+- [Pemakaian, bahan terbuang, makan karyawan, dan jamuan](09-inventory/pemakaian-dan-waste.md)
 - [Opname stok gudang](09-inventory/opname.md)
 - [Resep dan target biaya](09-inventory/resep.md)
 - [Amenities otomatis](09-inventory/amenities-otomatis.md)

@@ -32,7 +32,7 @@
 
 - Setiap produk yang terjual di POS memotong bahannya dari gudang outlet, beberapa detik setelah pesanan dikirim ke dapur, dan paling lambat saat audit malam.
 - Jurnal HPP dibuat saat tutup hari: HPP makanan atau minuman di debit, persediaan di kredit.
-- Void sebelum dimasak mengembalikan bahan ke stok. Void setelah dimasak dihitung sebagai waste.
+- Void sebelum dimasak mengembalikan bahan ke stok. Void setelah dimasak dihitung sebagai bahan terbuang.
 - Laporan **Biaya resep** dan **Biaya F&B per outlet** membandingkan biaya teori resep dengan biaya aktual.
 
 ## Perlu diperhatikan
@@ -40,7 +40,7 @@
 > ⚠️ Penting: perubahan resep hanya berlaku untuk pesanan berikutnya. Penjualan yang sudah lewat tidak dihitung ulang.
 
 - **Produk tanpa resep tidak memotong stok** ("Belum ada bahan. Produk tanpa resep tidak memotong stok.").
-- **Outlet tanpa gudang**: "Outlet ini belum punya gudang, jadi penjualan belum memotong stok dan biaya memakai harga acuan barang. Pilih gudangnya di Outlet.". Penjualan seperti itu tampil di **Persediaan → Penjualan POS tanpa stok**.
+- **Outlet tanpa gudang**: "Outlet ini belum punya gudang, jadi penjualan belum memotong stok dan biaya memakai harga acuan barang. Pilih gudangnya di Outlet.". Penjualan seperti itu tampil di **Persediaan → Penjualan POS tanpa potongan stok**.
 - **Bagian resep belum tampil** untuk produk baru: "Simpan produk dulu, lalu isi resepnya.".
 - **Bahan tanpa stok** dihitung dengan harga acuan barang, ditandai **harga acuan**.
 - **Target biaya** hanya tampil untuk outlet yang sudah punya gudang. Target banquet diatur di pengaturan banquet.

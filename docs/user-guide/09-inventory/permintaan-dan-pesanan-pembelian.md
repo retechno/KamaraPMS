@@ -79,8 +79,8 @@
 - **Kotak "Kirim pesanan ke pemasok sekarang"** di kotak **Pesanan pembelian**: dengan centang, pesanan langsung berstatus **Terkirim ke pemasok**. Tanpa centang, pesanan tersimpan sebagai **Draf**.
 - **Peringatan "Draf ini belum bisa diajukan: rantai persetujuan tidak lengkap."** berarti ada tingkat yang tidak punya penyetuju, misalnya departemen belum punya kepala. Minta administrator mengatur kepala departemen atau peran, lalu buka lagi permintaannya. Kalau tetap diajukan, muncul "Tidak ada yang dapat menyetujui sebuah tingkat permintaan ini: minta administrator menetapkan kepala departemen atau izinnya.".
 - **Barang yang sama dua kali** dalam satu permintaan ditolak. Gabungkan jumlahnya di satu baris.
-- **Pesan bahasa Inggris** bisa muncul di bawah baris saat membuat pesanan, misalnya jumlah yang melebihi permintaan atau baris yang belum masuk pesanan mana pun. Periksa jumlah dan pemasok setiap baris.
-- **Di halaman pesanan**, baris yang ditutup diberi tanda kalimat panjang "Sisanya tidak datang: tutup pesanan.". Artinya sisa baris itu tidak ditunggu lagi.
+- **Isian yang ditolak saat membuat pesanan** ditandai di bawah jumlah atau harga barisnya, misalnya "Harus di atas nol dan tidak lebih dari jumlah yang disetujui di permintaan.". Periksa jumlah dan pemasok setiap baris.
+- **Di halaman pesanan**, baris yang ditutup diberi tanda **Ditutup**. Arahkan penunjuk ke tanda itu untuk keterangannya: "Sisa baris ini tidak akan datang: pesanan sudah ditutup.". Sisa baris itu tidak ditunggu lagi.
 
 ## Terkait
 

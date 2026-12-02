@@ -38,6 +38,8 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 **Bagan kamar** (*tape chart*): tampilan setiap kamar sebagai satu baris dan setiap malam sebagai satu kolom, untuk melihat siapa menempati kamar mana. → [Bagan kamar dan ketersediaan](01-front-desk/bagan-kamar-dan-ketersediaan.md)
 
+**Bahan terbuang** (*waste*): dokumen persediaan untuk barang yang dibuang karena basi, kedaluwarsa, atau rusak. Catat pada hari yang sama. → [Pemakaian dan bahan terbuang](09-inventory/pemakaian-dan-waste.md)
+
 **Banquet**: acara di ruang pertemuan hotel, misalnya rapat, seminar, pernikahan, atau gala dinner. → [Menyiapkan banquet](05-banquet/menyiapkan-banquet.md)
 
 **Barang tertinggal**: barang tamu yang ditemukan staf. Barang dicatat di **Kamar → Barang tertinggal**, lalu diserahkan kepada pemiliknya atau dimusnahkan. → [Barang tertinggal](02-housekeeping/barang-tertinggal.md)
@@ -86,7 +88,7 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 ## E
 
-**Entertainment**: dokumen persediaan untuk bahan yang dipakai menjamu tamu. → [Pemakaian dan waste](09-inventory/pemakaian-dan-waste.md)
+**Entertainment**: lihat **Jamuan**.
 
 ## F
 
@@ -136,6 +138,8 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 **Jam paling awal audit malam**: pengaturan properti yang menentukan jam paling cepat audit malam boleh dijalankan. → [Properti](13-pengaturan/properti.md)
 
+**Jamuan** (*entertainment*): dokumen persediaan untuk bahan yang dipakai menjamu tamu, misalnya kunjungan instansi. → [Pemakaian dan bahan terbuang](09-inventory/pemakaian-dan-waste.md)
+
 **Jejak audit**: catatan setiap perubahan di KamaraPMS: siapa, kapan, pada tanggal bisnis berapa, dan apa yang berubah. Catatannya tidak bisa diubah atau dihapus siapa pun. → [Jejak audit](12-laporan/jejak-audit.md)
 
 **Jurnal**: catatan debit dan kredit di buku besar. Sebagian besar dibuat otomatis, misalnya **Penutupan hari** dari audit malam; jurnal manual hanya untuk sisanya. → [Jurnal manual dan pembalikan](07-accounting/jurnal-manual-dan-pembalikan.md)
@@ -180,7 +184,7 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 ## M
 
-**Makan karyawan**: dokumen persediaan untuk bahan yang dipakai makan staf, dengan jumlah porsinya. → [Pemakaian dan waste](09-inventory/pemakaian-dan-waste.md)
+**Makan karyawan**: dokumen persediaan untuk bahan yang dipakai makan staf, dengan jumlah porsinya. → [Pemakaian dan bahan terbuang](09-inventory/pemakaian-dan-waste.md)
 
 **Masa tenggang**: masa setelah batas bayar langganan lewat, saat hotel masih bisa bekerja seperti biasa. Sesudahnya langganan menjadi **Hanya baca**, dan check-in, pembayaran, serta audit malam ditolak. → [Langganan dan sistem](13-pengaturan/langganan-dan-sistem.md)
 
@@ -228,7 +232,7 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 **Pelepasan aset**: menjual aset, atau menghapusnya karena rusak, hilang, usang, atau dihibahkan. Pelepasan bisa butuh persetujuan. → [Pelepasan aset](10-aset-tetap/pelepasan-aset.md)
 
-**Pemakaian**: dokumen persediaan untuk barang yang diambil departemen dari gudang, misalnya bahan pembersih untuk housekeeping. → [Pemakaian dan waste](09-inventory/pemakaian-dan-waste.md)
+**Pemakaian**: dokumen persediaan untuk barang yang diambil departemen dari gudang, misalnya bahan pembersih untuk housekeeping. → [Pemakaian dan bahan terbuang](09-inventory/pemakaian-dan-waste.md)
 
 **Pemakaian hotel** (*house use*): kamar yang dipakai hotel sendiri. Kamar ini tidak dihitung terisi dan tidak dihitung tersedia. → [Laporan front office](12-laporan/laporan-front-office.md)
 
@@ -348,7 +352,7 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 **Walk-in**: tamu yang datang langsung tanpa reservasi dan ingin menginap mulai malam ini. → [Walk-in](01-front-desk/walk-in.md)
 
-**Waste**: barang yang dibuang karena basi, kedaluwarsa, atau rusak. Catat pada hari yang sama. → [Pemakaian dan waste](09-inventory/pemakaian-dan-waste.md)
+**Waste**: lihat **Bahan terbuang**.
 
 ---
 

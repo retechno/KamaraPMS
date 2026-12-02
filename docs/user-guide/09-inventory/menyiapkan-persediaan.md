@@ -49,7 +49,7 @@
    | Akun persediaan | Ya | Akun aset kelompok persediaan, misalnya `1330 · …`. |
    | HPP penjualan | Tidak | Hanya untuk penjualan kelas lainnya. Penjualan makanan dan minuman memakai akun HPP sistem. |
    | Beban pemakaian | Tidak | Akun beban saat barang dipakai departemen. **Bawaan sistem** berarti akun bawaan dipakai. |
-   | Waste | Tidak | Akun beban untuk barang terbuang. |
+   | Bahan terbuang | Tidak | Akun beban untuk barang terbuang. |
    | Selisih opname | Tidak | Akun beban untuk selisih hasil opname. |
    | Urutan | Tidak | Urutan kategori di daftar. |
    | Aktif | Tidak | Hapus centangnya untuk menghentikan kategori. |
@@ -76,7 +76,7 @@
 - **Satuan yang dipakai barang tidak bisa dinonaktifkan**: "Ada barang yang memakai satuan ini: tidak dapat dinonaktifkan.".
 - **Akun persediaan dan jenis kategori** bisa diubah selama belum ada barang kategori itu yang punya mutasi stok (penerimaan, saldo awal, pemakaian, dan sebagainya), walaupun kategori sudah berisi barang. Setelah mutasi stok pertama, formulir menulis "Ada barang kategori ini yang sudah punya mutasi stok: akun persediaannya tidak dapat diubah, dan jenisnya hanya bisa diganti dalam kelompok yang sama (makanan, minuman, atau lainnya).". **Makanan** dan **Minuman** masing-masing satu kelompok; **Perlengkapan** dan **Lainnya** satu kelompok. Kalau akunnya ternyata salah setelah itu, buat kategori baru dengan akun yang benar untuk barang-barang berikutnya.
 - **Kode sudah dipakai**: "Kode ini sudah dipakai.". Pilih kode lain.
-- **Temuan di Cek pengaturan** diawali kode huruf besar berbahasa Inggris, misalnya `ACCOUNT_MAP_INCOMPLETE`. Yang perlu dibaca adalah kalimat di sebelahnya. Temuan `COSTING_METHOD_NOT_CHOSEN` hanya berisi kalimat bahasa Inggris (artinya: metode harga pokok belum disimpan; sampai disimpan dianggap rata-rata). Temuan `FB_CLASS_REVENUE_MISMATCH` berarti kelas produk POS (misalnya `BEVERAGE`) tidak cocok dengan kode pendapatannya (misalnya `RESTAURANT`): periksa produk itu di **POS → Produk dan menu**.
+- **Temuan di Cek pengaturan** diawali tanda **Harus dikoreksi** (menahan tutup hari, atau buku tidak cocok) atau **Peringatan**. "Metode harga pokok belum dikonfirmasi" berarti metodenya belum disimpan; sampai disimpan dianggap rata-rata. Temuan "Produk POS … berkelas minuman, tetapi kode biayanya … mencatat pendapatan ke …" berarti kelas produk tidak cocok dengan akun pendapatan kode biayanya (misalnya `RESTAURANT`): periksa produk itu di **POS → Produk dan menu**.
 - **Opname dan audit malam:** di **Persediaan → Harga pokok**, bagian **Opname dan audit malam**, centang **Opname yang masih terbuka menahan audit malam** (bawaan: dicentang) menentukan apakah opname yang belum selesai menahan audit malam atau hanya menjadi peringatan. Tanpa centang, penjualan dan pemakaian gudang yang dibekukan selama opname dicatat setelah opname disetujui atau dibatalkan, pada hari bisnis pertama sesudahnya. Ubah centangnya, lalu klik **Simpan** di bagian itu. Hanya peran yang boleh mengatur persediaan yang bisa mengubahnya.
 - **Pengaturan toleransi** (selisih harga dan jumlah pada tagihan, kelebihan penerimaan, pembelian tanpa permintaan, opname buta) belum bisa diubah dari layar. Kalau hotel perlu nilai lain, hubungi administrator hotel (lihat [Bantuan dan kontak](../README.md#bantuan-dan-kontak)). Administrator hotel akan meneruskannya ke tim dukungan KamaraPMS.
 

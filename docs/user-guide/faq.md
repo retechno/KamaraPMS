@@ -308,10 +308,10 @@ Ada syarat yang belum terpenuhi, dan layar tidak menjelaskan yang mana. Periksa:
 
 ## Persediaan
 
-### Pemakaian atau waste yang sudah diposting ternyata salah. Bisakah diedit?
+### Pemakaian atau bahan terbuang yang sudah diposting ternyata salah. Bisakah diedit?
 
 Tidak. Dokumen yang sudah diposting tidak bisa diedit. Pembalikan hanya bisa pada hari diposting. Setelah hari itu, koreksi dengan dokumen baru ke arah sebaliknya, atau dengan opname.
-→ [Pemakaian, waste, makan karyawan, dan entertainment](09-inventory/pemakaian-dan-waste.md)
+→ [Pemakaian, bahan terbuang, makan karyawan, dan jamuan](09-inventory/pemakaian-dan-waste.md)
 
 ### Kenapa transfer atau penerimaan ke gudang ditolak dengan "Opname sedang berjalan di gudang."?
 

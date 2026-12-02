@@ -25,7 +25,8 @@ export function findingText(f: Finding, severity: 'blocker' | 'warning' = 'block
   const key = candidates.find((k) => k !== '' && te(k))
   if (key === undefined) return f.message // a code this release does not know: the sentence of the server
   const params: Record<string, string> = {}
-  for (const [k, v] of Object.entries(f.params ?? {})) params[k] = MONEY.has(k) ? formatMoney(v) : QTY.has(k) ? formatQty(v) : DATE.has(k) ? formatDate(v) : v
+  // a value that is a code (the document of a chain, the source of a product, its class) is written in the words of the language: `findings.value.<param>.<code>`
+  for (const [k, v] of Object.entries(f.params ?? {})) params[k] = MONEY.has(k) ? formatMoney(v) : QTY.has(k) ? formatQty(v) : DATE.has(k) ? formatDate(v) : te(`findings.value.${k}.${v}`) ? t(`findings.value.${k}.${v}`) : v
   if (f.ref && params.ref === undefined) params.ref = f.ref
   if (params.role !== undefined && te(`findings.role.${params.role}`)) params.role = t(`findings.role.${params.role}`)
   const cause = params.cause

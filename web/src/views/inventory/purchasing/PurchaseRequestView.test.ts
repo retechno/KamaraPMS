@@ -2,6 +2,7 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { resetDepartments } from '@/composables/useDepartments'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -82,6 +83,17 @@ describe('PurchaseRequestView, the orders of an approved request (KD-18)', () =>
     await flushPromises()
     expect(send.element.closest('label')!.textContent!.trim()).toBe('Kirim pesanan ke pemasok sekarang')
     expect(body('[data-testid=orders-box]').text()).not.toContain('ajukan')
+  })
+
+  it('shows a refused quantity under the line of the request it is about, in the language of the page', async () => {
+    setLocale('id')
+    await mountAt('/inventory/requests/9', false, ['inventory.view', 'inventory.purchase'], approved)
+    POST = vi.fn().mockRejectedValue(new ApiError({ type: 'about:blank', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the order is invalid',
+      errors: [{ field: 'orders[0].lines[0].qty', code: 'EXCEEDS_REQUEST', message: 'above zero and not more than the 5 approved' }] }))
+    ;(document.body.querySelector('[data-testid=orders-make]') as HTMLElement).click()
+    await flushPromises()
+    expect(body('[data-testid=order-qty-error-1]').text()).toBe('Harus di atas nol dan tidak lebih dari jumlah yang disetujui di permintaan.')
+    expect(document.body.textContent).not.toContain('approved')
   })
 })
 

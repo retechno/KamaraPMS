@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { en } from '@/i18n/locales/en'
 import { id } from '@/i18n/locales/id'
+import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
@@ -107,7 +108,8 @@ describe('requisitions and transfers', () => {
     // beras: 8 left, 5 in the source -> 5; sirup: 12 left, 40 in the source -> 12
     expect((document.body.querySelector('[name=qty_0]') as HTMLInputElement).value).toBe('5')
     expect((document.body.querySelector('[name=qty_1]') as HTMLInputElement).value).toBe('12')
-    expect(body('[data-testid=to-stock-0]').text()).toBe('-2')
+    expect(body('[data-testid=to-stock-0]').text()).toBe('-2 kg') // in the unit of the stock, like the source
+    expect(body('[data-testid=from-stock-0]').text()).toBe('5 kg')
     const first = document.body.querySelector('[name=qty_0]') as HTMLInputElement
     first.value = '6'
     first.dispatchEvent(new Event('input', { bubbles: true }))
@@ -122,6 +124,29 @@ describe('requisitions and transfers', () => {
     const call = POST.mock.calls[0]!
     expect(call[1].body.requisition_id).toBe(7)
     expect(call[1].body.lines).toEqual([{ item_id: 1, qty: '4' }, { item_id: 2, qty: '12' }])
+  })
+})
+
+describe('a refused transfer', () => {
+  it('shows the business date as a date, and the message of a line under the line that was sent, in the language of the page', async () => {
+    setLocale('id')
+    await setup(TransferView, ['inventory.move', 'inventory.view'], '/inventory/transfers/new')
+    usePropertyStore().clock = { business_date: '2026-11-25' } as never
+    await flushPromises()
+    expect((document.body.querySelector('input[name=business_date]') as HTMLInputElement).value).not.toBe('2026-11-25')
+    expect((document.body.querySelector('input[name=business_date]') as HTMLInputElement).value).toContain('2026')
+    await click('[data-testid=line-add]')
+    await click('[data-testid=line-add]')
+    const second = document.body.querySelector('[name=qty_1]') as HTMLInputElement
+    second.value = '1'
+    second.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+    POST = vi.fn().mockRejectedValue(new ApiError({ type: 'about:blank', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the transfer is invalid', errors: [{ field: 'lines[0].qty', code: 'TOO_SMALL', message: 'less than the smallest quantity of the stock unit' }] }))
+    await click('[data-testid=transfer-post]')
+    expect(POST.mock.calls[0]![1].body.lines).toEqual([{ item_id: 2, qty: '1' }]) // the empty first line is not sent: lines[0] is the second row
+    expect(body('[data-testid=line-1]').text()).toContain('Lebih kecil dari jumlah terkecil satuan stok.')
+    expect(body('[data-testid=line-0]').text()).not.toContain('Lebih kecil')
+    expect(document.body.textContent).not.toContain('less than the smallest')
   })
 })
 

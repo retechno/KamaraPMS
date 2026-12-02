@@ -220,7 +220,7 @@ const base = computed(() => costOf(roomTypes.value[0]?.id ?? 0))
         <h2 class="m-0 text-sm font-semibold">{{ t('inventory.amenities.tonight') }}</h2>
         <template v-if="preview && preview.enabled">
           <p class="muted mt-1 text-sm">{{ t('inventory.amenities.tonightText', { rooms: preview.rooms, guests: preview.guests, value: formatMoney(preview.value) }) }}</p>
-          <p v-if="preview.invalid.length" class="alert warning mt-2 text-sm" data-testid="preview-invalid">{{ preview.invalid[0] }}</p>
+          <p v-if="preview.invalid.length" class="alert warning mt-2 text-sm" data-testid="preview-invalid">{{ t('inventory.amenities.invalidLead') }}<span class="mt-1 block text-xs">{{ preview.invalid[0] }}</span></p>
           <p v-if="preview.held_by_count" class="alert warning mt-2 text-sm" data-testid="preview-held">{{ t('inventory.amenities.heldByCount', { number: preview.held_by_count }) }}</p>
           <ul v-if="preview.short.length" class="m-0 mt-2 list-none p-0 text-sm" data-testid="preview-short">
             <li v-for="s in preview.short" :key="s.item_id" class="text-muted-foreground">{{ t('inventory.amenities.shortLine', { item: s.item_name, need: formatQty(s.need), have: formatQty(s.on_hand), unit: s.stock_unit_code }) }}</li>

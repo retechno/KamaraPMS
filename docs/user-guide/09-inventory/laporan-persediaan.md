@@ -34,19 +34,19 @@
    | Biaya F&B | **Biaya resep** | Biaya, harga, margin, dan persentase biaya setiap produk. |
    | Pemakaian | **Pemakaian per departemen** | Barang yang diambil setiap departemen. |
    | Pemakaian | **Pemakaian terbesar** | Barang yang paling mahal dipakai. |
-   | Pemakaian | **Barang terbuang per alasan** | Waste per alasan, gudang, departemen, dan barang. |
-   | Pemakaian | **Makan karyawan dan hiburan** | Per departemen, dengan biaya per porsi. |
+   | Pemakaian | **Bahan terbuang per alasan** | Bahan terbuang per alasan, gudang, departemen, dan barang. |
+   | Pemakaian | **Makan karyawan dan jamuan** | Per departemen, dengan biaya per porsi. |
    | Pemakaian | **Amenities per bulan** | Biaya per kamar terisi, dibanding bulan sebelumnya. |
    | Kontrol | **Selisih opname** | Buku, ditemukan, selisih, dan nilai per opname dan per barang. |
    | Kontrol | **Transfer tanpa permintaan barang** | Transfer bebas antargudang. |
    | Kontrol | **Dokumen menunggu persetujuan** | Permintaan dalam rantai: tingkat, siapa yang ditunggu, umur. |
-   | Kontrol | **Penjualan POS tanpa potongan** | Penjualan berresep yang tidak memotong stok. |
+   | Kontrol | **Penjualan POS tanpa potongan stok** | Penjualan berresep yang tidak memotong stok. |
 
 3. Atur bilah di atas laporan: **Dari** dan **Sampai** (atau **Per tanggal** untuk laporan satu tanggal), dan saringan seperti gudang, kategori, departemen, atau pemasok. Klik **Tampilkan**. Klik **Cetak** untuk mencetak, atau **Unduh CSV** untuk membukanya di spreadsheet.
 
    ![Laporan Nilai stok](../screenshots/inventaris-laporan-03.png)
 
-4. Di **Barang di bawah minimum**, centang barang dari satu gudang (atau **Pilih semua**), lalu klik **Buat PR**. Draf permintaan pembelian terbuka dengan catatan "Dibuat dari laporan stok di bawah minimum". Lanjutkan di [Permintaan pembelian dan pesanan pembelian](permintaan-dan-pesanan-pembelian.md). Tombol **Buat permintaan pembelian** di sebelahnya membuka permintaan kosong, tanpa barang yang dicentang.
+4. Di **Barang di bawah minimum**, centang barang dari satu gudang (atau **Pilih semua**), lalu klik **Buat PR**. Draf permintaan pembelian terbuka dengan catatan "Dibuat dari laporan stok di bawah minimum". Lanjutkan di [Permintaan pembelian dan pesanan pembelian](permintaan-dan-pesanan-pembelian.md). Untuk permintaan kosong tanpa barang yang dicentang, buka **Persediaan → Pembelian** → **Permintaan baru**.
 
    ![Laporan Barang di bawah minimum](../screenshots/inventaris-laporan-04.png)
 
@@ -61,8 +61,7 @@
 - **Barang dari dua gudang** tidak bisa dibuat menjadi satu permintaan: "Pilih barang dari satu gudang untuk membuat permintaan.".
 - **Laporan kosong** menampilkan "Tidak ada data pada periode ini." atau pesan sejenis.
 - **Riwayat harga beli** baru tampil setelah satu barang dipilih.
-- **Satu halaman punya tiga nama**: menu **Penjualan POS tanpa stok**, kartu **Penjualan POS tanpa potongan**, dan judul halaman "Penjualan POS tanpa potongan stok". Pengantarnya memuat kata "inventory" (persediaan).
-- **Tautan Buka pembelian** di kartu **Dokumen menunggu keputusan saya** membuka **Pembelian**, bukan **Perlu saya setujui**. Untuk memutuskan, buka **Persediaan → Perlu saya setujui**.
+- **Tautan Lihat yang perlu saya setujui** di kartu **Dokumen menunggu keputusan saya** membuka **Persediaan → Perlu saya setujui**. Tautan itu hanya tampil bagi peran yang boleh menyetujui permintaan.
 - **Singkatan** di laporan: "F&B" (makanan dan minuman), "PR" (permintaan pembelian), dan "D"/"K" (debit/kredit).
 
 ## Terkait
