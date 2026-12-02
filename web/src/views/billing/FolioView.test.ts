@@ -75,7 +75,7 @@ describe('FolioView', () => {
     expect(w.get('[data-testid=item-1]').text()).toContain('122,100')
     expect(w.find('[data-testid=detail-1]').exists()).toBe(false)
     await w.get('[data-testid=toggle-1]').trigger('click')
-    expect(w.get('[data-testid=detail-1]').text()).toContain('VAT 11.0000% on 110,000 = 12,100')
+    expect(w.get('[data-testid=detail-1]').text()).toContain('VAT 11% on 110,000 = 12,100')
   })
 
   it('names a charge from an outlet as "outlet · bill" with one link to the bill and no repeated number', async () => {
@@ -258,7 +258,7 @@ describe('FolioView', () => {
     const w = mountView()
     await flushPromises()
     await w.get('[data-testid=refund-2]').trigger('click')
-    expect((w.get('input[name=refund_amount]').element as HTMLInputElement).value).toBe('100000')
+    expect((w.get('input[name=refund_amount]').element as HTMLInputElement).value).toBe('100,000')
     await w.get('input[name=refund_amount]').setValue('30000')
     await w.get('select[name=refund_method]').setValue('CASH')
     await w.get('input[name=refund_reference]').setValue('KW-1')
@@ -392,7 +392,8 @@ describe('FolioView', () => {
   it('explains when the role cannot pick a company, and offers no refund of a transfer', async () => {
     const denied = mountView(folio(), [...ALL, 'cityledger.transfer'], new ApiError({ type: 't', title: 'Forbidden', status: 403, code: 'PERMISSION_DENIED', detail: 'no' }))
     await flushPromises()
-    expect(denied.get('[data-testid=transfer-denied]').text()).toContain('cityledger.read')
+    expect(denied.get('[data-testid=transfer-denied]').text()).toContain('"View city ledger accounts, statements and ageing" or "View reservations and availability"')
+    expect(denied.get('[data-testid=transfer-denied]').text()).not.toContain('cityledger.read')
     const transferred = mountView(folio({ items: [item({ id: 2, transaction_type: 'PAYMENT', description: 'Payment PAY000002 (CITY_LEDGER)', debit: '0', credit: '5000', payment_id: 8, components: [] })] }))
     await flushPromises()
     expect(transferred.find('[data-testid=refund-2]').exists()).toBe(false) // the company's receipt settles it
@@ -458,7 +459,7 @@ describe('FolioView', () => {
     expect(w.get('[data-testid=item-5]').classes()).toContain('line-through')
     await w.get('[data-testid=toggle-5]').trigger('click')
     const detail = w.get('[data-testid=detail-5]').text()
-    expect(detail).toContain('1 x 100,000 (exclusive) · net 100,000 · posted twice')
+    expect(detail).toContain('1 x 100,000 (exclusive price) · net 100,000 · posted twice')
     await w.get('[data-testid=toggle-5]').trigger('click')
     expect(w.find('[data-testid=detail-5]').exists()).toBe(false)
   })
@@ -481,12 +482,78 @@ describe('FolioView', () => {
     setLocale('en')
   }, 20000) // a long walk through the page and the dialog: slow when the machine is busy
 
+  it('words the detail of a line: the price mode, a quantity and a rate without the zeros the server keeps', async () => {
+    const w = mountView(folio({ items: [item({ id: 5, quantity: '2.000', price_mode: 'INCLUSIVE' })] }))
+    await flushPromises()
+    await w.get('[data-testid=toggle-5]').trigger('click')
+    const detail = w.get('[data-testid=detail-5]').text()
+    expect(detail).toContain('2 x 100,000 (inclusive price) · net 100,000')
+    expect(detail).toContain('Service 10% on 100,000 = 10,000')
+    expect(detail).not.toMatch(/inclusive\)|\.0000/)
+    setLocale('id')
+    await flushPromises()
+    expect(w.get('[data-testid=detail-5]').text()).toContain('2 x 100.000 (harga inklusif) · neto 100.000')
+    expect(w.get('[data-testid=detail-5]').text()).toContain('VAT 11% dari 110.000 = 12.100')
+    setLocale('en')
+  })
+
+  it('formats the balance in the label of the transfer to a company', async () => {
+    const w = mountView(folio({ balance: '22100.000' }), [...ALL, 'cityledger.transfer'])
+    await flushPromises()
+    expect(w.get('[data-testid=transfer-form]').text()).toContain('Amount (folio balance 22,100)')
+  })
+
+  it('brings a refund refused for a field back to the form, with the message under that field', async () => {
+    const w = mountView()
+    await flushPromises()
+    await w.get('[data-testid=refund-2]').trigger('click')
+    await w.get('input[name=reason]').setValue('goodwill')
+    await w.get('form[data-testid=correction-form]').trigger('submit')
+    POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the refund is invalid', errors: [
+      { field: 'amount', code: 'NOT_POSITIVE', message: 'a positive amount' },
+      { field: 'payment_method', code: 'NOT_ALLOWED', message: 'this property refunds by CASH only' },
+    ] }))
+    await dlg('input[name=approval_password]').setValue('pw')
+    await dlg('[data-testid=approval-dialog]').trigger('submit')
+    await flushPromises()
+    expect(!!document.body.querySelector('[data-testid=approval-dialog]')).toBe(false)
+    const form = w.get('form[data-testid=correction-form]')
+    expect(form.text()).toContain('a positive amount')
+    expect(form.text()).toContain('this property refunds by CASH only')
+    expect((w.get('input[name=reason]').element as HTMLInputElement).value).toBe('goodwill') // what was typed stays
+    POST.mockResolvedValue({ data: {} })
+    await w.get('form[data-testid=correction-form]').trigger('submit')
+    await dlg('input[name=approval_password]').setValue('pw')
+    await dlg('[data-testid=approval-dialog]').trigger('submit')
+    await flushPromises()
+    expect(POST.mock.calls.at(-1)?.[0]).toBe('/api/v1/properties/{propertyId}/payments/{id}/refunds')
+    expect(w.find('form[data-testid=correction-form]').exists()).toBe(false)
+  })
+
+  it('brings an adjustment refused for a field back to its form, in Indonesian too', async () => {
+    setLocale('id')
+    const w = mountView()
+    await flushPromises()
+    await w.get('input[name=adjust_amount]').setValue('-50000')
+    await w.get('input[name=adjust_reason]').setValue('tumpah')
+    await w.get('form[data-testid=adjust-form]').trigger('submit')
+    POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the adjustment is invalid', errors: [
+      { field: 'amount', code: 'INVALID_AMOUNT', message: 'a signed, non-zero amount with at most the decimals of the currency' },
+    ] }))
+    await dlg('input[name=approval_password]').setValue('pw')
+    await dlg('[data-testid=approval-dialog]').trigger('submit')
+    await flushPromises()
+    expect(!!document.body.querySelector('[data-testid=approval-dialog]')).toBe(false)
+    expect(w.get('[data-testid=adjust-form]').text()).toContain('Jumlah tidak valid.')
+    setLocale('en')
+  })
+
   it('offers an adjustment only for the charge codes that have something posted on the folio', async () => {
     const w = mountView()
     await flushPromises()
     const options = w.get('select[name=adjust_code]').findAll('option').map((o) => o.text())
     expect(options).toEqual(['MINIBAR · Minibar']) // ROOM is active but nothing is posted on it
-    expect(w.get('[data-testid=adjust-form]').text()).toContain('Posted on this folio: 100000')
+    expect(w.get('[data-testid=adjust-form]').text()).toContain('Posted on this folio: 100,000')
     expect(w.find('[data-testid=adjust-nothing]').exists()).toBe(false)
   })
 
@@ -505,7 +572,7 @@ describe('FolioView', () => {
   it('counts adjustments and reversals in what is posted', async () => {
     const w = mountView(folio({ items: [item({ id: 1 }), item({ id: 4, transaction_type: 'ADJUSTMENT', net_amount: '-30000', debit: '0', credit: '36630' })] }))
     await flushPromises()
-    expect(w.get('[data-testid=adjust-form]').text()).toContain('Posted on this folio: 70000')
+    expect(w.get('[data-testid=adjust-form]').text()).toContain('Posted on this folio: 70,000')
   })
 
   it('shows the server refusal of an adjustment that is more than what is posted', async () => {

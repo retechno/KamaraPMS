@@ -38,6 +38,10 @@ import { documentPath, openPdf } from '@/utils/documents'
 import { createAttemptKey } from '@/utils/attemptKey'
 import { newIdempotencyKey } from '@/utils/reservations'
 import { folioDescription } from '@/utils/folioDescription'
+import MoneyInput from '@/components/app/MoneyInput.vue'
+import { formatPercent } from '@/utils/format'
+import { formatQty } from '@/utils/inventory'
+import { permissionName } from '@/utils/permissions'
 
 const props = defineProps<{ id: string }>()
 const auth = useAuthStore()
@@ -290,6 +294,7 @@ async function approve(approval: Approval): Promise<void> {
   if (!p) return
   busy.value = true
   dialogError.value = null
+  error.value = null
   try {
     const propertyId = pid.value as number
     if (p.kind === 'adjust') {
@@ -328,9 +333,17 @@ async function approve(approval: Approval): Promise<void> {
     approving.value = false
     await load()
   } catch (e) {
-    // The dialog stays open with the reason, so a mistyped password can be retried.
-    dialogError.value = e instanceof ApiError ? e : null
-    if (e instanceof ApiError) delete keys.adjust
+    if (e instanceof ApiError && e.fieldErrors.length) {
+      // A field that was typed is refused (the amount, the reason, the method): back to the form, with the message under that field. The approval is asked again on the next submit.
+      delete keys.adjust
+      error.value = e
+      approving.value = false
+      if (p.kind === 'adjust') pending.value = null
+    } else {
+      // The dialog stays open with the reason, so a mistyped password can be retried.
+      dialogError.value = e instanceof ApiError ? e : null
+      if (e instanceof ApiError) delete keys.adjust
+    }
   } finally {
     busy.value = false
   }
@@ -425,6 +438,10 @@ const correctionAmount = computed(() => {
 })
 
 const methodLabel = (m: string): string => t(`cashier.${m}` as never)
+// The detail of a line: the price mode in words, the rate of a tax or a service charge without the zeros the server keeps ("10.0000" is "10%").
+const priceModeText = (mode: string): string => (mode === 'INCLUSIVE' || mode === 'EXCLUSIVE' ? t(`folio.priceMode.${mode}`) : mode)
+const ratePercent = (rate: string): string => formatPercent(rate.includes('.') ? rate.replace(/\.?0+$/, '') : rate)
+const decimals = computed(() => property.current?.currency_decimals ?? 0)
 
 // On a phone the table is cards (a table of eight columns is cut off at the right, where the amounts are): the description is the title, the date the line under it, the code the mark in the corner, and the group and the
 // two amounts are lines with their names. The tick box of the selection is in the title there, and the buttons of a row are its actions (one main one and a menu).
@@ -675,10 +692,10 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
         </template>
         <template #detail="{ row: i }">
           <span class="text-sm text-muted-foreground">
-            {{ t('folio.detailLine', { quantity: i.quantity, unitPrice: $money(i.unit_price), mode: i.price_mode.toLowerCase(), net: $money(i.net_amount) }) }}<template v-if="i.reason"> · {{ i.reason }}</template>
+            {{ t('folio.detailLine', { quantity: formatQty(i.quantity), unitPrice: $money(i.unit_price), mode: priceModeText(i.price_mode), net: $money(i.net_amount) }) }}<template v-if="i.reason"> · {{ i.reason }}</template>
           </span>
           <ul v-if="i.components.length" class="m-0 mt-1 list-disc pl-5 text-sm">
-            <li v-for="c in i.components" :key="`${c.component_type}-${c.sequence}`">{{ t('folio.componentLine', { name: c.name, rate: c.rate, base: $money(c.base_amount), amount: $money(c.amount) }) }}</li>
+            <li v-for="c in i.components" :key="`${c.component_type}-${c.sequence}`">{{ t('folio.componentLine', { name: c.name, rate: ratePercent(c.rate), base: $money(c.base_amount), amount: $money(c.amount) }) }}</li>
           </ul>
         </template>
         <template #empty>
@@ -703,28 +720,28 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
         <CardHeader><CardTitle>{{ t(`folio.${pending.kind}` as never) }}: {{ folioDescription(pending.item.description) }}</CardTitle></CardHeader>
         <CardContent>
           <div class="grid gap-4 sm:grid-cols-2">
-            <FormField v-if="pending.kind === 'refund'" :label="t('folio.amount')">
-              <template #default="{ id }"><Input :id="id" v-model="correction.amount" name="refund_amount" inputmode="decimal" /></template>
+            <FormField v-if="pending.kind === 'refund'" :label="t('folio.amount')" :error="fieldError('amount')">
+              <template #default="{ id, invalid }"><MoneyInput :id="id" v-model="correction.amount" name="refund_amount" :decimals="decimals" :aria-invalid="invalid" /></template>
             </FormField>
-            <FormField v-if="pending.kind === 'refund'" :label="t('folio.refundBy')" :hint="t('folio.refundByHint')">
+            <FormField v-if="pending.kind === 'refund'" :label="t('folio.refundBy')" :hint="t('folio.refundByHint')" :error="fieldError('payment_method')">
               <template #default="{ id }">
                 <NativeSelect :id="id" v-model="correction.method" name="refund_method" data-testid="refund-method">
                   <option v-for="m in refundMethods" :key="m" :value="m">{{ methodLabel(m) }}</option>
                 </NativeSelect>
               </template>
             </FormField>
-            <FormField v-if="pending.kind === 'refund'" :label="t('folio.referenceOptional')">
+            <FormField v-if="pending.kind === 'refund'" :label="t('folio.referenceOptional')" :error="fieldError('reference_number')">
               <template #default="{ id }"><Input :id="id" v-model="correction.reference" name="refund_reference" maxlength="100" /></template>
             </FormField>
-            <FormField v-if="pending.kind === 'move'" :label="t('folio.moveTo')" :hint="t('folio.moveHint')">
+            <FormField v-if="pending.kind === 'move'" :label="t('folio.moveTo')" :hint="t('folio.moveHint')" :error="fieldError('folio_id')">
               <template #default="{ id }">
                 <NativeSelect :id="id" v-model.number="correction.targetFolio" name="move_folio" data-testid="move-folio">
                   <option v-for="s in siblings" :key="s.id" :value="s.id">{{ folioLabel(s) }}</option>
                 </NativeSelect>
               </template>
             </FormField>
-            <FormField :label="t('folio.reason')">
-              <template #default="{ id }"><Input :id="id" v-model="correction.reason" name="reason" maxlength="500" /></template>
+            <FormField :label="t('folio.reason')" :error="fieldError('reason')">
+              <template #default="{ id, invalid }"><Input :id="id" v-model="correction.reason" name="reason" maxlength="500" :aria-invalid="invalid" /></template>
             </FormField>
           </div>
           <div class="mt-4 flex justify-end gap-2">
@@ -813,7 +830,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
           <form novalidate data-testid="transfer-form" @submit.prevent="postTransfer">
             <CardHeader><CardTitle>{{ t('folio.transferTitle') }}</CardTitle></CardHeader>
             <CardContent>
-              <p v-if="companiesDenied" class="m-0 text-sm text-muted-foreground" data-testid="transfer-denied">{{ t('folio.transferDenied') }}</p>
+              <p v-if="companiesDenied" class="m-0 text-sm text-muted-foreground" data-testid="transfer-denied">{{ t('folio.transferDenied', { cityLedger: permissionName('cityledger.read'), reservations: permissionName('reservation.read') }) }}</p>
               <p v-else-if="!companies.length" class="m-0 text-sm text-muted-foreground" data-testid="transfer-none">{{ t('folio.transferNone') }}</p>
               <div v-else class="grid gap-4 sm:grid-cols-3">
                 <FormField :label="t('folio.company')" :error="fieldError('company_id')">
@@ -821,7 +838,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
                     <Combobox :id="id" v-model="transfer.companyId" name="transfer_company" :options="[...companies.map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` }))]" />
                   </template>
                 </FormField>
-                <FormField :label="t('folio.transferAmount', { balance: folio?.balance ?? '' })" :error="fieldError('amount')">
+                <FormField :label="t('folio.transferAmount', { balance: $money(folio?.balance) })" :error="fieldError('amount')">
                   <template #default="{ id, invalid }"><Input :id="id" v-model="transfer.amount" name="transfer_amount" inputmode="decimal" :aria-invalid="invalid" /></template>
                 </FormField>
                 <FormField :label="t('folio.transferReference')">
@@ -844,7 +861,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
             <CardContent>
               <p v-if="!adjustCodes.length" class="m-0 text-sm text-muted-foreground" data-testid="adjust-nothing">{{ t('folio.adjustNothing') }}</p>
               <div v-else class="grid gap-4 sm:grid-cols-3">
-                <FormField :label="t('folio.chargeCode')" :hint="t('folio.adjustPosted', { net: adjustPosted })">
+                <FormField :label="t('folio.chargeCode')" :hint="t('folio.adjustPosted', { net: $money(adjustPosted) })" :error="fieldError('charge_code_id')">
                   <template #default="{ id }">
                     <Combobox :id="id" v-model="adjust.codeId" name="adjust_code" :options="[...adjustCodes.map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` }))]" />
                   </template>
@@ -852,8 +869,8 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
                 <FormField :label="t('folio.adjustAmount')" :error="fieldError('amount')">
                   <template #default="{ id, invalid }"><Input :id="id" v-model="adjust.amount" name="adjust_amount" inputmode="decimal" :aria-invalid="invalid" /></template>
                 </FormField>
-                <FormField :label="t('folio.reason')">
-                  <template #default="{ id }"><Input :id="id" v-model="adjust.reason" name="adjust_reason" maxlength="500" /></template>
+                <FormField :label="t('folio.reason')" :error="fieldError('reason')">
+                  <template #default="{ id, invalid }"><Input :id="id" v-model="adjust.reason" name="adjust_reason" maxlength="500" :aria-invalid="invalid" /></template>
                 </FormField>
               </div>
               <div v-if="adjustCodes.length" class="mt-4 flex justify-end"><Button type="submit" variant="outline" :disabled="busy || !adjust.amount || !adjust.reason.trim()">{{ t('folio.continueApproval') }}</Button></div>

@@ -139,8 +139,14 @@ async function approve(approval: Approval): Promise<void> {
       emit('done', t('folioTransfer.doneBalance', { amount: formatMoney(amount.value), folio: chosen.value?.folio_number ?? '' }))
     }
   } catch (e) {
-    // the dialog stays open with what was typed; a wrong password can be tried again
-    dialogError.value = e instanceof ApiError ? e : null
+    if (e instanceof ApiError && e.fieldErrors.length) {
+      // a field of the form is refused (the amount, the folio, the reason, too many charges): back to the form, with the message where it is corrected
+      error.value = e
+      stage.value = 'form'
+    } else {
+      // the dialog stays open with what was typed; a wrong password can be tried again
+      dialogError.value = e instanceof ApiError ? e : null
+    }
     if (e instanceof ApiError && tab.value === 'balance') balanceKey = newIdempotencyKey()
   } finally {
     busy.value = false
@@ -154,7 +160,9 @@ async function approve(approval: Approval): Promise<void> {
       <form novalidate data-testid="transfer-folio-form" @submit.prevent="start">
         <DialogTitle>{{ t('folioTransfer.title', { folio: folio.folio_number }) }}</DialogTitle>
         <DialogDescription class="mb-3 mt-1">{{ t('folioTransfer.hint') }}</DialogDescription>
-        <ErrorNotice v-if="error" :error="error" inline data-testid="transfer-error" />
+        <ErrorNotice v-if="error" :error="error" inline data-testid="transfer-error">
+          <p v-if="fieldError('item_ids') || fieldError('charge_code_id')" class="m-0 mt-1 text-sm" data-testid="transfer-items-error">{{ fieldError('item_ids') || fieldError('charge_code_id') }}</p>
+        </ErrorNotice>
 
         <Tabs :model-value="tab" @update:model-value="tab = String($event) as 'items' | 'balance'">
           <TabsList data-testid="transfer-tabs">

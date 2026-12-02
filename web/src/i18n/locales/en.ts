@@ -897,6 +897,7 @@ export const en = {
     chargeReason: {
       NO_ROOM_FOR_NIGHT: 'no room for that night', MISSING_NIGHTLY_RATE: 'no rate for that night', INVALID_CHARGE_CODE: 'the room charge code is not valid',
       NO_OPEN_FOLIO: 'no open folio', ROUTING_TARGET_CLOSED: 'the folio the billing sends it to is closed', OUTSIDE_STAY: 'outside the stay', STAY_CANCELLED: 'the stay is cancelled',
+      STAY_NOT_ACTIVE: 'the stay is not active (cancelled or no-show)', STAY_CLOSED: 'the guest has checked out',
     },
     warnings: 'Warnings',
     warningsNote: '(do not stop the audit)',
@@ -997,7 +998,8 @@ export const en = {
     refund: 'Refund',
     nothing: 'Nothing is posted to this folio yet.',
     detailLine: '{quantity} x {unitPrice} ({mode}) · net {net}',
-    componentLine: '{name} {rate}% on {base} = {amount}',
+    componentLine: '{name} {rate} on {base} = {amount}',
+    priceMode: { EXCLUSIVE: 'exclusive price', INCLUSIVE: 'inclusive price' },
     amount: 'Amount',
     refundBy: 'Refund by',
     refundByHint: 'The property decides which methods a refund may leave by (Setup → Properties). The day close books it to the account of the method chosen.',
@@ -1020,7 +1022,7 @@ export const en = {
     checkOut: 'Check out',
     checkOutOwes: 'The balance is {balance}, not zero: take the payment (or move the balance) first, then check out.',
     transferTitle: 'Transfer to a company (city ledger)',
-    transferDenied: 'Choosing a company needs the cityledger.read or reservation.read permission too.',
+    transferDenied: 'Choosing a company needs the "{cityLedger}" or "{reservations}" permission too.',
     transferNone: 'There is no active company: add one under Setup → Companies.',
     company: 'Company',
     transferAmount: 'Amount (folio balance {balance})',
@@ -2550,6 +2552,7 @@ export const en = {
     transferFrom: 'Transfer from {folio}',
     transferTo: 'Transfer to {folio}',
     reversal: 'Reversal: {what}',
+    void: 'Void: {what}',
     adjustment: 'Adjustment: {reason}',
   },
   folioTransfer: {
@@ -2887,7 +2890,7 @@ export const en = {
   shifts: {
     title: 'Cashier shifts',
     intro: 'Cash goes through the shift of the cashier who takes it. Count the drawer when the shift ends: the difference to the cash expected is booked.',
-    noAccess: 'Your role at this property cannot use cashier shifts: the {permission} permission is needed.',
+    noAccess: 'Your role at this property cannot use cashier shifts: the "{permission}" permission is needed.',
     number: 'Shift',
     cashier: 'Cashier',
     drawer: 'Drawer',
@@ -8663,6 +8666,9 @@ export const en = {
     INCOMPLETE: 'Fill it in together with the fields that go with it, or leave them all empty.',
     WEAK_PASSWORD: 'The password must be 12 to 128 characters.',
     ROOM_BED_MISMATCH: 'The reservation keeps another bed type than this room has.',
+    ONLY_ON_MASTER: 'Only on the master folio of a group.',
+    TOO_MANY_ITEMS: 'Too many lines in one request (200 at most): choose fewer.',
+    OUTLET_NOT_FOUND: 'The outlet does not exist in this property.',
   },
   rateOverride: {
     change: 'Change the rate',

@@ -176,7 +176,9 @@ watch(() => props.folioId, () => {
 
       <!-- the form: a locked folio shows it at once, as the design of the front desk does -->
       <form v-else-if="showForm" class="mt-4 flex flex-col gap-4" novalidate @submit.prevent="save">
-        <ErrorNotice v-if="error" :error="error" inline data-testid="lock-error" />
+        <ErrorNotice v-if="error" :error="error" inline data-testid="lock-error">
+          <p v-if="error.fieldMessage('outlet_ids')" class="m-0 mt-1 text-sm" data-testid="lock-outlets-error">{{ error.fieldMessage('outlet_ids') }}</p>
+        </ErrorNotice>
         <OutletLockForm v-model="draft" :outlets="outlets" :decimals="decimals" :until-label="untilText" :disabled="busy" :id-prefix="`folio-${folioId}`" />
         <p class="m-0 flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground"><Info class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ t('outletLock.autoLockHint') }}</p>
         <p v-if="invalid" class="m-0 text-sm text-muted-foreground" data-testid="lock-missing">

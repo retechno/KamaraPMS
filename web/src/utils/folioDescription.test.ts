@@ -24,6 +24,9 @@ describe('folioDescription', () => {
     expect(folioDescription('Transfer to FOL000009')).toBe('Transfer ke FOL000009')
     expect(folioDescription('Reversal: Room 209 - 12 Oct 2026')).toBe('Pembalikan: Kamar 209 - 12 Okt 2026')
     expect(folioDescription('Adjustment: wrong rate')).toBe('Penyesuaian: wrong rate')
+    // an outlet line voided on a later day (internal/folios/posting.go negate)
+    expect(folioDescription('Void: Payment PAY000012 (CASH)')).toBe('Void: Pembayaran PAY000012 (Tunai)')
+    expect(folioDescription('Void: Nasi goreng')).toBe('Void: Nasi goreng')
   })
 
   it('shows what people typed as it was posted', async () => {

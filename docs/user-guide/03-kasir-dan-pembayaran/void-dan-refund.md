@@ -31,7 +31,7 @@
 
    | Field | Wajib? | Keterangan |
    |---|---|---|
-   | Jumlah | Ya | Terisi dengan jumlah pembayaran. Ubah kalau hanya sebagian yang dikembalikan, misalnya `250000`. |
+   | Jumlah | Ya | Terisi dengan jumlah pembayaran, misalnya `1.000.000`. Ubah kalau hanya sebagian yang dikembalikan, misalnya `250.000`. |
    | Refund lewat | Ya | Cara uang dikembalikan, misalnya **Tunai**. Pilihannya ditentukan di pengaturan properti. |
    | Referensi (opsional) | Tidak | Misalnya nomor transfer bank ke rekening tamu. |
    | Alasan | Ya | Misalnya `Sisa deposit setelah check-out`. |
@@ -55,6 +55,7 @@
 - **Pembayaran yang sudah di-refund sebagian tidak bisa di-void**: "Pembayaran yang sudah dikembalikan sebagian tidak bisa dibatalkan.".
 - **Refund tidak boleh membuat folio berutang**: "Pengembalian melebihi kredit yang dipegang folio: folio akan berutang. Kembalikan paling banyak sisa setelah biaya.". Contohnya, tamu membayar deposit Rp1.000.000 dan tagihannya Rp750.000: yang boleh di-refund paling banyak Rp250.000.
 - **Refund lewat** hanya menawarkan metode yang diizinkan di **Pengaturan → Properti** (**Refund dapat dikeluarkan lewat**). Bawaannya hanya **Tunai**. Lihat [Properti](../13-pengaturan/properti.md).
+- **Isian yang ditolak setelah persetujuan** (misalnya jumlah refund atau metode yang tidak diizinkan) menutup jendela persetujuan. Pesannya tampil di bawah isian yang salah di formulir **Refund: …**; perbaiki, lalu klik **Lanjut ke persetujuan** lagi.
 - **Pembayaran yang dipindahkan ke piutang perusahaan** tidak bisa di-refund. Tombol **Refund** tidak muncul untuk baris itu.
 - **Void pembayaran tunai dari shift yang sudah ditutup** tercatat di shift Anda sebagai "Void dari shift yang sudah tutup", jadi kas yang seharusnya ada di laci Anda berkurang.
 

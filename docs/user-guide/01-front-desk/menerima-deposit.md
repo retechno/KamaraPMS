@@ -36,7 +36,7 @@ Deposit yang diterima saat check-in dicatat di langkah **Deposit** pada [Check-i
 
 ## Perlu diperhatikan
 
-- **Deposit tunai butuh shift kasir yang terbuka.** Kalau Anda memilih **Tunai** dan belum punya shift, muncul kotak "Uang tunai butuh shift kasir yang terbuka.". Isi **Laci** (misalnya `MAIN`) dan **Modal awal** (uang di laci saat mulai), klik **Buka shift**, lalu klik **Terima deposit**. Kalau peran Anda tidak bisa membuka shift, minta kasir yang menerima uangnya. Lihat bagian Kasir.
+- **Deposit tunai butuh shift kasir yang terbuka.** Kalau Anda memilih **Tunai** dan belum punya shift, muncul kotak "Uang tunai butuh shift kasir yang terbuka.". Isi **Laci** (kosongkan untuk **Laci utama**) dan **Modal awal** (uang di laci saat mulai), klik **Buka shift**, lalu klik **Terima deposit**. Kalau peran Anda tidak bisa membuka shift, minta kasir yang menerima uangnya. Lihat bagian Kasir.
 
   ![Kotak buka shift saat deposit tunai](../screenshots/frontdesk-deposit-tunai.png)
 

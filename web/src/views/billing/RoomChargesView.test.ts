@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import RoomChargesView from './RoomChargesView.vue'
@@ -61,7 +64,25 @@ describe('RoomChargesView', () => {
     await flushPromises()
     expect(w.find('[data-testid=post]').exists()).toBe(false)
     expect(w.get('[data-testid=problems]').text()).toContain('1 night(s) cannot be posted')
-    expect(w.get('[data-testid=item-5-2026-10-01]').text()).toContain('NO_OPEN_FOLIO')
+    expect(w.get('[data-testid=item-5-2026-10-01]').text()).toContain('no open folio')
+    expect(w.get('[data-testid=item-5-2026-10-01]').text()).not.toContain('NO_OPEN_FOLIO')
+  })
+
+  it('words every reason the resolver of room nights gives, in English and Indonesian', async () => {
+    // every reason code of internal/expected/model.go: the ones of an ERROR and the two of a night that is not applicable (STAY_NOT_ACTIVE, STAY_CLOSED)
+    const model = readFileSync(resolve(__dirname, '../../../../internal/expected/model.go'), 'utf8')
+    const reasons = [...model.matchAll(/^\s*Reason\w+\s*=\s*"([A-Z_]+)"/gm)].map((m) => m[1]!)
+    expect(reasons).toEqual(expect.arrayContaining(['STAY_NOT_ACTIVE', 'STAY_CLOSED', 'MISSING_NIGHTLY_RATE', 'NO_OPEN_FOLIO']))
+    const items = reasons.map((reason, i) => item({ stay_id: 10 + i, status: reason.startsWith('STAY_') ? 'NOT_APPLICABLE' : 'ERROR', reason }))
+    for (const lang of ['en', 'id'] as const) {
+      setLocale(lang)
+      const w = mountView(['folio.post_charge'], preview(items))
+      await flushPromises()
+      const text = w.get('[data-testid=items]').text()
+      for (const code of reasons) expect(text, `${lang} ${code}`).not.toContain(code)
+      w.unmount()
+    }
+    setLocale('en')
   })
 
   it('says when nobody is in house, shows server errors, and needs a permission', async () => {

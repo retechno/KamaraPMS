@@ -895,6 +895,7 @@ export const id: Messages = {
     chargeReason: {
       NO_ROOM_FOR_NIGHT: 'tidak ada kamar untuk malam itu', MISSING_NIGHTLY_RATE: 'tarif malam itu tidak ada', INVALID_CHARGE_CODE: 'kode biaya kamar tidak berlaku',
       NO_OPEN_FOLIO: 'tidak ada folio terbuka', ROUTING_TARGET_CLOSED: 'folio tujuan penagihan sudah ditutup', OUTSIDE_STAY: 'di luar masa menginap', STAY_CANCELLED: 'menginap dibatalkan',
+      STAY_NOT_ACTIVE: 'menginap tidak aktif (dibatalkan atau no-show)', STAY_CLOSED: 'tamu sudah check-out',
     },
     warnings: 'Peringatan',
     warningsNote: '(tidak menghentikan audit malam)',
@@ -995,7 +996,8 @@ export const id: Messages = {
     refund: 'Refund',
     nothing: 'Belum ada yang diposting ke folio ini.',
     detailLine: '{quantity} x {unitPrice} ({mode}) · neto {net}',
-    componentLine: '{name} {rate}% dari {base} = {amount}',
+    componentLine: '{name} {rate} dari {base} = {amount}',
+    priceMode: { EXCLUSIVE: 'harga eksklusif', INCLUSIVE: 'harga inklusif' },
     amount: 'Jumlah',
     refundBy: 'Refund lewat',
     refundByHint: 'Properti menentukan metode refund yang boleh dipakai (Pengaturan → Properti). Tutup hari mencatatnya ke akun metode yang dipilih.',
@@ -1018,7 +1020,7 @@ export const id: Messages = {
     checkOut: 'Check-out',
     checkOutOwes: 'Saldonya {balance}, belum nol: terima pembayaran (atau pindahkan saldonya) dulu, lalu check-out.',
     transferTitle: 'Transfer ke perusahaan (piutang perusahaan)',
-    transferDenied: 'Memilih perusahaan juga memerlukan izin cityledger.read atau reservation.read.',
+    transferDenied: 'Memilih perusahaan juga memerlukan izin "{cityLedger}" atau "{reservations}".',
     transferNone: 'Belum ada perusahaan aktif: tambahkan di Pengaturan → Perusahaan.',
     company: 'Perusahaan',
     transferAmount: 'Jumlah (saldo folio {balance})',
@@ -2547,6 +2549,7 @@ export const id: Messages = {
     transferFrom: 'Transfer dari {folio}',
     transferTo: 'Transfer ke {folio}',
     reversal: 'Pembalikan: {what}',
+    void: 'Void: {what}',
     adjustment: 'Penyesuaian: {reason}',
   },
   folioTransfer: {
@@ -2884,7 +2887,7 @@ export const id: Messages = {
   shifts: {
     title: 'Shift kasir',
     intro: 'Uang tunai dicatat pada shift kasir yang menerimanya. Hitung laci saat shift berakhir: selisih dengan kas yang seharusnya dibukukan.',
-    noAccess: 'Peran Anda di properti ini tidak bisa memakai shift kasir: dibutuhkan izin {permission}.',
+    noAccess: 'Peran Anda di properti ini tidak bisa memakai shift kasir: dibutuhkan izin "{permission}".',
     number: 'Shift',
     cashier: 'Kasir',
     drawer: 'Laci',
@@ -8660,6 +8663,9 @@ export const id: Messages = {
     INCOMPLETE: 'Isi bersama isian pasangannya, atau kosongkan semuanya.',
     WEAK_PASSWORD: 'Kata sandi harus 12 sampai 128 karakter.',
     ROOM_BED_MISMATCH: 'Reservasi ini mengunci tipe tempat tidur lain dari yang dimiliki kamar ini.',
+    ONLY_ON_MASTER: 'Hanya untuk master folio grup.',
+    TOO_MANY_ITEMS: 'Terlalu banyak baris dalam satu permintaan (paling banyak 200): pilih lebih sedikit.',
+    OUTLET_NOT_FOUND: 'Outlet tidak ada di properti ini.',
   },
   rateOverride: {
     change: 'Ubah tarif',

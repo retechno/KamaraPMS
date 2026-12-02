@@ -95,4 +95,23 @@ describe('ApiError in another language', () => {
       await setLocale('en')
     }
   })
+
+  it('has Indonesian words for the field errors of a folio and an outlet lock (internal/folios charges.go, transfer.go, outletlock.go)', async () => {
+    const fields = toApiError({
+      type: 't', title: 'T', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [
+        { field: 'stay_id', code: 'ONLY_ON_MASTER', message: 'only on the master folio of a group' },
+        { field: 'item_ids', code: 'TOO_MANY_ITEMS', message: 'at most 200 charges in a request' },
+        { field: 'outlet_ids', code: 'OUTLET_NOT_FOUND', message: 'no such outlet in this property' },
+      ],
+    }, 422)
+    expect(fields.fieldMessage('item_ids')).toBe('at most 200 charges in a request')
+    try {
+      await setLocale('id')
+      expect(fields.fieldMessage('stay_id')).toBe('Hanya untuk master folio grup.')
+      expect(fields.fieldMessage('item_ids')).toBe('Terlalu banyak baris dalam satu permintaan (paling banyak 200): pilih lebih sedikit.')
+      expect(fields.fieldMessage('outlet_ids')).toBe('Outlet tidak ada di properti ini.')
+    } finally {
+      await setLocale('en')
+    }
+  })
 })

@@ -248,6 +248,23 @@ describe('TransferDialog', () => {
     expect(w.emitted('done')).toBeUndefined()
   })
 
+  it('goes back to the form when a field is refused, and says too many charges in words', async () => {
+    POST = vi.fn().mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the transfer is invalid', errors: [{ field: 'item_ids', code: 'TOO_MANY_ITEMS', message: 'at most 200 charges in a request' }] }))
+    setLocale('id')
+    const w = mount(TransferDialog, { props: { folio, items: [item(1)], tab: 'items' }, ...setupAuth() })
+    mounted.push(w)
+    await settle()
+    await pickTarget(8)
+    await type('input[name=transfer_reason]', 'x')
+    ;(document.body.querySelector('[data-testid=transfer-folio-form]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
+    await approveWith('boss@hotel.test', 'secret')
+    expect(has('[data-testid=approval-dialog]')).toBe(false)
+    expect(body('[data-testid=transfer-items-error]').text()).toBe('Terlalu banyak baris dalam satu permintaan (paling banyak 200): pilih lebih sedikit.')
+    expect((document.body.querySelector('input[name=transfer_reason]') as HTMLInputElement).value).toBe('x') // what was typed stays
+    setLocale('en')
+  })
+
   it('says it in Indonesian', async () => {
     setLocale('id')
     const w = mount(TransferDialog, { props: { folio, items: [], tab: 'balance' }, ...setupAuth() })

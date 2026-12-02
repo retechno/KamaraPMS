@@ -3,6 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { resetDepartments } from '@/composables/useDepartments'
+import { setLocale } from '@/i18n'
+import { setDisplayTimeZone } from '@/utils/format'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import CashierShiftView from './CashierShiftView.vue'
@@ -25,6 +28,7 @@ let current: unknown = null
 let waiting: unknown[] = []
 let listed: unknown[] = [closedShift]
 let detail: unknown = null
+let departments: unknown[] = []
 
 function mountView(permissions = ['cashier.shift']) {
   const pinia = createPinia()
@@ -38,6 +42,7 @@ function mountView(permissions = ['cashier.shift']) {
     if (path.endsWith('/suggested-float')) return { data: { opening_float: '200000' } }
     if (path.endsWith('/settings')) return { data: { require_shift_for_cash: true, max_variance: '0', block_night_audit: true } }
     if (path.endsWith('/shifts/{id}')) return { data: detail }
+    if (path.endsWith('/departments')) return { data: { data: departments } }
     return { data: { data: listed } }
   })
   POST = vi.fn().mockResolvedValue({ data: {} })
@@ -53,6 +58,8 @@ describe('CashierShiftView', () => {
     waiting = []
     listed = [closedShift]
     detail = null
+    departments = []
+    resetDepartments()
     openPdf.mockReset()
     GET = vi.fn()
     POST = vi.fn()
@@ -62,7 +69,10 @@ describe('CashierShiftView', () => {
   it('opens a shift with the float the last one left', async () => {
     const w = mountView()
     await flushPromises()
-    expect((w.get('input[name=opening_float]').element as HTMLInputElement).value).toBe('200000')
+    expect((w.get('input[name=opening_float]').element as HTMLInputElement).value).toBe('200,000') // grouped, as money
+    expect(w.get('input[name=drawer]').attributes('placeholder')).toBe('Main drawer')
+    expect(w.get('[data-testid=shift-SHF000004]').text()).toContain('Main drawer')
+    expect(w.get('[data-testid=shift-SHF000004]').text()).not.toContain('MAIN')
     await w.get('input[name=drawer]').setValue('front')
     await w.get('[data-testid=open-form] form').trigger('submit')
     await flushPromises()
@@ -212,10 +222,49 @@ describe('CashierShiftView', () => {
     expect(mine.find('[data-testid=start-close]').exists()).toBe(true)
   })
 
+  it('shows the handover time on the wall clock of the property, and the settings as money', async () => {
+    waiting = [{ shift_id: 3, shift_number: 'SHF000003', drawer: 'MAIN', from_user_id: 4, from_user_name: 'Budi', closed_at: '2026-10-03T17:30:00Z', left_cash: '450000.000' }]
+    const w = mountView(['cashier.shift', 'cashier.settings'])
+    setDisplayTimeZone('Asia/Makassar') // UTC+8: the shift was closed after midnight there
+    await flushPromises()
+    const card = w.get('[data-testid=handover-MAIN]')
+    expect(card.text()).toContain('Drawer Main drawer was handed over to you')
+    expect(card.text()).toContain('closed shift SHF000003 on 4 Oct 2026 01:30') // never the UTC day cut from the instant
+    expect((w.get('input[name=max_variance]').element as HTMLInputElement).value).toBe('0')
+    setLocale('id')
+    await flushPromises()
+    expect((w.get('input[name=opening_float]').element as HTMLInputElement).value).toBe('200.000')
+    setLocale('en')
+    setDisplayTimeZone(null)
+  })
+
+  it('shows the department fields only when there is a department to choose', async () => {
+    current = openShift
+    const none = mountView()
+    await flushPromises()
+    await none.get('select[name=kind]').setValue('PAY_OUT')
+    await none.get('[data-testid=start-close]').trigger('click')
+    await flushPromises()
+    expect(none.get('[data-testid=move-form]').text()).not.toContain('Department')
+    expect(none.get('[data-testid=close-form]').text()).not.toContain('Department')
+    none.unmount()
+    resetDepartments()
+    departments = [{ id: 1, code: 'FO', name: 'Front office', level: 1, is_active: true }]
+    const some = mountView()
+    await flushPromises()
+    await some.get('select[name=kind]').setValue('PAY_OUT')
+    await some.get('[data-testid=start-close]').trigger('click')
+    await flushPromises()
+    expect(some.get('[data-testid=move-form]').text()).toContain('Department')
+    expect(some.get('[data-testid=close-form]').text()).toContain('Department')
+    expect(some.find('select[name=close_department]').exists()).toBe(true)
+  })
+
   it('needs a cashier permission', async () => {
     const w = mountView([])
     await flushPromises()
-    expect(w.get('[data-testid=no-access]').text()).toContain('cashier.shift')
+    expect(w.get('[data-testid=no-access]').text()).toContain('"Open and close one')
+    expect(w.get('[data-testid=no-access]').text()).not.toContain('cashier.shift')
     expect(GET).not.toHaveBeenCalled()
   })
 })

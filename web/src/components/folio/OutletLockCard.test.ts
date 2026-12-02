@@ -137,4 +137,16 @@ describe('the lock of a folio for outlet charges', () => {
     expect(w.get('[data-testid=lock-error]').text()).toContain('cannot be opened')
     expect(w.get('[data-testid=lock-status]').text()).toBe('Locked')
   })
+
+  it('says which field is wrong when an outlet is refused (internal/folios/outletlock.go OUTLET_NOT_FOUND), in Indonesian too', async () => {
+    setLocale('id')
+    const w = setup()
+    await flushPromises()
+    await type(w, 'input[name=outlet_limit]', '100')
+    await w.get('[data-testid=lock-outlet-SPA]').setValue(true)
+    PUT.mockRejectedValue(new ApiError({ type: 'about:blank', title: 'x', status: 422, code: 'VALIDATION_FAILED', detail: 'the lock is invalid', errors: [{ field: 'outlet_ids', code: 'OUTLET_NOT_FOUND', message: 'no such outlet in this property' }] }))
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(w.get('[data-testid=lock-outlets-error]').text()).toBe('Outlet tidak ada di properti ini.')
+  })
 })

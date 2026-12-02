@@ -20,8 +20,8 @@
 
    | Field | Wajib? | Keterangan |
    |---|---|---|
-   | Laci | Tidak | Kode laci, misalnya `FO1`. Kalau kosong, laci utama (`MAIN`) yang dipakai. |
-   | Modal awal | Ya | Uang di laci saat Anda mulai, misalnya `1000000`. Terisi dengan sisa kas shift terakhir di laci itu. Ubah kalau hitungan Anda berbeda. |
+   | Laci | Tidak | Kode laci, misalnya `FO1`. Kalau kosong, **Laci utama** yang dipakai (tertulis samar di kotaknya). |
+   | Modal awal | Ya | Uang di laci saat Anda mulai, misalnya `1.000.000` (titik ribuan muncul sendiri saat Anda mengetik). Terisi dengan sisa kas shift terakhir di laci itu. Ubah kalau hitungan Anda berbeda. |
 
    ![Formulir Buka shift](../screenshots/kasir-shift-02.png)
 
@@ -37,7 +37,7 @@
    | Jenis | Ya | **Setor ke brankas** (uang lebih diserahkan ke brankas), **Kas masuk**, atau **Kas keluar** (misalnya membeli galon air). |
    | Jumlah | Ya | Misalnya `500000`. |
    | Akun | Untuk kas masuk dan kas keluar | Akun lawannya, misalnya akun beban untuk kas keluar. |
-   | Departemen | Kalau akunnya meminta | Departemen yang menanggung. |
+   | Departemen | Kalau akunnya meminta | Departemen yang menanggung. Hanya tampil kalau ada departemen yang bisa Anda pilih. |
    | Alasan | Ya | Misalnya `Setoran siang ke brankas`. |
 
    Klik **Catat**. Muncul pesan "Perpindahan kas tercatat.".
@@ -52,7 +52,7 @@
    |---|---|---|
    | Kas yang dihitung | Ya | Uang yang benar-benar ada di laci. |
    | Alasan selisih | Kalau ada selisih di atas batas | Misalnya `Kembalian kurang Rp20.000 ke tamu kamar 204`. |
-   | Departemen | Tidak | Departemen untuk jurnal selisih kas. Kalau tidak ada pilihan di bawah label ini, lewati saja. |
+   | Departemen | Tidak | Departemen untuk jurnal selisih kas. Hanya tampil kalau ada departemen yang bisa Anda pilih. |
    | Serahkan laci kepada | Tidak | Rekan yang melanjutkan laci ini. Ia akan menemukan laci menunggu, dengan hitungan Anda sebagai modal awalnya. |
 
    ![Formulir Tutup shift](../screenshots/kasir-shift-08.png)

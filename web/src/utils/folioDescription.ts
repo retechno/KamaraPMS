@@ -4,7 +4,7 @@ import { formatBusinessDate } from './dates'
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /**
- * The description of a folio line in the language of the page. The server stores it in English ("Room 209 - 12 Oct 2026", "Payment PAY000001 (BANK_TRANSFER)", "Transfer from FOL000001") and the stored
+ * The description of a folio line in the language of the page. The server stores it in English ("Room 209 - 12 Oct 2026", "Payment PAY000001 (BANK_TRANSFER)", "Transfer from FOL000001", "Void: …") and the stored
  * text never changes: only what is shown does (the same patterns as `Lang.FolioDescription` of the printed documents). A description people typed is shown as it was posted.
  */
 export function folioDescription(desc: string): string {
@@ -13,6 +13,9 @@ export function folioDescription(desc: string): string {
   if (m) return t(m[1] === 'from' ? 'folioDesc.transferFrom' : 'folioDesc.transferTo', { folio: m[2] ?? '' })
   m = /^Reversal: (.+)$/.exec(desc)
   if (m) return t('folioDesc.reversal', { what: folioDescription(m[1] ?? '') })
+  // an outlet line voided on a later day (internal/folios/posting.go negate: "Void: " + the description of the line)
+  m = /^Void: (.+)$/.exec(desc)
+  if (m) return t('folioDesc.void', { what: folioDescription(m[1] ?? '') })
   m = /^Adjustment: (.+)$/.exec(desc)
   if (m) return t('folioDesc.adjustment', { reason: m[1] ?? '' })
   m = /^Room (\S+) - (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(desc)
