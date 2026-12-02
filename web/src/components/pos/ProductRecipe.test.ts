@@ -230,7 +230,8 @@ describe('the findings of the audit', () => {
     const { en } = await import('@/i18n/locales/en')
     const { id } = await import('@/i18n/locales/id')
     const codes = ['INVENTORY_BALANCE_DRIFT', 'INVENTORY_GL_MISMATCH', 'INVENTORY_NEGATIVE_STOCK', 'INVENTORY_RECEIPT_UNBILLED', 'INVENTORY_QUEUE_FAILED', 'INVENTORY_COUNT_OPEN', 'AMENITY_PLAN_INVALID', 'AMENITY_HELD', 'AMENITY_STOCK_SHORT',
-      'NO_CATEGORY', 'NO_WAREHOUSE', 'NO_ITEM', 'ACCOUNT_MAP_INCOMPLETE', 'DEPARTMENT_HEAD_INACTIVE', 'APPROVAL_CHAIN_EMPTY', 'POS_OPEN_BILLS', 'POS_DRAFT_LINES']
+      'NO_CATEGORY', 'NO_WAREHOUSE', 'NO_ITEM', 'ACCOUNT_MAP_INCOMPLETE', 'DEPARTMENT_HEAD_INACTIVE', 'APPROVAL_CHAIN_EMPTY', 'POS_OPEN_BILLS', 'POS_DRAFT_LINES',
+      'BANQUET_SESSION_NOT_POSTED', 'BANQUET_CHARGE_CODE_INACTIVE', 'BANQUET_SESSION_NO_GUESTS']
     for (const [name, tree] of [['en', en], ['id', id]] as const) {
       const f = tree.findings as Record<string, unknown>
       expect(codes.filter((c) => typeof f[c] !== 'string'), name).toEqual([])

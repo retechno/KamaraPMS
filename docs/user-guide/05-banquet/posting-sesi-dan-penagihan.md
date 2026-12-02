@@ -43,7 +43,7 @@
 > ⚠️ Penting: satu sesi hanya diposting sekali. Kalau jumlah tamu berubah sesudahnya, koreksinya lewat penyesuaian folio dengan persetujuan. Lihat [Reverse dan penyesuaian](../03-kasir-dan-pembayaran/reverse-dan-penyesuaian.md).
 
 - **Posting otomatis saat audit malam** memposting sesi acara Definit yang mode postingnya **Otomatis** dan tanggalnya sudah tiba. Mode bisa diubah per acara di pilihan **Posting** pada kartu **Sesi**.
-- **Sesi tanpa pax** tidak diposting oleh audit malam. Audit malam hanya memberi peringatan, tidak pernah tertahan karena banquet. Peringatannya masih dalam bahasa Inggris, dan tautannya mengarah ke denah meja POS, bukan ke banquet.
+- **Sesi tanpa pax** tidak diposting oleh audit malam. Audit malam hanya memberi peringatan, tidak pernah tertahan karena banquet. Peringatannya menyebut sesi, acara, dan tanggalnya, dengan tautan **Buka sesi belum diposting**.
 - **Sesi lama yang diposting sekarang** bertanggal hari bisnis yang terbuka, bukan tanggal sesinya.
 - **Banquet → Sesi belum diposting** menunjukkan sebabnya: **Tanpa pax**, **Mode manual**, **Menunggu tutup hari**, atau **Kode biaya nonaktif**.
 - **Transfer ke folio grup** memindahkan tagihan acara ke folio master grup, misalnya untuk rombongan yang juga menginap. Butuh alasan dan persetujuan. Lihat [Grup dan master folio](../06-corporate-group-city-ledger/grup-dan-master-folio.md).

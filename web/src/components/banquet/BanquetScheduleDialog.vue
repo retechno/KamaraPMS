@@ -18,6 +18,8 @@ const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [] }>()
 
 const rows = ref<Row[]>([])
 const error = ref<ApiError | null>(null)
+// what the server said about one row (internal/banquet/deposits.go checkScheduleRow names the fields rows[i].label, .due_date, .percent, .amount)
+const rowErrors = (i: number): string[] => ['label', 'due_date', 'percent', 'amount'].map((f) => error.value?.fieldMessage(`rows[${i}].${f}`)).filter((m): m is string => !!m)
 const busy = ref(false)
 watch(() => props.open, (open) => {
   if (!open) return
@@ -56,7 +58,9 @@ async function save(): Promise<void> {
           <label class="text-xs text-muted-foreground">{{ t('banquet.deposit.percent') }}<Input v-model="r.percent" inputmode="decimal" :name="`row_percent_${i}`" /></label>
           <label class="text-xs text-muted-foreground">{{ t('banquet.deposit.amount') }}<Input v-model="r.amount" inputmode="decimal" :name="`row_amount_${i}`" :disabled="r.percent.trim() !== ''" /></label>
           <Button type="button" variant="outline" size="sm" @click="remove(i)">{{ t('common.remove') }}</Button>
+          <p v-if="rowErrors(i).length" class="col-span-full m-0 text-sm text-destructive" :data-testid="`schedule-row-error-${i}`">{{ rowErrors(i).join(' ') }}</p>
         </div>
+        <p v-if="error?.fieldMessage('rows')" class="m-0 text-sm text-destructive" data-testid="schedule-rows-error">{{ error.fieldMessage('rows') }}</p>
         <div><Button type="button" variant="outline" size="sm" data-testid="schedule-add" @click="add">{{ t('banquet.deposit.addRow') }}</Button></div>
         <div class="flex justify-end gap-2">
           <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.cancel') }}</Button>

@@ -47,7 +47,7 @@
 - **Kontrak** diberi nomor sekali untuk revisi yang berlaku. Kalau acara berubah sesudahnya, terbitkan kontrak baru.
 - **Bagian tanpa departemen** atau departemen tanpa kepala tidak memberi tahu siapa pun. Bagian itu bertuliskan keterangannya.
 - **"E-mail belum diatur di server ini"**: dokumen tetap bisa dibuka dan dicetak, tetapi tidak bisa dikirim. Hubungi administrator.
-- **Pilihan Bahasa dokumen** tertulis `English` (bahasa Inggris) dan `Bahasa Indonesia`.
+- **Bahasa dokumen** bisa **Inggris** atau **Indonesia**. Di **E-mail terkirim**, setiap e-mail menyebut waktu dibuat dan bahasanya. E-mail yang gagal menulis "Galat dari server e-mail: …", diikuti pesan asli server e-mail (biasanya bahasa Inggris). Teruskan pesan itu ke administrator.
 - **PDF BEO per sesi** tersedia lewat **PDF sesi ini**. **Banquet → Laporan banquet → Jadwal harian** merangkum semua sesi satu hari. Lihat [Laporan banquet](laporan-banquet.md).
 
 ## Terkait

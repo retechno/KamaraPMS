@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
+import { percentText } from '@/utils/banquetMoney'
 import { formatMoney } from '@/utils/format'
 
 /**
@@ -85,7 +86,7 @@ const title = computed(() => (props.as === 'lost' ? t('banquet.event.markLost') 
           <p v-if="!quote.policy_defined" class="m-0 text-muted-foreground" data-testid="close-no-policy">{{ t('banquet.cancel.noPolicy') }}</p>
           <template v-else>
             <p class="m-0">{{ t('banquet.cancel.daysBefore', { n: quote.days_before }) }} · {{ t(`banquet.policy.base${quote.base}` as never) }} {{ formatMoney(quote.base_amount) }}</p>
-            <p v-if="quote.tier" class="m-0 font-medium" data-testid="close-tier">{{ t('banquet.cancel.tier', { percent: quote.tier.percent, fee: formatMoney(quote.fee) }) }}</p>
+            <p v-if="quote.tier" class="m-0 font-medium" data-testid="close-tier">{{ t('banquet.cancel.tier', { percent: percentText(quote.tier.percent), fee: formatMoney(quote.fee) }) }}</p>
             <p v-else class="m-0 text-muted-foreground">{{ t('banquet.cancel.noTier') }}</p>
           </template>
         </section>

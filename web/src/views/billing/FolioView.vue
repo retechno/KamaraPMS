@@ -381,7 +381,7 @@ function transferDone(message: string): void {
 const transferText = (i: FolioItem): string => {
   const tr = i.transfer
   if (i.charge_code === 'TRF' && tr && !i.pos_bill) return tr.role === 'IN' ? t('folioTransfer.trfIn', { folio: tr.from.number }) : t('folioTransfer.trfOut', { folio: tr.to.number })
-  return folioDescription(i.description)
+  return folioDescription(i.description, i.charge_code)
 }
 
 // A line of the transfer code TRF is never reversed or moved, and the copy a transfer made is not reversed: both go back with a return (from the folio the transfer left).
@@ -717,7 +717,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
 
     <Card v-if="pending && pending.kind !== 'adjust' && !approving" class="mb-4 border-primary/50">
       <form novalidate data-testid="correction-form" @submit.prevent="approving = true">
-        <CardHeader><CardTitle>{{ t(`folio.${pending.kind}` as never) }}: {{ folioDescription(pending.item.description) }}</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{{ t(`folio.${pending.kind}` as never) }}: {{ folioDescription(pending.item.description, pending.item.charge_code) }}</CardTitle></CardHeader>
         <CardContent>
           <div class="grid gap-4 sm:grid-cols-2">
             <FormField v-if="pending.kind === 'refund'" :label="t('folio.amount')" :error="fieldError('amount')">

@@ -2,13 +2,18 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
+import BanquetCloseDialog from './BanquetCloseDialog.vue'
+import BanquetDepositTab from './BanquetDepositTab.vue'
 import BanquetFolioTab from './BanquetFolioTab.vue'
 import BanquetLinesTab from './BanquetLinesTab.vue'
+import BanquetPolicyDialog from './BanquetPolicyDialog.vue'
 
 let GET = vi.fn()
-vi.mock('@/api/client', () => ({ api: { GET: (...a: unknown[]) => GET(...a), POST: vi.fn(), PUT: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }))
+let PUT = vi.fn()
+vi.mock('@/api/client', () => ({ api: { GET: (...a: unknown[]) => GET(...a), POST: vi.fn(), PUT: (...a: unknown[]) => PUT(...a), PATCH: vi.fn(), DELETE: vi.fn() } }))
 
 const event = (over: Record<string, unknown> = {}) => ({ id: 20, number: 'BQ-000020', name: 'Lokakarya', status: 'DEFINITE', booking_group_id: null, sessions: [], ...over })
 const estimate = (over: Record<string, unknown> = {}) => ({ lines: [], by_code: [], net: '0', service: '0', tax: '0', total: '0', ...over })
@@ -86,5 +91,54 @@ describe('the estimate of an event', () => {
     expect(list.text()).toContain('4240 Pendapatan F&B banquet')
     expect(list.text()).toContain('4410 Sewa ruang rapat')
     expect(list.text()).not.toContain('BQT_FB')
+  })
+})
+
+describe('the numbers and the codes of the money tabs', () => {
+  const tier = (id: number, from: number, to: number | null, percent: string) => ({ id, days_from: from, days_to: to, percent, action: 'FEE' })
+
+  it('writes the percents of the schedule and of the policy in the language of the page, without the zeros that say nothing', async () => {
+    await setLocale('id')
+    const m = money({ estimate: estimate({ total: '10000000', net: '8000000' }), schedule: [{ seq: 1, label: 'DP', due_date: '2026-11-01', percent: '30.00', amount: '3000000', cumulative: '3000000', status: 'PAID' }, { seq: 2, label: 'Pelunasan', due_date: '2026-11-20', percent: '12.50', amount: '1250000', cumulative: '4250000', status: 'DUE' }],
+      policy: { base: 'NET', tiers: [tier(1, 0, 6, '100.00'), tier(2, 7, null, '25.00')], current: null, days_left: 10 } })
+    const w = await mountTab(BanquetDepositTab, { propertyId: 7, event: event(), money: m, canManage: true, canConfirm: true })
+    expect(w.get('[data-testid=schedule-1]').text()).toContain('30%')
+    expect(w.get('[data-testid=schedule-2]').text()).toContain('12,5%')
+    expect(w.get('[data-testid=schedule-table]').text()).not.toContain('30.00')
+    expect(w.get('[data-testid=tier-percent-1]').text()).toBe('100%')
+    expect(w.get('[data-testid=tier-percent-2]').text()).toBe('25%')
+  })
+
+  it('names the tier of a cancellation with its percent written for people', async () => {
+    await setLocale('id')
+    const quote = { policy_defined: true, days_before: 5, base: 'NET', base_amount: '8000000', tier: tier(1, 0, 6, '12.50'), fee: '1000000', deposits_held: '0', applied: '0', refundable: '0' }
+    const w = await mountTab(BanquetCloseDialog, { open: false, propertyId: 7, event: event(), as: 'cancel', reasons: [] })
+    GET = vi.fn(async () => ({ data: quote }))
+    await w.setProps({ open: true } as never)
+    await flushPromises()
+    expect(body('[data-testid=close-tier]').text()).toBe('Tingkat 12,5%: biaya 1.000.000')
+  })
+
+  it('names the charge code of a component of a package, not its code', async () => {
+    const line = { id: 5, session_id: 1, line_no: 1, item_id: null, package_id: 2, description: 'Paket rapat', basis: 'PER_PAX', quantity: '1', unit_price: '250000', price_mode: 'EXCLUSIVE', discount_pct: null, discount_amount: null, discount_by: null, discount_approved_by: null, charge_code_id: null, charge_code: null, fb_class: null, pos_product_id: null,
+      components: [{ item_id: 8, name: 'Coffee break', charge_code_id: 4, charge_code: 'BQT_FB', qty_per_pax: '2', list_price: '50000', sort_order: 1, fb_class: 'FOOD', pos_product_id: null }] }
+    const items = [{ id: 8, code: 'CB', name: 'Coffee break', kind: 'MENU', unit_basis: 'PER_PAX', charge_code_id: 4, charge_code: 'BQT_FB', charge_code_name: 'Makanan banquet', price_mode: 'EXCLUSIVE', list_price: '50000', fb_class: 'FOOD', pos_product_id: null, description: null, is_active: true }]
+    const w = await mountTab(BanquetLinesTab, { propertyId: 7, event: event({ sessions: [{ id: 1, name: 'Fullday', session_date: '2026-12-01', status: 'ACTIVE', room_name: 'Saraswati A' }] }), lines: { lines: [line], estimate: estimate() }, money: money(), items, packages: [], defaultMode: 'EXCLUSIVE', canManage: true })
+    const text = w.get('[data-testid=line-5]').text()
+    expect(text).toContain('Coffee break × 2 · Makanan banquet')
+    expect(text).not.toContain('BQT_FB')
+  })
+
+  it('shows what the server says about the tiers under them, in the language of the page', async () => {
+    await setLocale('id')
+    const w = await mountTab(BanquetPolicyDialog, { open: false, propertyId: 7, eventId: 20, policy: { base: 'NET', tiers: [tier(1, 0, 6, '100.00'), tier(2, 5, null, '50.00')], current: null, days_left: 10 } })
+    await w.setProps({ open: true } as never)
+    await flushPromises()
+    PUT = vi.fn(async () => {
+      throw new ApiError({ type: 'about:blank', title: 'invalid', status: 422, code: 'VALIDATION_FAILED', errors: [{ field: 'tiers', code: 'TIER_OVERLAP', message: 'two tiers share a day' }] } as never)
+    })
+    await body('[data-testid=policy-dialog] form').trigger('submit')
+    await flushPromises()
+    expect(body('[data-testid=tiers-error]').text()).toBe('Dua tingkat mencakup hari yang sama.')
   })
 })

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { t } from '@/i18n'
-import { rowVariant } from '@/utils/banquetMoney'
+import { percentText, rowVariant } from '@/utils/banquetMoney'
 import { formatDate, formatMoney } from '@/utils/format'
 import BanquetPolicyDialog from './BanquetPolicyDialog.vue'
 import BanquetReceiveDialog from './BanquetReceiveDialog.vue'
@@ -51,7 +51,7 @@ const feeOf = (percent: string): string => String(Math.round((Number(baseAmount.
             <tr v-for="r in m.schedule" :key="r.seq" class="border-t border-border" :data-testid="`schedule-${r.seq}`">
               <td class="py-1.5 pr-3">{{ r.label }}</td>
               <td class="py-1.5 pr-3">{{ formatDate(r.due_date) }}</td>
-              <td class="py-1.5 pr-3 text-right">{{ r.percent ? `${r.percent}%` : '–' }}</td>
+              <td class="py-1.5 pr-3 text-right">{{ r.percent ? percentText(r.percent) : '–' }}</td>
               <td class="py-1.5 pr-3 text-right">{{ formatMoney(r.amount) }}</td>
               <td class="py-1.5 pr-3 text-right">{{ formatMoney(r.cumulative) }}</td>
               <td class="py-1.5"><Badge :variant="rowVariant(r.status)" :data-testid="`schedule-status-${r.seq}`">{{ t(`banquet.deposit.status_${r.status}`) }}</Badge></td>
@@ -76,7 +76,7 @@ const feeOf = (percent: string): string => String(Math.round((Number(baseAmount.
         <tbody>
           <tr v-for="x in m.policy.tiers" :key="x.id" class="border-t border-border" :class="m.policy.current?.id === x.id ? 'bg-primary/10 font-medium' : ''" :data-testid="`tier-${x.id}`">
             <td class="py-1.5 pr-3">{{ tierRange(x.days_from, x.days_to) }}<Badge v-if="x.action === 'FORFEIT'" variant="outline" class="ml-2">{{ t('banquet.policy.FORFEIT') }}</Badge><Badge v-if="m.policy.current?.id === x.id" variant="booked" class="ml-2">{{ t('banquet.policy.today') }}</Badge></td>
-            <td class="py-1.5 pr-3 text-right">{{ x.percent }}%</td>
+            <td class="py-1.5 pr-3 text-right" :data-testid="`tier-percent-${x.id}`">{{ percentText(x.percent) }}</td>
             <td class="py-1.5 text-right">{{ formatMoney(feeOf(x.percent)) }}</td>
           </tr>
         </tbody>

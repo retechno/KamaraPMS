@@ -468,7 +468,9 @@ watch(pid, () => {
               {{ t('groupMaster.warnOpen', { group: m.group_code, folio: m.folio_number, balance: $money(m.balance) }) }} <RouterLink :to="`/folios/${m.folio_id}`">{{ m.folio_number }}</RouterLink>
             </li>
             <li v-for="o in preview.warnings.outlet_bills ?? []" :key="`${o.code}-${o.ref ?? ''}`" :data-testid="`outlet-bills-${o.code}`">
-              {{ findingText(o, 'warning') }} <RouterLink to="/pos/floor">{{ t('nightAudit.outletBillsOpen') }}</RouterLink>
+              {{ findingText(o, 'warning') }}
+              <template v-if="o.code.startsWith('BANQUET_')"><RouterLink v-if="can('banquet.manage') || can('banquet.confirm')" to="/banquet/unposted" :data-testid="`outlet-bills-link-${o.code}`">{{ t('nightAudit.banquetUnpostedOpen') }}</RouterLink></template>
+              <RouterLink v-else to="/pos/floor">{{ t('nightAudit.outletBillsOpen') }}</RouterLink>
             </li>
             <li v-for="o in preview.warnings.stock ?? []" :key="`${o.code}-${o.ref ?? ''}`" :data-testid="`stock-${o.code}`">
               {{ findingText(o, 'warning') }} <RouterLink :to="stockLink(o.code)">{{ t('nightAudit.stockOpen') }}</RouterLink>

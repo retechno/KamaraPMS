@@ -45,7 +45,7 @@
 - **Sisa deposit tidak dikembalikan di sini.** Uangnya tetap di folio sampai refund folio dibuat, dan refund butuh persetujuan sendiri.
 - **Acara tanpa kebijakan pembatalan** tidak dikenai biaya, kecuali Anda mengetik jumlahnya.
 - **Acara yang belum Definit** tidak punya kebijakan. Hanya deposit hangus yang bisa diminta.
-- **Keterangan di folio** tampil dalam bahasa Inggris: `Cancellation fee` (biaya pembatalan) dan `Deposit forfeited` (deposit hangus).
+- **Keterangan di folio** adalah nama acara diikuti **Biaya pembatalan** atau **Deposit hangus**. Di folio dan invoice yang dicetak (PDF), keterangan itu masih tertulis dalam bahasa Inggris: `Cancellation fee` dan `Deposit forfeited`.
 - **Laporan banquet → Acara hilang dan dibatalkan** merangkum acara yang batal per alasannya.
 
 ## Terkait

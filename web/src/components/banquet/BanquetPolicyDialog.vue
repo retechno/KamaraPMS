@@ -49,10 +49,10 @@ async function save(): Promise<void> {
         <DialogTitle>{{ t('banquet.policy.editTitle') }}</DialogTitle>
         <DialogDescription>{{ t('banquet.policy.editHint') }}</DialogDescription>
         <ErrorNotice v-if="error" :error="error" inline />
-        <FormField :label="t('banquet.policy.base')">
+        <FormField :label="t('banquet.policy.base')" :error="error?.fieldMessage('base')">
           <template #default="{ id }"><NativeSelect :id="id" v-model="base" name="policy_base"><option value="NET">{{ t('banquet.policy.baseNET') }}</option><option value="GROSS">{{ t('banquet.policy.baseGROSS') }}</option></NativeSelect></template>
         </FormField>
-        <BanquetTiersEditor v-model="rows" />
+        <BanquetTiersEditor v-model="rows" :error="error?.fieldMessage('tiers')" />
         <div class="flex justify-end gap-2">
           <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.cancel') }}</Button>
           <Button type="submit" :disabled="busy" data-testid="policy-save">{{ t('common.save') }}</Button>

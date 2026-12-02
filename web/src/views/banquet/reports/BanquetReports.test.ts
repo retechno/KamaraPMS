@@ -176,7 +176,11 @@ describe('the other reports', () => {
     }))
     expect(GET).toHaveBeenCalledWith('/api/v1/properties/{propertyId}/banquet/reports/schedule', { params: { path: { propertyId: 7 }, query: { day: '2026-11-10' } } })
     const row = body('[data-testid=schedule-row-1]').text()
-    expect(row).toContain('18:00:00 – 22:00:00')
+    // the times without seconds and the set-up by its name, as the other banquet pages write them
+    expect(row).toContain('18:00–22:00')
+    expect(row).not.toContain('18:00:00')
+    expect(row).toContain('Theatre')
+    expect(row).not.toContain('THEATER')
     expect(row).toContain('Ibu Sari')
     expect(row).toContain('Rev 2, 1 unread')
     await click('[data-testid=report-csv]')

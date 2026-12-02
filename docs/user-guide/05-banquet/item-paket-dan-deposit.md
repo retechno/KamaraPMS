@@ -59,7 +59,6 @@
 - **Pembayaran tidak ditautkan ke tahap tertentu.** Tahap dianggap lunas kalau deposit yang diterima mencapai jumlah kumulatif tahap itu.
 - **Ubah jadwal** dan **Ubah** kebijakan pembatalan hanya untuk acara ini. Template tidak berubah, dan perubahannya tercatat di jejak audit.
 - **Tenaga penjual** mendapat pemberitahuan saat sebuah tahap deposit jatuh tempo.
-- **Persen** di jadwal deposit dan kebijakan pembatalan tampil dengan titik desimal, misalnya `30.00`.
 - **Acara Definit:** setiap perubahan baris menjadi revisi BEO baru.
 
 ## Terkait

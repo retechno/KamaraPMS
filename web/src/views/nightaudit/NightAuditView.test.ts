@@ -97,6 +97,27 @@ describe('NightAuditView', () => {
     expect(w.get('[data-testid=run-audit]').attributes('disabled')).toBeDefined()
   })
 
+  it('writes a banquet session the close does not post in the language of the page, with the way to the sessions not posted for who may open them', async () => {
+    // internal/banquet/posting.go NightAuditChecks: the warnings come with the outlet bills (internal/app/app.go NightAuditOutlets); the page is for banquet.manage or banquet.confirm (router)
+    const banquet = (code: string, extra: Record<string, string> = {}) => ({ code, ref: 'BQ-000020 / Resepsi', message: 'a banquet session waits to be posted by the office: BQ-000020 / Resepsi', params: { event: 'BQ-000020', session: 'Resepsi', date: '2026-09-29', ...extra } })
+    const preview = { ...clean(), warnings: { ...clean().warnings, outlet_bills: [banquet('BANQUET_SESSION_NOT_POSTED'), banquet('BANQUET_CHARGE_CODE_INACTIVE', { charge_code: 'BQT_FB' }), { code: 'POS_OPEN_BILLS', ref: 'R', message: '', params: { n: '2', outlet: 'Restoran' } }] } }
+    await setLocale('id')
+    const office = mountView(preview, ['nightaudit.run', 'banquet.manage'])
+    await flushPromises()
+    const line = office.get('[data-testid=outlet-bills-BANQUET_SESSION_NOT_POSTED]')
+    expect(line.text()).toContain('Sesi Resepsi acara BQ-000020 (29 Sep 2026) menunggu diposting oleh kantor banquet.')
+    expect(line.text()).not.toContain('waits to be posted')
+    expect(line.get('a').attributes('href')).toBe('/banquet/unposted')
+    expect(line.text()).toContain('Buka sesi belum diposting')
+    expect(office.get('[data-testid=outlet-bills-BANQUET_CHARGE_CODE_INACTIVE]').text()).toContain('kode biaya BQT_FB yang nonaktif')
+    // a bill of an outlet keeps its way to the floor plan
+    expect(office.get('[data-testid=outlet-bills-POS_OPEN_BILLS] a').attributes('href')).toBe('/pos/floor')
+    const auditor = mountView(preview)
+    await flushPromises()
+    expect(auditor.get('[data-testid=outlet-bills-BANQUET_SESSION_NOT_POSTED]').text()).toContain('menunggu diposting')
+    expect(auditor.find('[data-testid=outlet-bills-BANQUET_SESSION_NOT_POSTED] a').exists()).toBe(false)
+  })
+
   it('shows why the day could not close with its journal, and will not run', async () => {
     const w = mountView({
       ...clean(), can_run: false,

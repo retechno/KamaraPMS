@@ -14,7 +14,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/composables/useToast'
 import { currentLocale, t } from '@/i18n'
 import { documentPath, openPdf } from '@/utils/documents'
-import { formatDate } from '@/utils/format'
+import { formatDateTime } from '@/utils/format'
 
 /**
  * The tab "Documents" (docs/architecture/36-banquet.md 4.6, mockup 42): the proposal, the contract and the BEO as PDF, the contract numbered once for the revision in force, and the e-mails that carried a
@@ -101,6 +101,8 @@ async function send(): Promise<void> {
     busy.value = false
   }
 }
+// the language of a document sent, by its name; a language this release does not know is shown as the server wrote it
+const langName = (code: string): string => (code === 'en' || code === 'id' ? t(`banquet.docs.lang.${code}`) : code)
 const statusVariant = (s: string): 'inhouse' | 'booked' | 'destructive' | 'cancelled' => (s === 'SENT' ? 'inhouse' : s === 'QUEUED' ? 'booked' : s === 'FAILED' ? 'destructive' : 'cancelled')
 </script>
 
@@ -141,7 +143,7 @@ const statusVariant = (s: string): 'inhouse' | 'booked' | 'destructive' | 'cance
       <h3 class="m-0 mb-2 text-base font-semibold">{{ t('banquet.docs.contracts') }}</h3>
       <ul class="m-0 flex list-none flex-col gap-2 p-0 text-sm">
         <li v-for="d in contracts" :key="d.id" class="flex flex-wrap items-center justify-between gap-2" :data-testid="`contract-${d.id}`">
-          <span><strong>{{ d.number }}</strong> · {{ t('banquet.beo.revision', { n: d.revision_no ?? 0 }) }} · {{ formatDate(d.created_at.slice(0, 10)) }} · {{ d.created_by_name }}</span>
+          <span><strong>{{ d.number }}</strong> · {{ t('banquet.beo.revision', { n: d.revision_no ?? 0 }) }} · {{ formatDateTime(d.created_at) }} · {{ d.created_by_name }}</span>
           <Button type="button" variant="outline" size="sm" @click="pdf(documentPath.banquetDocument(propertyId, d.id))">{{ t('banquet.docs.open') }}</Button>
         </li>
       </ul>
@@ -154,7 +156,7 @@ const statusVariant = (s: string): 'inhouse' | 'booked' | 'destructive' | 'cance
         <li v-for="m in emails.data" :key="m.id" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3" :data-testid="`email-${m.id}`">
           <div>
             <strong>{{ t(`banquet.docs.kind.${m.kind}`) }}</strong><span v-if="m.document_number">{{ ' ' + m.document_number }}</span> → {{ m.to }}
-            <span class="block text-xs text-muted-foreground">{{ formatDate(m.created_at.slice(0, 10)) }} · {{ m.language.toUpperCase() }}<template v-if="m.last_error"> · {{ m.last_error }}</template></span>
+            <span class="block text-xs text-muted-foreground">{{ formatDateTime(m.created_at) }} · {{ langName(m.language) }}<template v-if="m.last_error"> · <span :data-testid="`email-error-${m.id}`">{{ t('banquet.docs.lastError', { error: m.last_error }) }}</span></template></span>
           </div>
           <Badge :variant="statusVariant(m.status)" :data-testid="`email-status-${m.id}`">{{ t(`banquet.docs.status.${m.status}`) }}</Badge>
         </li>
@@ -173,8 +175,8 @@ const statusVariant = (s: string): 'inhouse' | 'booked' | 'destructive' | 'cance
           <FormField :label="t('banquet.docs.language')">
             <template #default="{ id }">
               <NativeSelect :id="id" v-model="form.language" name="language">
-                <option value="en">English</option>
-                <option value="id">Bahasa Indonesia</option>
+                <option value="en">{{ t('banquet.docs.lang.en') }}</option>
+                <option value="id">{{ t('banquet.docs.lang.id') }}</option>
               </NativeSelect>
             </template>
           </FormField>

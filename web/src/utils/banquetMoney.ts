@@ -1,4 +1,5 @@
 import type { BanquetTier, BanquetTierInput } from '@/api/types'
+import { formatPercent } from './format'
 
 /** Pure rules of the money screens of the banquet (docs/architecture/36-banquet.md 4 and 6). */
 
@@ -19,6 +20,9 @@ export const nextDue = <T extends { status: string }>(rows: T[]): T | undefined 
 
 export const rowVariant = (status: string): 'success' | 'destructive' | 'booked' | 'outline' =>
   status === 'PAID' ? 'success' : status === 'OVERDUE' ? 'destructive' : status === 'DUE_SOON' ? 'booked' : 'outline'
+
+/** A percent of a policy or a schedule as the server sends it ("30.00", "12.50") in the language of the page without the zeros that say nothing ("30%", "12,5%"). Null or blank gives ''. */
+export const percentText = (v: string | null | undefined): string => (v === null || v === undefined || v === '' ? '' : formatPercent(v.includes('.') ? v.replace(/\.?0+$/, '') : v))
 
 /** A percent typed by hand that the server will take: 0 to 100 with up to two decimals. */
 export const isPercent = (v: string): boolean => /^\d{1,3}(\.\d{1,2})?$/.test(v.trim()) && Number(v) <= 100

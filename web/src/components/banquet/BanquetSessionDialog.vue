@@ -151,7 +151,7 @@ const canSave = computed(() => !busy.value && !blocked.value && (!worse.value ||
         </div>
         <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input v-model="form.ends_next_day" type="checkbox" name="ends_next_day" class="size-4 accent-primary" />{{ t('banquet.session.endsNextDay') }}</label>
         <div class="grid gap-3 sm:grid-cols-3">
-          <FormField :label="t('banquet.session.style')">
+          <FormField :label="t('banquet.session.style')" :error="error?.fieldMessage('setup_style')">
             <template #default="{ id }">
               <NativeSelect :id="id" v-model="form.style" name="setup_style">
                 <option value="">{{ t('banquet.session.noStyle') }}</option>
