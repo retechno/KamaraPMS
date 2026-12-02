@@ -31,7 +31,7 @@ const asset = {
 const detail = { ...asset, opening_import_number: null, source_link: null, ledger: [] }
 const history = [
   { kind: 'MOVE', date: '2026-10-05', reason: 'new wing', details: { from_location: 'Lobby', to_location: 'Wing B', from_department: 'Rooms', to_department: 'Rooms' }, journal_id: null, journal_number: null, by: 'Maya', at: '2026-10-05T01:00:00Z' },
-  { kind: 'LIFE', date: '2026-10-10', reason: 'longer life', details: { old: '96', new: '120' }, journal_id: null, journal_number: null, by: 'Maya', at: '2026-10-10T01:00:00Z' },
+  { kind: 'LIFE', date: '2026-10-10', reason: 'longer life', details: { old: { life_months: 96 }, new: { life_months: 120 } }, journal_id: null, journal_number: null, by: 'Maya', at: '2026-10-10T01:00:00Z' },
   { kind: 'DEPRECIATION', date: '2026-10-31', reason: null, details: { month: '2026-10-01', months: 1, amount: '375000' }, journal_id: 5, journal_number: 'JV-000412', by: null, at: '2026-11-01T01:00:00Z' },
 ]
 const waitingLine = {
@@ -243,9 +243,33 @@ describe('the actions on the asset page', () => {
     await click('[data-testid=tab-history]')
     expect(body('[data-testid=history-0]').text()).toContain('Moved: place Lobby → Wing B')
     expect(body('[data-testid=history-0]').text()).toContain('new wing')
-    expect(body('[data-testid=history-1]').text()).toContain('Life changed: 96 → 120')
+    expect(body('[data-testid=history-1]').text()).toContain('Life changed: 96 months → 120 months')
     expect(body('[data-testid=history-2]').text()).toContain('Depreciation Oct 2026: 375,000')
     expect(body('[data-testid=history-2]').text()).toContain('JV-000412')
+  })
+})
+
+describe('the register history of an asset (KD-09)', () => {
+  // the details of a revision differ by kind: the fixture type (of the first history) does not describe them
+  const entry = (kind: string, details: Record<string, unknown>) =>
+    ({ kind, date: '2026-10-10', reason: null, details, journal_id: null, journal_number: null, by: 'Maya', at: '2026-10-10T01:00:00Z' }) as unknown as (typeof history)[number]
+  const kept = [...history]
+  afterEach(() => { history.splice(0, history.length, ...kept) })
+  it('writes the value before and after a revision, never [object Object]', async () => {
+    history.splice(0, history.length,
+      entry('RESIDUAL', { old: { residual_value: '0' }, new: { residual_value: '500000' } }),
+      entry('METHOD', { old: { method: 'SL', db_factor: null }, new: { method: 'DB', db_factor: '2' } }),
+      entry('CATEGORY', { old: { category_id: 2, category: 'FFE', life_months: 96, method: 'SL', residual_value: '0' }, new: { category_id: 3, category: 'BLDG', life_months: 240, method: 'SL' } }),
+      entry('CAPITALIZE', { old: { cost: '10000000' }, new: { cost: '12000000', added: '2000000', journal: 'JV-000020', journal_line: 1 } }),
+    )
+    await setup(AssetView, DISPOSE, '/assets/2')
+    await click('[data-testid=tab-history]')
+    const text = (i: number) => body(`[data-testid=history-${i}]`).text()
+    expect(text(0)).toContain('Residual value changed: 0 → 500,000')
+    expect(text(1)).toContain('Method changed: Straight line → Declining balance ×2')
+    expect(text(2)).toContain('Category changed: FFE → BLDG')
+    expect(text(3)).toContain('Value added: 2,000,000')
+    for (const i of [0, 1, 2, 3]) expect(text(i)).not.toContain('object')
   })
 })
 
@@ -312,6 +336,22 @@ describe('the disposal of an asset', () => {
     await click('[data-testid=dispose-confirm]')
     expect(callTo(POST, '/assets/{id}/dispose')).toBeDefined()
     expect(has('[data-testid=dispose-dialog]')).toBe(false)
+  })
+
+  it('tells a tenant administrator that the disposal posts at once with their own approval, where the rule asks for someone else (KD-22)', async () => {
+    for (const [rule, threshold, line] of [['DISTINCT', '0', 'someone else (amount 25,000,000)'], ['DISTINCT_ABOVE', '10000000', 'above the limit 10,000,000']] as const) {
+      rules = [{ kind: 'ASSET_DISPOSAL', rule, threshold }]
+      await open()
+      ;(useAuthStore().me as { user: { is_tenant_admin: boolean } }).user.is_tenant_admin = true // the server lets an administrator approve their own (32-distinct-approver.md, D)
+      await fillSale()
+      const approval = body('[data-testid=dispose-approval]').text()
+      expect(approval).toContain(line)
+      expect(approval).toContain('as an administrator you may approve it yourself: the disposal is posted at once')
+      expect(body('[data-testid=dispose-confirm]').text()).toBe('Approve now')
+      expect(has('[data-testid=dispose-approve-now]')).toBe(false)
+      expect(has('[data-testid=dispose-approve-note]')).toBe(false)
+      while (mounted.length) mounted.pop()!.unmount()
+    }
   })
 
   it('lets the person approve their own disposal below the limit of DISTINCT_ABOVE, and asks for someone else above it', async () => {

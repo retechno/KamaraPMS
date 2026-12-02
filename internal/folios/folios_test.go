@@ -11,6 +11,7 @@ import (
 	"kamarapms/internal/billingconfig"
 	"kamarapms/internal/folios"
 	"kamarapms/internal/iam"
+	"kamarapms/internal/platform/apperr"
 	"kamarapms/internal/platform/auth"
 	"kamarapms/internal/platform/civil"
 	"kamarapms/internal/platform/dbtest"
@@ -369,6 +370,7 @@ func TestSameDayReversal(t *testing.T) {
 	f.nextDay(t)
 	_, err = f.Folios.Reverse(f.admin, f.propID, next.ID, folios.CorrectionInput{Reason: "late", Approval: f.approval()})
 	wantCode(t, err, "CORRECTION_REQUIRES_ADJUSTMENT")
+	wantSubject(t, err, "CHARGE") // the screen names a charge, not a receipt (KD-08)
 	adj, err := f.Folios.PostAdjustment(f.admin, f.propID, f.folio, "a1", folios.AdjustmentInput{ChargeCodeID: f.minibar, Amount: "-100000", Reason: "late fix", Approval: f.approval()})
 	must(t, err)
 	if adj.Item.BusinessDate != roomstest.BD.AddDays(1) {
@@ -535,6 +537,7 @@ func TestVoid(t *testing.T) {
 	f.nextDay(t)
 	_, err = f.Folios.Void(f.admin, f.propID, p3.Payment.ID, folios.CorrectionInput{Reason: "late", Approval: f.approval()})
 	wantCode(t, err, "CORRECTION_REQUIRES_ADJUSTMENT")
+	wantSubject(t, err, "PAYMENT") // the screen names a payment, not a receipt (KD-08)
 	late, err := f.Folios.Refund(f.admin, f.propID, p3.Payment.ID, "r3", folios.RefundInput{Amount: "70000", Reason: "late", Approval: f.approval()})
 	must(t, err)
 	if late.Payment.BusinessDate != roomstest.BD.AddDays(1) {
@@ -933,5 +936,15 @@ func TestAQRISPaymentIsAMethodOfItsOwnAndItsRefundNeedsThePropertyToAllowIt(t *t
 	must(t, err)
 	if len(list.Data) != 3 {
 		t.Fatalf("payments by QRIS: %d", len(list.Data))
+	}
+}
+
+// wantSubject checks what a CORRECTION_REQUIRES_ADJUSTMENT names: one code covers charges, payments and receipts, and
+// the screen picks its sentence from the subject.
+func wantSubject(t *testing.T, err error, subject string) {
+	t.Helper()
+	e, ok := apperr.As(err)
+	if !ok || e.Context["subject"] != subject {
+		t.Fatalf("got %v, want the subject %s", err, subject)
 	}
 }

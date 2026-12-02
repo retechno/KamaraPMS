@@ -24,6 +24,13 @@ type sseFrame struct {
 // readStream opens the stream and collects frames until `want` events were read or the time ran out. It returns what it read; the status of the answer when it is not 200.
 func readStream(t *testing.T, base, token, path, lastID string, want int, wait time.Duration) ([]sseFrame, int) {
 	t.Helper()
+	return readStreamOpened(t, base, token, path, lastID, want, wait, nil)
+}
+
+// readStreamOpened is readStream that closes opened when the server says ": stream open": it writes that line once the stream has fixed
+// where it starts reading (internal/pos/kitchen_http.go), so an event committed after it is sent on this stream.
+func readStreamOpened(t *testing.T, base, token, path, lastID string, want int, wait time.Duration, opened chan<- struct{}) ([]sseFrame, int) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), wait)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+path, nil)
@@ -52,6 +59,11 @@ func readStream(t *testing.T, base, token, path, lastID string, want int, wait t
 	for sc.Scan() {
 		line := sc.Text()
 		switch {
+		case line == ": stream open":
+			if opened != nil {
+				close(opened)
+				opened = nil
+			}
 		case line == "":
 			if cur.event != "" {
 				out = append(out, cur)
@@ -121,11 +133,18 @@ func TestThePOSEventStreamResumesAndIsScopedAPI(t *testing.T) {
 		status int
 	}
 	done := make(chan result, 1)
+	opened := make(chan struct{})
 	go func() {
-		f, st := readStream(t, srv.URL, abc.token, stream, "", 1, 10*time.Second)
+		f, st := readStreamOpened(t, srv.URL, abc.token, stream, "", 1, 10*time.Second, opened)
 		done <- result{f, st}
 	}()
-	time.Sleep(300 * time.Millisecond) // the stream is open
+	// the bill is opened once the stream has said it is open, not after a guess of how long that takes: an event committed before the
+	// stream fixed its start would never come
+	select {
+	case <-opened:
+	case got := <-done:
+		t.Fatalf("the stream ended before it opened: %+v", got)
+	}
 	if r := open(1); r.status != 201 {
 		t.Fatalf("open a bill: %d %v", r.status, r.body)
 	}

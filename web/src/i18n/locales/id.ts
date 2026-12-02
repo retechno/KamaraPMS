@@ -890,6 +890,10 @@ export const id: Messages = {
     accountingNotReady: 'Akuntansi belum siap, sehingga hari tidak dapat ditutup beserta jurnalnya ({n}):',
     invalidCharges: '{n} malam yang sudah diposting seharusnya tidak ada:',
     reverseOnFolio: 'koreksi (reverse) di folio.',
+    chargeReason: {
+      NO_ROOM_FOR_NIGHT: 'tidak ada kamar untuk malam itu', MISSING_NIGHTLY_RATE: 'tarif malam itu tidak ada', INVALID_CHARGE_CODE: 'kode biaya kamar tidak berlaku',
+      NO_OPEN_FOLIO: 'tidak ada folio terbuka', ROUTING_TARGET_CLOSED: 'folio tujuan penagihan sudah ditutup', OUTSIDE_STAY: 'di luar masa menginap', STAY_CANCELLED: 'menginap dibatalkan',
+    },
     warnings: 'Peringatan',
     warningsNote: '(tidak menghentikan audit malam)',
     staleDraft: 'Draf {number} seharusnya datang pada {date}.',
@@ -963,6 +967,7 @@ export const id: Messages = {
     OTHER: 'Lainnya',
     QRIS: 'QRIS',
     CITY_LEDGER: 'Piutang perusahaan',
+    COMP: 'Komplimen',
   },
   folio: {
     taxInvoice: 'Faktur pajak',
@@ -1151,6 +1156,7 @@ export const id: Messages = {
     specialRequest: 'Permintaan khusus',
     editHint: 'Perubahan diperiksa ulang oleh server: ketersediaan, batasan penjualan dan harga malam. Tamu dan tarif malam punya editor sendiri.',
     bookerFind: 'Cari pemesan',
+    bookerRequired: 'Reservasi ini belum punya tamu pemesan: buka Ubah reservasi, cari tamunya di Cari pemesan, lalu coba lagi. Perusahaan saja tidak cukup.',
     bookerDraftHint: 'Draf baru bisa dikonfirmasi setelah ada pemesannya: cari tamu yang memesan.',
     ratePlan: 'Paket tarif',
     adults: 'Dewasa',
@@ -6161,7 +6167,7 @@ export const id: Messages = {
       saveDraft: 'Simpan sebagai draf',
       saved: 'Permintaan disimpan.',
       submit: 'Ajukan untuk persetujuan',
-      sendNow: 'Simpan dan ajukan',
+      sendNow: 'Kirim pesanan ke pemasok sekarang',
       submitted: 'Permintaan diajukan.',
       submittedAt: 'Diajukan pada {date}',
       recall: 'Tarik kembali',
@@ -7041,6 +7047,8 @@ export const id: Messages = {
         above: 'Persetujuan: nominal {amount} di atas batas {limit}, perlu orang lain. Pengajuan menunggu sampai disetujui.',
         within: 'Persetujuan: nominal {amount} masih di bawah batas {limit}, bisa disetujui sendiri.',
         limit: 'Persetujuan: ada batas {limit}; nominalnya diketahui setelah pratinjau.',
+        distinctAdmin: 'Persetujuan: aturan meminta orang lain (nominal {amount}), tetapi sebagai administrator Anda boleh menyetujuinya sendiri: pelepasan langsung diposting, dan hal itu dicatat.',
+        aboveAdmin: 'Persetujuan: nominal {amount} di atas batas {limit} dan aturan meminta orang lain, tetapi sebagai administrator Anda boleh menyetujuinya sendiri: pelepasan langsung diposting, dan hal itu dicatat.',
       },
       vat: 'PPN penjualan aset tidak dihitung di sini: konsultasikan dengan konsultan pajak.', vatPkp: 'Properti ini PKP pada tanggal itu: PPN penjualan aset tidak dihitung di sini. Konsultasikan dengan konsultan pajak sebelum memposting.',
       fill: 'Isi harga dan akun penerima (atau alasan) untuk melihat pratinjau jurnal.', approveNeedsOther: 'Jumlah ini perlu persetujuan orang lain: ajukan pelepasan, lalu penyetuju memutuskannya di layar Pelepasan.', approveNow: 'Setujui sekarang', request: 'Ajukan pelepasan', confirm: 'Lepas aset',
@@ -8153,7 +8161,7 @@ export const id: Messages = {
     COMPANY_INACTIVE: 'Perusahaan tidak aktif.',
     COMPANY_NOT_FOUND: 'Perusahaan tidak ditemukan di properti ini.',
     CONFLICT: 'Perubahan ini bertentangan dengan data yang sudah ada.',
-    CORRECTION_REQUIRES_ADJUSTMENT: 'Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan.',
+    CORRECTION_REQUIRES_ADJUSTMENT: 'Hanya transaksi pada tanggal bisnis berjalan yang bisa dibatalkan.',
     CREDIT_LIMIT_EXCEEDED: 'Pemindahan ini melampaui batas kredit perusahaan.',
     CURRENCY_LOCKED: 'Mata uang properti tidak bisa diubah setelah properti punya catatan keuangan.',
     DUPLICATE: 'Data ini sudah ada.',
@@ -8536,6 +8544,14 @@ export const id: Messages = {
     CONFIRMATION_MISMATCH: 'Kode yang Anda ketik bukan kode tenant ini.',
     TENANT_ALREADY_SUSPENDED: 'Tenant ini sudah ditangguhkan.',
     TENANT_NOT_SUSPENDED: 'Tenant ini tidak sedang ditangguhkan.',
+  },
+  // The sentence of an error code by what it names (the server's context.subject), when one code covers several things.
+  errorSubjects: {
+    CORRECTION_REQUIRES_ADJUSTMENT: {
+      CHARGE: 'Hanya biaya yang diposting pada tanggal bisnis berjalan yang bisa di-reverse. Koreksi biaya hari sebelumnya dengan penyesuaian.',
+      PAYMENT: 'Hanya pembayaran pada tanggal bisnis berjalan yang bisa di-void. Untuk pembayaran hari sebelumnya, pakai refund.',
+      RECEIPT: 'Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan.',
+    },
   },
   fieldErrors: {
     DEPARTMENT_REQUIRED: 'Departemen wajib: akun membutuhkannya dan tidak punya default.',

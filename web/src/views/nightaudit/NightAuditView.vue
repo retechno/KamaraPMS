@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from '@/composables/useToast'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
 import { methodName } from '@/views/reports/day/dayLabels'
 import { openPdf } from '@/utils/documents'
 import { findingText } from '@/utils/findings'
@@ -223,6 +223,13 @@ async function scrollToStep(): Promise<void> {
   await nextTick()
   document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
 }
+/** Why a night cannot be charged, or a posted night should not exist (internal/expected), in words; a code without a text stays as it is. */
+// a charge error may come without a reason (optional in the API): nothing is written then, as before
+const chargeReason = (code?: string): string => (!code ? '' : te(`nightAudit.chargeReason.${code}`) ? t(`nightAudit.chargeReason.${code}`) : code)
+/** A reason above the run button leads to its step on this same page: the router does not scroll, and a link to the hash the address already has does not even navigate. */
+function showStep(id: AuditStep): void {
+  document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
+}
 
 function toggleAll(): void {
   noShow.selected = allSelected.value ? [] : arrivals.value.map((a) => a.reservation_room_id)
@@ -404,7 +411,7 @@ watch(pid, () => {
           <strong>{{ t('nightAudit.chargeErrors', { n: blockers.charge_errors.length }) }}</strong>
           <ul class="m-0 mt-1 pl-5">
             <li v-for="c in blockers.charge_errors" :key="`${c.stay_id}-${c.service_date}`">
-              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }}: {{ c.reason }}
+              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }}: {{ chargeReason(c.reason) }}
             </li>
           </ul>
         </div>
@@ -412,7 +419,7 @@ watch(pid, () => {
           <strong>{{ t('nightAudit.invalidCharges', { n: blockers.invalid_charges.length }) }}</strong>
           <ul class="m-0 mt-1 pl-5">
             <li v-for="c in blockers.invalid_charges" :key="c.folio_item_id">
-              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }} ({{ c.reason }}): {{ t('nightAudit.reverseOnFolio') }}
+              <RouterLink :to="`/stays/${c.stay_id}`">{{ c.stay_number }}</RouterLink> {{ $date(c.service_date) }} ({{ chargeReason(c.reason) }}): {{ t('nightAudit.reverseOnFolio') }}
             </li>
           </ul>
         </div>
@@ -481,7 +488,7 @@ watch(pid, () => {
         <div v-if="!preview.can_run" class="mb-3" data-testid="cannot-run">
           <p class="m-0 text-sm text-muted-foreground">{{ reasons.length ? t('nightAudit.heldBy') : t('nightAudit.resolveFirst') }}</p>
           <ul v-if="reasons.length" class="m-0 mt-1 pl-5 text-sm" data-testid="cannot-run-reasons">
-            <li v-for="r in reasons" :key="r.id" :data-testid="`reason-${r.id}`"><RouterLink :to="{ path: '/night-audit', hash: `#${r.id}` }">{{ r.label }}</RouterLink></li>
+            <li v-for="r in reasons" :key="r.id" :data-testid="`reason-${r.id}`"><RouterLink :to="{ path: '/night-audit', hash: `#${r.id}` }" @click="showStep(r.id)">{{ r.label }}</RouterLink></li>
           </ul>
         </div>
         <Checkbox v-model="confirmRun" name="confirm_run" label-class="text-sm" :disabled="!preview.can_run">{{ t('nightAudit.confirmRun', { date: $date(preview.business_date) }) }}</Checkbox>

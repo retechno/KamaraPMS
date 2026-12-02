@@ -419,6 +419,8 @@ const countText = computed(() => props.countLabel || (props.total ? t('dataTable
           </template>
         </template>
       </tbody>
+      <!-- Rows under the table that line up with its columns (totals): one <tr> with a cell per column. -->
+      <tfoot v-if="$slots.foot && rows.length"><slot name="foot" /></tfoot>
     </table>
     <template v-else>
     <div v-if="cardSort.length" class="mb-3 flex items-center gap-2" data-testid="card-sort">

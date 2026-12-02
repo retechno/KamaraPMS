@@ -233,6 +233,34 @@ var FindingCodes = []string{FindBalanceDrift, FindGLMismatch, FindNegative, Find
 
 func str(v any) string { return fmt.Sprint(v) }
 
+// driftNames names the items and warehouses of the drift findings as "CODE · Name", for the night auditor; each is read once. A drift is rare, so a read per name is enough.
+type driftNames struct {
+	s                    *Service
+	tenantID, propertyID int64
+	items, warehouses    map[int64]string
+}
+
+func (n driftNames) of(ctx context.Context, itemID, warehouseID int64) (item, warehouse string, err error) {
+	q := n.s.q(ctx)
+	if item = n.items[itemID]; item == "" {
+		it, err := q.GetItem(ctx, inventorydb.GetItemParams{TenantID: n.tenantID, PropertyID: n.propertyID, ID: itemID})
+		if err != nil {
+			return "", "", err
+		}
+		item = it.Code + " · " + it.Name
+		n.items[itemID] = item
+	}
+	if warehouse = n.warehouses[warehouseID]; warehouse == "" {
+		w, err := q.GetWarehouse(ctx, inventorydb.GetWarehouseParams{TenantID: n.tenantID, PropertyID: n.propertyID, ID: warehouseID})
+		if err != nil {
+			return "", "", err
+		}
+		warehouse = w.Code + " · " + w.Name
+		n.warehouses[warehouseID] = warehouse
+	}
+	return item, warehouse, nil
+}
+
 // NightAuditStock is the stock's part of the analysis of the close of a business day (35-inventory.md 5.7): a blocker when a balance disagrees with the ledger or the stock value
 // disagrees with the general ledger, a warning for the balances below zero. It reads only.
 func (s *Service) NightAuditStock(ctx context.Context, tenantID, propertyID int64, bd civil.Date) (blockers, warnings []Finding, err error) {
@@ -240,15 +268,26 @@ func (s *Service) NightAuditStock(ctx context.Context, tenantID, propertyID int6
 	if err != nil {
 		return nil, nil, err
 	}
+	names := driftNames{s: s, tenantID: tenantID, propertyID: propertyID, items: map[int64]string{}, warehouses: map[int64]string{}}
 	for _, r := range d.Balances {
+		item, wh, err := names.of(ctx, r.ItemID, r.WarehouseID)
+		if err != nil {
+			return nil, nil, err
+		}
 		blockers = append(blockers, Finding{Code: FindBalanceDrift, Ref: fmt.Sprintf("%d/%d", r.WarehouseID, r.ItemID),
-			Message: fmt.Sprintf("the balance of item %d in warehouse %d (%s, value %s) differs from the ledger (%s, value %s)", r.ItemID, r.WarehouseID, r.BalanceQty, r.BalanceValue, r.LedgerQty, r.LedgerValue),
-			Params:  map[string]string{"part": "balance", "item": str(r.ItemID), "warehouse": str(r.WarehouseID), "qty": str(r.BalanceQty), "value": str(r.BalanceValue), "ledger_qty": str(r.LedgerQty), "ledger_value": str(r.LedgerValue)}})
+			Message: fmt.Sprintf("the balance of item %s in warehouse %s (%s, value %s) differs from the ledger (%s, value %s)", item, wh, r.BalanceQty, r.BalanceValue, r.LedgerQty, r.LedgerValue),
+			Params: map[string]string{"part": "balance", "item": item, "warehouse": wh, "item_id": str(r.ItemID), "warehouse_id": str(r.WarehouseID), "qty": str(r.BalanceQty), "value": str(r.BalanceValue),
+				"ledger_qty": str(r.LedgerQty), "ledger_value": str(r.LedgerValue)}})
 	}
 	for _, r := range d.Layers {
+		item, wh, err := names.of(ctx, r.ItemID, r.WarehouseID)
+		if err != nil {
+			return nil, nil, err
+		}
 		blockers = append(blockers, Finding{Code: FindBalanceDrift, Ref: fmt.Sprintf("%d/%d", r.WarehouseID, r.ItemID),
-			Message: fmt.Sprintf("the layers of item %d in warehouse %d (%s, value %s, less %s of stock sold below zero) differ from the balance (%s, value %s)", r.ItemID, r.WarehouseID, r.LayerQty, r.LayerValue, r.ShortQty, r.BalanceQty, r.BalanceValue),
-			Params:  map[string]string{"part": "layers", "item": str(r.ItemID), "warehouse": str(r.WarehouseID), "qty": str(r.LayerQty), "value": str(r.LayerValue), "short_qty": str(r.ShortQty), "balance_qty": str(r.BalanceQty), "balance_value": str(r.BalanceValue)}})
+			Message: fmt.Sprintf("the layers of item %s in warehouse %s (%s, value %s, less %s of stock sold below zero) differ from the balance (%s, value %s)", item, wh, r.LayerQty, r.LayerValue, r.ShortQty, r.BalanceQty, r.BalanceValue),
+			Params: map[string]string{"part": "layers", "item": item, "warehouse": wh, "item_id": str(r.ItemID), "warehouse_id": str(r.WarehouseID), "qty": str(r.LayerQty), "value": str(r.LayerValue),
+				"short_qty": str(r.ShortQty), "balance_qty": str(r.BalanceQty), "balance_value": str(r.BalanceValue)}})
 	}
 	mm, err := s.GLMismatches(ctx, tenantID, propertyID)
 	if err != nil {

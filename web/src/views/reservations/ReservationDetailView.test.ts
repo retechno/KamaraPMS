@@ -104,6 +104,25 @@ describe('ReservationDetailView', () => {
     expect(w.find('[data-testid=confirm]').exists()).toBe(false)
   })
 
+  it('says a draft without a booker guest cannot be confirmed, and that a company is not a booker (BOOKER_REQUIRED)', async () => {
+    // internal/reservations/lifecycle.go: the confirmation checks the booker guest only; a company does not count
+    const refusal = () => new ApiError({ type: 't', title: 'Unprocessable Entity', status: 422, code: 'VALIDATION_FAILED', detail: 'a booker is required',
+      errors: [{ field: 'guest_id', code: 'BOOKER_REQUIRED', message: 'set the booker before confirming' }] } as never)
+    for (const [lang, booker, company] of [['en', 'booker guest', 'A company alone is not enough'], ['id', 'tamu pemesan', 'Perusahaan saja tidak cukup']] as const) {
+      setLocale(lang)
+      const w = mountView(reservation({ status: 'DRAFT', display_status: 'DRAFT', version: 1, guest_id: null, guest: null, company_id: 21, company_name: 'Acme Corp', rooms: [line({ status: 'DRAFT' })] }))
+      await flushPromises()
+      POST.mockRejectedValueOnce(refusal())
+      await w.get('[data-testid=confirm]').trigger('click')
+      await flushPromises()
+      const text = w.get('[data-testid=form-error]').text()
+      expect(text).toContain(booker)
+      expect(text).toContain(company)
+      w.unmount()
+    }
+    setLocale('en')
+  })
+
   it('shows the rules a confirmation breaks and sends it again with the override', async () => {
     const w = mountView(reservation({ status: 'DRAFT', display_status: 'DRAFT', version: 1, rooms: [line({ status: 'DRAFT' })] }), [...ALL, 'reservation.override_restriction', 'reservation.restriction_approve'])
     await flushPromises()

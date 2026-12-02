@@ -22,7 +22,7 @@ Ringkasan satu halaman untuk night auditor dan manajer jaga yang menutup hari bi
 | Bill outlet masih terbuka dan menahan hari | Minta staf POS membayar, membebankan ke kamar, atau void bill itu di **POS → Denah meja dan bill**. | [Menangani penghalang](../11-audit-malam/menangani-penghalang.md) |
 | Opname persediaan masih terbuka | Minta staf persediaan menyetujui atau membatalkan opname itu di **Persediaan → Opname**. | [Opname](../09-inventory/opname.md) |
 | Penjualan POS atau banquet gagal dipotong dari stok | Minta staf persediaan mengklik **Coba lagi** atau **Batalkan** di **Persediaan → Harga pokok**. | [Menangani penghalang](../11-audit-malam/menangani-penghalang.md) |
-| Langkah 4 **Biaya kamar**: malam yang tidak bisa dibebankan, misalnya `MISSING_NIGHTLY_RATE` | Cari kodenya di daftar penghalang, lalu kerjakan yang tertulis, misalnya mengisi harga malam itu di grid tarif. | [Menangani penghalang](../11-audit-malam/menangani-penghalang.md) |
+| Langkah 4 **Biaya kamar**: malam yang tidak bisa dibebankan, misalnya "tarif malam itu tidak ada" | Cari alasannya di daftar penghalang, lalu kerjakan yang tertulis, misalnya mengisi harga malam itu di grid tarif. | [Menangani penghalang](../11-audit-malam/menangani-penghalang.md) |
 | "Akuntansi belum siap, sehingga hari tidak dapat ditutup beserta jurnalnya" | Minta akuntan memperbaikinya di **Akuntansi → Akun sistem** atau **Akuntansi → Bagan akun**. | [Menangani penghalang](../11-audit-malam/menangani-penghalang.md) |
 | Tamu yang berangkat sangat pagi minta tagihan malam ini | **Tagihan → Biaya kamar** → **Posting biaya kamar**. Audit malam tidak memposting malam itu lagi. | [Memposting biaya kamar](../03-kasir-dan-pembayaran/posting-biaya-kamar.md) |
 | Ada kartu **Peringatan (tidak menghentikan audit malam)** | Peringatan tidak menahan. Catat, lalu tindak lanjuti besok. Semuanya juga masuk paket audit malam. | [Menangani penghalang](../11-audit-malam/menangani-penghalang.md) |
@@ -46,6 +46,6 @@ Ringkasan satu halaman untuk night auditor dan manajer jaga yang menutup hari bi
 - Hari yang sudah ditutup tidak bisa dibuka kembali. Kesalahan yang ditemukan kemudian dikoreksi pada tanggal bisnis yang baru.
 - Tanda no-show tidak bisa dibatalkan dan tidak menagih apa pun. Kalau tamunya ternyata datang, buat reservasi atau walk-in baru. → [Menandai tamu tidak datang](../11-audit-malam/menandai-no-show.md)
 - Satu kali audit malam menutup satu hari. Kalau tertinggal dua hari (**Audit malam terlambat**), jalankan dua kali. → [Menjalankan audit malam](../11-audit-malam/menjalankan-audit-malam.md)
-- Mengklik baris di daftar "Hari belum bisa ditutup karena:" tidak menggulir halaman. Gulir sendiri ke langkahnya. → [Menangani penghalang](../11-audit-malam/menangani-penghalang.md)
+- Mengklik baris di daftar "Hari belum bisa ditutup karena:" menggulir halaman ke langkahnya. → [Menangani penghalang](../11-audit-malam/menangani-penghalang.md)
 - Shift kasir yang ditinggal terbuka ditutup oleh supervisor yang berwenang dari daftar **Shift** di **Tagihan → Shift kasir**, dengan menghitung uang di laci itu. → [Menutup shift kasir lain](../03-kasir-dan-pembayaran/shift-kasir.md#menutup-shift-kasir-lain)
 - Kalau menu atau tombol tidak ada, peran Anda tidak mencakupnya. Tanyakan ke administrator. → [Peran dan hak akses](../00-memulai/peran-dan-hak-akses.md)

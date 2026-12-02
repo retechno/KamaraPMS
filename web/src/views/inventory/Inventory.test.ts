@@ -250,6 +250,25 @@ describe('an item', () => {
     expect(units).toContainEqual({ unit_id: 5, stock_num: 1, stock_den: 650, is_purchase: false, is_recipe: true, is_default_purchase: false, is_default_recipe: true })
   })
 
+  it('fills the dot of the default unit that was clicked, and empties the one before (KD-13)', async () => {
+    await setup(InventoryItemFormView, undefined, '/inventory/items/7')
+    const dot = (row: string) => document.body.querySelector(`[data-testid=${row}] input[type=radio][aria-label="Default for buying"]`) as HTMLInputElement
+    expect(dot('unit-stock').checked).toBe(true)
+    // A browser undoes the dot of a click that was cancelled (preventDefault), after Vue has drawn it: the click must go through.
+    // jsdom keeps the dot either way, so the cancel itself is what is checked here; E2E INV-02 clicks it in a browser.
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    dot('unit-row-0').dispatchEvent(click) // karton
+    expect(click.defaultPrevented).toBe(false)
+    await flushPromises()
+    expect(dot('unit-row-0').checked).toBe(true)
+    expect(dot('unit-stock').checked).toBe(false)
+    await body('[data-testid=item-form]').trigger('submit')
+    await flushPromises()
+    const units = PUT.mock.calls[0]![1].body.units
+    expect(units.find((u: { unit_id: number }) => u.unit_id === 4).is_default_purchase).toBe(true)
+    expect(units.find((u: { unit_id: number }) => u.unit_id === 3).is_default_purchase).toBe(false)
+  })
+
   it('shows the refusal of a field under the field', async () => {
     await setup(InventoryItemFormView, undefined, '/inventory/items/new')
     POST.mockRejectedValueOnce(new ApiError({ status: 422, code: 'VALIDATION_FAILED', title: 'invalid', errors: [{ field: 'code', code: 'INVALID_FORMAT', message: '1-30 characters' }] } as never))

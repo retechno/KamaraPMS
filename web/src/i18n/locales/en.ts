@@ -892,6 +892,10 @@ export const en = {
     accountingNotReady: 'Accounting is not ready, so the day cannot close with its journal ({n}):',
     invalidCharges: '{n} posted night(s) should not exist:',
     reverseOnFolio: 'reverse it on the folio.',
+    chargeReason: {
+      NO_ROOM_FOR_NIGHT: 'no room for that night', MISSING_NIGHTLY_RATE: 'no rate for that night', INVALID_CHARGE_CODE: 'the room charge code is not valid',
+      NO_OPEN_FOLIO: 'no open folio', ROUTING_TARGET_CLOSED: 'the folio the billing sends it to is closed', OUTSIDE_STAY: 'outside the stay', STAY_CANCELLED: 'the stay is cancelled',
+    },
     warnings: 'Warnings',
     warningsNote: '(do not stop the audit)',
     staleDraft: 'Draft {number} should have arrived on {date}.',
@@ -965,6 +969,7 @@ export const en = {
     OTHER: 'Other',
     QRIS: 'QRIS',
     CITY_LEDGER: 'City ledger',
+    COMP: 'Complimentary',
   },
   folio: {
     taxInvoice: 'Tax invoice',
@@ -1153,6 +1158,7 @@ export const en = {
     specialRequest: 'Special request',
     editHint: 'Changes are checked again by the server: availability, sales restrictions and the price of the nights. The guest and the rate of a night have their own editors.',
     bookerFind: 'Find the booker',
+    bookerRequired: 'This reservation has no booker guest yet: open Edit reservation, find the guest under Find the booker, then try again. A company alone is not enough.',
     bookerDraftHint: 'A draft is confirmed only with a booker: find the guest who booked.',
     ratePlan: 'Rate plan',
     adults: 'Adults',
@@ -6164,7 +6170,7 @@ export const en = {
       saveDraft: 'Save as draft',
       saved: 'The request was saved.',
       submit: 'Submit for approval',
-      sendNow: 'Save and submit',
+      sendNow: 'Send the orders to the supplier now',
       submitted: 'The request was submitted.',
       submittedAt: 'Submitted on {date}',
       recall: 'Recall',
@@ -7044,6 +7050,8 @@ export const en = {
         above: 'Approval: the amount {amount} is above the limit {limit}, someone else is needed. The request waits until it is approved.',
         within: 'Approval: the amount {amount} is within the limit {limit}, you may approve it yourself.',
         limit: 'Approval: there is a limit {limit}; the amount is known after the preview.',
+        distinctAdmin: 'Approval: the rule asks for someone else (amount {amount}), but as an administrator you may approve it yourself: the disposal is posted at once, and that is recorded.',
+        aboveAdmin: 'Approval: the amount {amount} is above the limit {limit} and the rule asks for someone else, but as an administrator you may approve it yourself: the disposal is posted at once, and that is recorded.',
       },
       vat: 'The VAT of the sale of an asset is not computed here: ask your tax consultant.', vatPkp: 'The property is a VAT-registered business on that date: the VAT of the sale of an asset is not computed here. Ask your tax consultant before you post.',
       fill: 'Fill in the price and the account that receives it (or the reason) to see the preview of the journal.', approveNeedsOther: 'This amount needs the approval of someone else: request the disposal and an approver decides it on the Disposals screen.', approveNow: 'Approve now', request: 'Request disposal', confirm: 'Dispose of asset',
@@ -8156,7 +8164,7 @@ export const en = {
     COMPANY_INACTIVE: 'The company is inactive.',
     COMPANY_NOT_FOUND: 'The company does not exist in this property.',
     CONFLICT: 'The change conflicts with an existing record.',
-    CORRECTION_REQUIRES_ADJUSTMENT: 'Only a receipt taken on the current business date can be voided.',
+    CORRECTION_REQUIRES_ADJUSTMENT: 'Only a transaction of the current business date can be cancelled.',
     CREDIT_LIMIT_EXCEEDED: 'The transfer would take the company above its credit limit.',
     CURRENCY_LOCKED: 'The property currency cannot change once the property has financial records.',
     DUPLICATE: 'This record already exists.',
@@ -8539,6 +8547,14 @@ export const en = {
     CONFIRMATION_MISMATCH: 'The code you typed is not the code of this tenant.',
     TENANT_ALREADY_SUSPENDED: 'The tenant is already suspended.',
     TENANT_NOT_SUSPENDED: 'The tenant is not suspended.',
+  },
+  // The sentence of an error code by what it names (the server's context.subject), when one code covers several things.
+  errorSubjects: {
+    CORRECTION_REQUIRES_ADJUSTMENT: {
+      CHARGE: 'Only a charge posted on the current business date can be reversed. Correct a charge of an earlier day with an adjustment.',
+      PAYMENT: 'Only a payment of the current business date can be voided. For a payment of an earlier day, use a refund.',
+      RECEIPT: 'Only a receipt taken on the current business date can be voided.',
+    },
   },
   fieldErrors: {
     DEPARTMENT_REQUIRED: 'A department is required: the account needs one and has no default.',

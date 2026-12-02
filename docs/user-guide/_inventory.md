@@ -612,7 +612,7 @@ Tautan dari halaman yang sudah ditulis ke halaman yang belum ada. Halaman yang d
 - Toast cadangan "Something went wrong. Try again.".
 
 **Teks dengan arti keliru**
-- `errors.CORRECTION_REQUIRES_ADJUSTMENT` berbicara tentang "tanda terima", padahal juga muncul saat me-reverse biaya tanggal lampau atau me-void pembayaran tanggal lampau.
+- `errors.CORRECTION_REQUIRES_ADJUSTMENT` berbicara tentang "tanda terima", padahal juga muncul saat me-reverse biaya tanggal lampau atau me-void pembayaran tanggal lampau. *Diperbaiki (KD-08): kalimat per `context.subject`.*
 - `ROOM_BLOCK_CONFLICT` dipakai untuk dua arti, padahal teksnya hanya menyebut blokir yang tumpang tindih.
 - `RECEIPT_NOT_FOUND` diterjemahkan dalam arti kasir.
 - `BILL_HAS_PAYMENTS` saat menggabung bill POS.

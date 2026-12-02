@@ -171,9 +171,9 @@ Folio hanya bisa ditambah, tidak bisa dihapus. Biaya yang salah hari ini dibalik
 **Reverse** hanya ada untuk biaya dan penyesuaian yang diposting pada tanggal bisnis hari ini. Untuk biaya kemarin, pakai **Penyesuaian**.
 → [Mengoreksi biaya: reverse dan penyesuaian](03-kasir-dan-pembayaran/reverse-dan-penyesuaian.md)
 
-### Saat membalik biaya kemarin, muncul pesan "Hanya tanda terima pada tanggal bisnis berjalan yang bisa dibatalkan." Kenapa menyebut tanda terima?
+### Saat membalik biaya kemarin, muncul pesan "Hanya biaya yang diposting pada tanggal bisnis berjalan yang bisa di-reverse." Kenapa?
 
-Pesan ini muncul kalau layar belum dimuat ulang setelah audit malam (kendala yang diketahui). Yang ditolak sebenarnya biaya atau pembayaran dari hari sebelumnya. Muat ulang halaman folio, lalu koreksi biayanya dengan **Penyesuaian**. Untuk pembayaran kemarin, pakai refund (lihat [Void dan refund](03-kasir-dan-pembayaran/void-dan-refund.md)).
+Layar belum dimuat ulang setelah audit malam, sehingga tombol **Reverse** masih tampil untuk biaya yang sekarang sudah dari hari sebelumnya. Muat ulang halaman folio, lalu koreksi biayanya dengan **Penyesuaian**. Untuk pembayaran kemarin, pesannya "Hanya pembayaran pada tanggal bisnis berjalan yang bisa di-void.": pakai refund (lihat [Void dan refund](03-kasir-dan-pembayaran/void-dan-refund.md)).
 → [Mengoreksi biaya: reverse dan penyesuaian](03-kasir-dan-pembayaran/reverse-dan-penyesuaian.md)
 
 ### Saya salah memilih metode atau jumlah pembayaran. Bisakah diubah?
@@ -191,9 +191,9 @@ Tidak. Klik **Posting pembayaran** sekali lagi tanpa mengubah isian. Pembayaran 
 Centang biayanya, klik **Transfer…**, lalu lanjut ke persetujuan. Hanya biaya yang bisa dipindahkan: pembayaran yang salah folio di-void lalu diposting ulang di folio yang benar.
 → [Memindahkan transaksi antar folio](03-kasir-dan-pembayaran/transfer-antar-folio.md)
 
-### Di halaman Kasir ada metode bertulisan `cashier.COMP`. Apa itu?
+### Di halaman Kasir ada metode **Komplimen**. Apa itu?
 
-Itu bill POS yang ditutup sebagai komplimen; namanya belum tampil dengan benar (kendala yang diketahui). Tidak ada uang yang diterima untuk baris itu, jadi jangan menghitungnya sebagai kas atau kartu.
+Itu bill POS yang ditutup sebagai komplimen. Tidak ada uang yang diterima untuk baris itu, jadi jangan menghitungnya sebagai kas atau kartu.
 → [Daftar pembayaran di Kasir](03-kasir-dan-pembayaran/daftar-kasir.md)
 
 ## Shift kasir
@@ -301,11 +301,6 @@ Belum bisa dari layar (kendala yang diketahui). Kalau pasangan barisnya dilepas 
 Pembayaran baru muncul setelah audit malam menutup hari bisnisnya. Pembayaran yang di-void tidak pernah muncul.
 → [Settlement kartu, e-wallet, dan QRIS](08-keuangan-back-office/settlement-kartu.md)
 
-### Di umur utang usaha, total Belum jatuh tempo kok ada di kolom 31–60 hari?
-
-Di baris **Total**, angka-angkanya bergeser satu kolom (kendala yang diketahui). Baca total per kolom dari baris pemasok, atau dari kolom **Total** paling kanan.
-→ [Utang usaha: pemasok, tagihan, dan pembayaran](08-keuangan-back-office/utang-usaha.md)
-
 ### Kenapa tombol Tutup bulan tidak muncul?
 
 Ada syarat yang belum terpenuhi, dan layar tidak menjelaskan yang mana. Periksa: bulan sudah berakhir, bulan sebelumnya sudah ditutup, **Hari yang dijurnalkan** lengkap, dan penyusutan aset sudah dijalankan.
@@ -323,11 +318,6 @@ Tidak. Dokumen yang sudah diposting tidak bisa diedit. Pembalikan hanya bisa pad
 Gudang itu sedang dibekukan oleh opname. Tunggu opname disetujui atau dibatalkan. Opname yang masih terbuka juga menahan audit malam (bawaan, bisa diubah di **Persediaan → Harga pokok**), jadi selesaikan pada hari yang sama.
 → [Opname stok gudang](09-inventory/opname.md)
 
-### Saya mencentang "Simpan dan ajukan" di pesanan pembelian, kenapa pesanan langsung berstatus Terkirim ke pemasok?
-
-Label kotak itu menyesatkan: artinya "kirim pesanan ke pemasok sekarang", bukan mengajukan untuk persetujuan (kendala yang diketahui). Centang kotak itu hanya kalau pesanan memang dikirim ke pemasok sekarang. Tanpa centang, pesanan tersimpan sebagai **Draf**.
-→ [Permintaan pembelian dan pesanan pembelian](09-inventory/permintaan-dan-pesanan-pembelian.md)
-
 ### Saya hanya penyetuju. Apakah peran saya butuh izin melihat barang dan stok?
 
 Tidak. Izin persetujuan (kepala departemen, kontrol biaya, atau persetujuan akhir) sudah cukup untuk membuka **Persediaan → Pembelian** dan permintaan yang menunggu Anda, lalu memutuskannya. Izin **Melihat barang, gudang, stok, kartu stok, dan saldo awal** hanya perlu kalau Anda juga bekerja dengan barang dan stoknya.
@@ -337,11 +327,6 @@ Tidak. Izin persetujuan (kepala departemen, kontrol biaya, atau persetujuan akhi
 
 Rantai persetujuan hanya diubah oleh peran yang boleh **Mengubah pengaturan properti**. Peran yang hanya boleh mengelola persediaan bisa membacanya, tetapi tidak mengubahnya. Minta administrator, atau manajer yang perannya boleh mengubah pengaturan properti, untuk mengubah rantainya.
 → [Rantai persetujuan: mengatur dan memutuskan](09-inventory/rantai-persetujuan.md)
-
-### Bulatan Bawaan beli dan Bawaan resep tidak terisi setelah saya klik. Apakah pilihannya tersimpan?
-
-Pilihannya tetap tercatat saat disimpan, hanya bulatannya yang tidak tampil terisi di formulir (kendala yang diketahui). Setelah menyimpan, buka barangnya lagi dan periksa bulatannya: di formulir yang baru dibuka, bulatan menunjukkan pilihan yang tersimpan.
-→ [Barang, gudang, dan saldo awal](09-inventory/barang-gudang-dan-saldo-awal.md)
 
 ### Akun persediaan sebuah kategori salah, tetapi tidak bisa diubah. Apa yang harus dilakukan?
 
@@ -360,19 +345,14 @@ Tidak. Saldo awal tidak bisa dibatalkan, dan setiap barang hanya punya satu sald
 Pilihan itu selalu terpilih pada **Bulan mulai pakai**, walaupun pengaturan properti memakai bulan berikutnya (kendala yang diketahui), sehingga aset bisa mulai disusutkan sebulan lebih awal. Periksa dan pilih sendiri bulan mulai disusutkan setiap kali. Selama aset belum disusutkan, pilihan ini masih bisa diubah lewat **Ubah data**.
 → [Daftar tunggu dan register aset](10-aset-tetap/daftar-tunggu-dan-register.md)
 
-### Tab Riwayat register menampilkan "[object Object] → [object Object]". Di mana saya bisa melihat perubahannya?
+### Saya administrator. Kenapa pelepasan aset saya langsung diposting, padahal aturannya meminta penyetuju lain?
 
-Riwayat perubahan belum bisa dibaca dari tab itu (kendala yang diketahui). Lihat **Buku besar aset** di tab yang sama untuk perubahan harga dan akumulasi, atau buka jejak audit.
-→ [Daftar tunggu dan register aset](10-aset-tetap/daftar-tunggu-dan-register.md)
-
-### Saya administrator dan mengajukan pelepasan aset. Kenapa langsung diposting?
-
-Administrator hotel boleh menyetujui sendiri, jadi pelepasannya langsung diposting walaupun tombolnya bertuliskan **Ajukan pelepasan** (kendala yang diketahui). Kalau hotel ingin pelepasan diperiksa orang kedua, minta staf aset yang mengajukannya, lalu administrator memutuskannya di tab **Menunggu persetujuan**.
+Administrator hotel boleh menyetujui sendiri, dan pratinjau pelepasan menyebutnya; tombolnya **Setujui sekarang**. Kalau hotel ingin pelepasan diperiksa orang kedua, minta staf aset yang mengajukannya, lalu administrator memutuskannya di tab **Menunggu persetujuan**.
 → [Pelepasan aset: dijual atau dihapus](10-aset-tetap/pelepasan-aset.md)
 
 ### Berkas saldo awal aset dari template ditolak dengan "Kategori tidak ada di properti ini.". Kenapa?
 
-Baris contoh di **Unduh template CSV** memakai kategori `FF&E`, yang ditolak (kendala yang diketahui). Tulis kode kategorinya, misalnya `FFE`. Daftar kode ada di pilihan **Kategori** pada formulir satu aset.
+Kolom `category` harus berisi kode kategori yang ada di properti, misalnya `FFE`, bukan nama atau singkatan lain seperti `FF&E`. Daftar kode ada di pilihan **Kategori** pada formulir satu aset.
 → [Saldo awal aset](10-aset-tetap/saldo-awal-aset.md)
 
 ## Audit malam
@@ -380,11 +360,6 @@ Baris contoh di **Unduh template CSV** memakai kategori `FF&E`, yang ditolak (ke
 ### Kenapa audit malam belum bisa dijalankan?
 
 Masih ada penghalang, yang tercantum di bawah "Hari belum bisa ditutup karena:". Yang paling sering: kedatangan yang belum check-in atau ditandai no-show, keberangkatan yang belum check-out, biaya kamar yang gagal, dan shift kasir yang masih terbuka. Selesaikan setiap butirnya, lalu klik **Muat ulang**.
-→ [Menangani penghalang audit malam](11-audit-malam/menangani-penghalang.md)
-
-### Saya klik baris di daftar penghalang, tetapi tidak terjadi apa-apa. Kenapa?
-
-Setiap baris tampil sebagai tautan ke langkahnya, tetapi mengkliknya tidak menggulir halaman (kendala yang diketahui). Gulir sendiri ke langkah yang disebut. Halaman hanya bergulir otomatis saat dibuka dari tautan di luar halaman ini, misalnya dari **Hari ini**.
 → [Menangani penghalang audit malam](11-audit-malam/menangani-penghalang.md)
 
 ### Muncul pita "Audit malam terlambat". Apa yang harus dilakukan?

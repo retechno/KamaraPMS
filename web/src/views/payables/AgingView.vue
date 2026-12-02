@@ -106,12 +106,14 @@ watch(() => [pid.value, property.clock?.business_date], () => {
               <li v-for="c in row.credits" :key="c.credit_id">{{ t('supplierCredits.credits') }} {{ c.credit_number }} · {{ c.supplier_credit_number }} · {{ $date(c.credit_date) }}: -{{ $money(c.unapplied) }}</li>
             </ul>
           </template>
+          <template #foot>
+            <tr class="text-sm font-semibold" data-testid="totals">
+              <td class="px-3 py-2.5">{{ t('payables.total') }}</td>
+              <td v-for="k in BUCKETS" :key="k" class="px-3 py-2.5 text-right tabular-nums">{{ money(report.buckets[k]) }}</td>
+              <td class="px-3 py-2.5 text-right tabular-nums">{{ $money(report.total) }}</td>
+            </tr>
+          </template>
           <template #footer>
-            <div class="mt-2 grid grid-cols-[1fr_repeat(6,minmax(5rem,auto))] gap-x-3 border-t border-border px-3 pt-3 text-sm font-semibold" data-testid="totals">
-              <span>{{ t('payables.total') }}</span>
-              <span v-for="k in BUCKETS" :key="k" class="text-right tabular-nums">{{ money(report.buckets[k]) }}</span>
-              <span class="text-right tabular-nums">{{ $money(report.total) }}</span>
-            </div>
             <p v-if="Number(report.unapplied_credit) > 0" class="mb-0 mt-2 px-3 text-right text-sm text-muted-foreground" data-testid="net">{{ t('supplierCredits.unappliedCredit') }}: -{{ $money(report.unapplied_credit) }} · {{ t('supplierCredits.net') }}: {{ $money(report.net) }}</p>
           </template>
         </DataTable>

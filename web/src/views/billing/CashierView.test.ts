@@ -58,6 +58,23 @@ describe('CashierView', () => {
     expect(w.get('[data-testid=payment-PAY000001]').text()).toContain('Posted')
   })
 
+  it('names the method of a complimentary POS bill in words, in the list and in its total (KD-25)', async () => {
+    const comp = {
+      data: [{ id: 3, payment_number: 'PAY000003', folio_id: 4, payment_type: 'PAYMENT', payment_method: 'COMP', amount: '75000', status: 'POSTED' }],
+      totals: [{ payment_method: 'COMP', paid: '75000', refunded: '0', net: '75000' }],
+    }
+    for (const [lang, word] of [['en', 'Complimentary'], ['id', 'Komplimen']] as const) {
+      setLocale(lang)
+      const w = mountView(undefined, vi.fn().mockResolvedValue({ data: comp }))
+      await flushPromises()
+      expect(w.get('[data-testid=payment-PAY000003]').text()).toContain(word)
+      expect(w.get('[data-testid=total-COMP]').text()).toContain(word)
+      expect(w.text()).not.toContain('cashier.COMP')
+      w.unmount()
+    }
+    setLocale('en')
+  })
+
   it('filters by date and method', async () => {
     const w = mountView()
     await flushPromises()

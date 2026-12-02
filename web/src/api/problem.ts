@@ -37,8 +37,14 @@ export class ApiError extends Error {
 
   private localizedMessage(): string {
     const locale = i18n.global.locale.value
-    const key = `errors.${this.code}`
-    return locale !== 'en' && i18n.global.te(key, locale) ? t(key as never, this.context as never) : this.serverMessage
+    if (locale === 'en') return this.serverMessage
+    // One code can cover several things (a charge, a payment, a receipt): the server names it in context.subject,
+    // and the language may have a sentence for each.
+    const subject = typeof this.context.subject === 'string' ? this.context.subject : ''
+    for (const key of [subject && `errorSubjects.${this.code}.${subject}`, `errors.${this.code}`]) {
+      if (key && i18n.global.te(key, locale)) return t(key as never, this.context as never)
+    }
+    return this.serverMessage
   }
 
   /** Message for a given input field, if the server rejected it (in the language of the page when it has a text for the code). */

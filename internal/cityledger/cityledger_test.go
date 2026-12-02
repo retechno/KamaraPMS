@@ -12,6 +12,7 @@ import (
 	"kamarapms/internal/companies"
 	"kamarapms/internal/folios"
 	"kamarapms/internal/iam"
+	"kamarapms/internal/platform/apperr"
 	"kamarapms/internal/platform/auth"
 	"kamarapms/internal/platform/civil"
 	"kamarapms/internal/platform/dbtest"
@@ -243,6 +244,9 @@ func TestVoidReceiptNeedsAnApprovalAndTheSameBusinessDate(t *testing.T) {
 	}))
 	_, err = f.CityLedger.VoidReceipt(f.admin, f.propID, r.Receipt.ID, cityledger.VoidInput{Reason: "x", Approval: f.approval()})
 	wantCode(t, err, "CORRECTION_REQUIRES_ADJUSTMENT")
+	if e, _ := apperr.As(err); e == nil || e.Context["subject"] != "RECEIPT" { // the screen names a receipt (KD-08)
+		t.Fatalf("subject of %v", err)
+	}
 }
 
 func TestReceiptsAreAppendOnly(t *testing.T) {

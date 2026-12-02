@@ -72,6 +72,19 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+describe('PurchaseRequestView, the orders of an approved request (KD-18)', () => {
+  const approved = { ...draft, status: 'APPROVED', lines: [{ ...draft.lines[0], supplier_id: 2, supplier_name: 'Sumber' }] }
+  it('calls the box that sends the orders what it does: send them to the supplier now', async () => {
+    await mountAt('/inventory/requests/9', false, ['inventory.view', 'inventory.purchase'], approved)
+    const send = body('[data-testid=orders-box] input[name=send]')
+    expect(send.element.closest('label')!.textContent!.trim()).toBe('Send the orders to the supplier now')
+    setLocale('id')
+    await flushPromises()
+    expect(send.element.closest('label')!.textContent!.trim()).toBe('Kirim pesanan ke pemasok sekarang')
+    expect(body('[data-testid=orders-box]').text()).not.toContain('ajukan')
+  })
+})
+
 describe('PurchaseRequestView, what is seen is what is sent', () => {
   it('does not save or submit the request while the needed date is half typed, and says why', async () => {
     await mountNew()

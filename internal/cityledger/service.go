@@ -592,7 +592,8 @@ func (s *Service) VoidReceipt(ctx context.Context, propertyID, receiptID int64, 
 		case r.Status != ReceiptPosted:
 			return apperr.Conflict("RECEIPT_ALREADY_VOIDED", "the receipt is already voided")
 		case !r.BusinessDate.Equal(day.BusinessDate):
-			return apperr.Conflict("CORRECTION_REQUIRES_ADJUSTMENT", "only a receipt taken on the current business date can be voided").WithContext("business_date", r.BusinessDate)
+			return apperr.Conflict("CORRECTION_REQUIRES_ADJUSTMENT", "only a receipt taken on the current business date can be voided").
+				WithContext("business_date", r.BusinessDate).WithContext("subject", "RECEIPT")
 		}
 		by := approval.UserID()
 		v, err := s.q(ctx).VoidReceipt(ctx, cityledgerdb.VoidReceiptParams{

@@ -180,7 +180,7 @@ Aturan menulis test baru:
 | ID | Prasyarat | Langkah | Hasil yang diharapkan |
 |---|---|---|---|
 | INV-01 | Seed inventory | /inventory | Dashboard dan nilai stok tampil |
-| INV-02 | Kategori dan satuan seed | /inventory/items/new → kode, nama, kategori, satuan, harga acuan 18.500 → Simpan | Pindah ke detail barang; harga acuan tersimpan |
+| INV-02 | Kategori dan satuan seed | /inventory/items/new → kode, nama, kategori, satuan, harga acuan 18.500 → Tambah satuan → klik bulatan bawaan beli satuan itu → Simpan | Bulatan satuan tambahan terisi dan bulatan satuan stok kosong (KD-13); pindah ke detail barang; harga acuan dan bawaan beli tersimpan |
 | INV-03 | Barang seed | /inventory/items → cari kode | Baris `item-<kode>` tampil |
 | INV-04 | Seed: user terpisah untuk setiap tingkat persetujuan (kepala departemen, approve, cost control, final); kepala departemen diset di semua departemen | /inventory/requests/new → departemen, gudang, tanggal butuh, barang, qty 12 → Ajukan | Pindah ke detail; status bukan DRAFT |
 | INV-06 | Departemen baru tanpa kepala (API); draf PR untuk departemen itu oleh admin (API) | /inventory/requests/{id} → lihat peringatan → Ajukan | `approval-check` menjawab NO_APPROVER; peringatan `chain-blocked` menyebut tingkat 1 dan departemen, dengan tautan departemen dan peran; Ajukan tetap ditolak server dan draf tetap DRAFT |

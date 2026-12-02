@@ -614,7 +614,7 @@ Applies to: `POST {P}/folios/{id}/adjustments`, `POST {P}/folio-items/{id}/rever
 - **Never stored:** the password is not logged, not audited and not echoed back. Only the approver's user id is recorded.
 - **Recorded:** `approved_by` (NOT NULL, added by the M9 migration) on the correcting row: REVERSAL and ADJUSTMENT `folio_items`, VOIDED payments and REFUND payments. The audit entry carries `actor` and `approved_by` (equal when self-approved).
 - **Replays:** an `Idempotency-Key` replay returns the stored result and does not ask for approval again.
-- **Correction routes by date:** same business date → void (payments) or reversal (charges); an earlier date → an ADJUSTMENT or a REFUND posted on the current business date. A void or reversal of an earlier date is 409 `CORRECTION_REQUIRES_ADJUSTMENT`. Nothing is ever back-posted.
+- **Correction routes by date:** same business date → void (payments) or reversal (charges); an earlier date → an ADJUSTMENT or a REFUND posted on the current business date. A void or reversal of an earlier date is 409 `CORRECTION_REQUIRES_ADJUSTMENT`, with `context.subject` naming what was refused (`CHARGE`, `PAYMENT`, or `RECEIPT` for a city ledger receipt) so the screen can say it. Nothing is ever back-posted.
 
 ## 17. Companies, groups and the city ledger (after M15)
 Errors and conventions are as everywhere. Permissions: `company.manage`, `group.manage`, `cityledger.read`, `cityledger.transfer`, `cityledger.receive`.
@@ -985,7 +985,7 @@ All routes are of the module `INVENTORY` of the plan (403 `MODULE_NOT_IN_PLAN`).
 | `GET`, `POST {P}/inventory/openings`; `GET …/openings/{id}` | read; `inventory.opening` | `{client_uuid, warehouse_id, note?, lines: [{item_id, unit_id, qty, unit_cost}]}`, up to 500 lines, all or nothing; repeating the `client_uuid` returns the first opening; 409 `INVENTORY_GL_NOT_EMPTY`, `OPENING_ACCOUNT_MISSING`; 422 `OPENING_EXISTS` on `lines[i].item_id` |
 | `GET {P}/inventory/stock-card?warehouse=&item=&from=&to=` | read | the movements of the period with the running balance, the layers left (FIFO) and the open shortfalls; at most 1000 lines (`truncated`) |
 
-The night audit answers `blockers.stock` and `warnings.stock` (the same shape as `outlet_bills`): `INVENTORY_BALANCE_DRIFT` and `INVENTORY_GL_MISMATCH` stop the close, `INVENTORY_NEGATIVE_STOCK` does not. `GET {P}/accounting/reconciliation` gains a control `INVENTORY_<code>` for each inventory account that has a balance or a stock value. From the first stock movement, a manual journal or a bill line on an inventory account or on goods received not invoiced answers 422 `CONTROL_ACCOUNT`.
+The night audit answers `blockers.stock` and `warnings.stock` (the same shape as `outlet_bills`): `INVENTORY_BALANCE_DRIFT` and `INVENTORY_GL_MISMATCH` stop the close, `INVENTORY_NEGATIVE_STOCK` does not. A drift names the item and the warehouse as "CODE · Name" in `params.item` and `params.warehouse` (their ids in `item_id`, `warehouse_id` and in `ref` `warehouse/item`). `GET {P}/accounting/reconciliation` gains a control `INVENTORY_<code>` for each inventory account that has a balance or a stock value. From the first stock movement, a manual journal or a bill line on an inventory account or on goods received not invoiced answers 422 `CONTROL_ACCOUNT`.
 
 ### 25.1 Purchasing and the approval chain (`35-inventory.md`, PR 2)
 

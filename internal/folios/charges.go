@@ -321,7 +321,7 @@ func (s *Service) Reverse(ctx context.Context, propertyID, itemID int64, in Corr
 		}
 		if !item.BusinessDate.Equal(day.BusinessDate) {
 			return apperr.Conflict("CORRECTION_REQUIRES_ADJUSTMENT", "only an item posted on the current business date can be reversed: post an adjustment instead").
-				WithContext("business_date", item.BusinessDate)
+				WithContext("business_date", item.BusinessDate).WithContext("subject", "CHARGE")
 		}
 		if _, err := q.GetReversalOf(ctx, foliosdb.GetReversalOfParams{PropertyID: propertyID, ItemID: &itemID}); err == nil {
 			return apperr.Conflict("ALREADY_REVERSED", "the item has already been reversed")

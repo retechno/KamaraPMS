@@ -46,6 +46,7 @@
 - **Meninggalkan halaman sebelum menyimpan** memunculkan pertanyaan "Keluar tanpa menyimpan?". Klik **Keluar** untuk membuang perubahan, atau **Lanjut mengubah**. Tombol **Batal** di bilah bawah juga memunculkan pertanyaan ini.
 - **"Nama ini sudah dipakai."**: sudah ada peran dengan nama yang sama.
 - **Izin "Menyetujui …"** sebaiknya hanya diberikan kepada atasan. Siapa yang boleh menyetujui miliknya sendiri diatur di [Aturan persetujuan](aturan-persetujuan.md).
+- **Izin persetujuan permintaan di kelompok Inventory** (tingkat pertama sebagai kepala departemen, kontrol biaya, tingkat akhir permintaan pembelian, tingkat akhir permintaan barang gudang) membuat pemegangnya bisa melihat **semua** permintaan pembelian, pesanan pembelian, penerimaan barang, dan retur ke pemasok di properti itu beserta harganya, bukan hanya milik departemennya. Berikan izin ini hanya kepada orang yang boleh melihat harga pembelian. Stok, barang, gudang, dan pengaturan persediaan tetap tidak terbuka bagi mereka.
 - **Izin "Mengelola paket tarif dan tarif"** membuka semua halaman tarif: paket tarif, grid tarif, selisih harga bed, pembatasan penjualan, aturan yield, dan kuota malam gratis.
 - **Izin "Mengelola pajak, biaya layanan, dan kode tagihan"** membuka halaman **Pajak & biaya layanan** dan **Kode biaya** (di menu disebut "kode biaya").
 - **Menu Properti, Pengguna, Peran, Sistem, dan Langganan** hanya terbuka untuk administrator tenant. Tidak ada izin untuk membukanya dari sebuah peran.

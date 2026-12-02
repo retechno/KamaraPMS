@@ -19,10 +19,20 @@ test.describe('Inventory dan aset', () => {
     await form.locator('select[name=category_id]').selectOption({ index: 1 })
     await form.locator('select[name=stock_unit_id]').selectOption({ index: 1 })
     await form.locator('input[name=reference_cost]').fill('18500')
+    // KD-13: the dot of the default unit for buying stays filled on the unit that was clicked
+    await page.getByTestId('unit-add').click()
+    const buyDot = (row: string) => page.getByTestId(row).locator('input[type=radio]').first()
+    await buyDot('unit-row-0').click()
+    await expect(buyDot('unit-row-0')).toBeChecked()
+    await expect(buyDot('unit-stock')).not.toBeChecked()
+    const added = Number(await form.locator('select[name=unit_0]').inputValue())
     await page.getByTestId('item-save').click()
     await expect(page).toHaveURL(/\/inventory\/items\/\d+$/)
-    const items = (await data.api.get<{ items: { code: string; reference_cost: string | null }[] }>(`${data.P}/inventory/items`, { q: code })).items
-    expect(Number(items.find((i) => i.code === code)?.reference_cost)).toBe(18500)
+    const items = (await data.api.get<{ items: { id: number; code: string; reference_cost: string | null }[] }>(`${data.P}/inventory/items`, { q: code })).items
+    const made = items.find((i) => i.code === code)
+    expect(Number(made?.reference_cost)).toBe(18500)
+    const units = (await data.api.get<{ units: { unit_id: number; is_default_purchase: boolean }[] }>(`${data.P}/inventory/items/${made!.id}`)).units
+    expect(units.find((u) => u.is_default_purchase)?.unit_id).toBe(added)
   })
 
   test('INV-03 daftar barang bisa dicari', async ({ page, loginAs, data }) => {
