@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { DateInput } from '@/components/ui/date-input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { usePosOutlet } from '@/composables/usePosOutlet'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
 import { formatDate, formatDateTime, formatMoney } from '@/utils/format'
 import { guardForm } from '@/utils/forms'
@@ -65,10 +65,22 @@ const methodRows = computed(() => {
   return rows
 })
 
+// What a line of the voids, discounts and complimentary says. A discount given after the send is a folio adjustment the server describes as "Discount: " + the line
+// (internal/folios/outletbill.go): under the heading Discounts the prefix says nothing, so only the line is shown. A complimentary has no description: its kind says how it was given.
+type ReportEvent = PosOutletReport['comps'][number]
+function eventWhat(block: 'voids' | 'discounts' | 'comps', e: ReportEvent): string {
+  if (block === 'comps') return e.kind && te(`posReport.compKind.${e.kind}`) ? t(`posReport.compKind.${e.kind}` as never) : e.what
+  if (block === 'discounts' && e.kind === 'ADJUSTMENT') return e.what.replace(/^Discount: /, '')
+  return e.what
+}
+
+// The columns follow the language of the page, as the CSV reports of the server do (internal/platform/csvlang): English keeps the stable names, the cells stay ISO dates and plain numbers
+// so a spreadsheet reads them in either language.
+const CSV_COLUMNS = ['business_date', 'bills', 'net', 'service', 'tax', 'rounding', 'total'] as const
 function csv(): void {
   const r = report.value
   if (!r) return
-  const lines = [['business_date', 'bills', 'net', 'service', 'tax', 'rounding', 'total'], ...r.days.map((d) => [d.business_date, d.bills, d.net, d.service, d.tax, d.rounding, d.total])]
+  const lines = [CSV_COLUMNS.map((c) => t(`posReport.csvColumns.${c}`)), ...r.days.map((d) => [d.business_date, d.bills, d.net, d.service, d.tax, d.rounding, d.total])]
   const text = lines.map((l) => l.join(',')).join('\n')
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
@@ -164,7 +176,7 @@ function csv(): void {
           <EmptyState v-if="block[1].length === 0" :title="t(`posReport.empty_${block[0]}`)" :description="t(`posReport.emptyHint_${block[0]}`)" :data-testid="`empty-${block[0]}`" />
           <ul v-else class="m-0 list-none p-0 text-sm">
             <li v-for="(e, i) in block[1]" :key="i" class="border-t border-border py-1.5 first:border-t-0">
-              <strong>{{ e.bill_number }}</strong> · {{ e.what }} <span class="float-right tabular-nums">{{ formatMoney(e.amount) }}</span>
+              <strong>{{ e.bill_number }}</strong> · <span :data-testid="`${block[0]}-what-${i}`">{{ eventWhat(block[0], e) }}</span> <span class="float-right tabular-nums">{{ formatMoney(e.amount) }}</span>
               <span class="block text-xs text-muted-foreground">{{ formatDate(e.business_date) }}<template v-if="e.reason"> · {{ e.reason }}</template><template v-if="e.by"> · {{ e.by }}</template><template v-if="e.approved_by"> · {{ t('posReport.approvedBy', { who: e.approved_by }) }}</template></span>
             </li>
           </ul>

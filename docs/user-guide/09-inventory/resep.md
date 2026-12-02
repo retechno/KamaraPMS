@@ -19,7 +19,7 @@
    ![Resep dan biaya bahan Nasi goreng](../screenshots/inventaris-resep-03.png)
 
 4. Di **Varian & tambahan**, isi bahan untuk setiap varian atau tambahan produk. Varian mengganti bahan yang sama di resep dasar (misalnya porsi jumbo memakai beras `300` g); tambahan menambah bahan (misalnya telur ceplok).
-5. Periksa ringkasan: **Biaya bahan per porsi**, **Harga jual (neto)**, **Margin kotor**, dan **Food cost** (persentase biaya bahan terhadap harga), dibandingkan target outlet.
+5. Periksa ringkasan: **Biaya bahan per porsi**, **Harga jual (neto)**, **Margin kotor**, dan **Food cost (biaya bahan)** (persentase biaya bahan terhadap harga jual), dibandingkan target outlet.
 6. Klik **Simpan resep**. Muncul "Resep disimpan.". **Batal** mengembalikan isian ke resep yang tersimpan.
 
 ### Menetapkan target biaya outlet
@@ -44,7 +44,6 @@
 - **Bagian resep belum tampil** untuk produk baru: "Simpan produk dulu, lalu isi resepnya.".
 - **Bahan tanpa stok** dihitung dengan harga acuan barang, ditandai **harga acuan**.
 - **Target biaya** hanya tampil untuk outlet yang sudah punya gudang. Target banquet diatur di pengaturan banquet.
-- **"Food cost"** tampil dalam bahasa Inggris (artinya: persentase biaya bahan).
 
 ## Terkait
 

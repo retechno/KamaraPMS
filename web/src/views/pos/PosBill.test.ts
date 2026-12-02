@@ -31,6 +31,7 @@ const catalog = {
     { id: 22, code: 'STEAK', name: 'Steak', category_id: 1, price: '150000', option_groups: [{ id: 7, name: 'Kematangan', kind: 'VARIANT', min_select: 1, max_select: 1, options: [{ id: 71, name: 'Medium', price_delta: '0', is_default: true, is_active: true }, { id: 72, name: 'Well done', price_delta: '5000', is_default: false, is_active: true }] }] },
     { id: 23, code: 'SOTO', name: 'Soto', category_id: 1, price: '30000', option_groups: [] },
     { id: 24, code: 'TEH', name: 'Es teh', category_id: 2, price: '15000', option_groups: [] },
+    { id: 25, code: 'SATE', name: 'Sate', category_id: 2, price: '40000', option_groups: [{ id: 8, name: 'Sambal', kind: 'MODIFIER', min_select: 1, max_select: 2, options: [{ id: 81, name: 'Kecap', price_delta: '0', is_default: false, is_active: true }, { id: 82, name: 'Matah', price_delta: '0', is_default: false, is_active: true }, { id: 83, name: 'Ijo', price_delta: '0', is_default: false, is_active: true }] }] },
   ],
 }
 
@@ -413,6 +414,54 @@ describe('the order and the bill', () => {
     await flushPromises()
     expect(open).toHaveBeenCalledTimes(2)
     vi.unstubAllGlobals()
+  })
+
+  it('offers Print at the receipt printer to the cashier only, as the server does, and the browser to everyone', async () => {
+    // internal/pos/print.go:467: printing at the receipt printer of the outlet needs pos.cashier
+    outletOver = { receipt_printer_id: 3 }
+    const waiter = await setup(bill(), ['pos.order'])
+    await flushPromises()
+    expect(waiter.find('[data-testid=print]').exists()).toBe(false)
+    expect(waiter.find('[data-testid=print-browser]').exists()).toBe(true)
+    const paid = bill({ status: 'CLOSED', totals: totals({ sold: '121000', drafts: '0', payable: '0', balance: '0', paid: '121000' }), lines: [line({ id: 2, status: 'SENT', round: 1 })] })
+    const waiterPaid = await setup(paid, ['pos.order'])
+    await flushPromises()
+    expect(waiterPaid.find('[data-testid=closed-actions] [data-testid=print]').exists()).toBe(false)
+    expect(waiterPaid.find('[data-testid=closed-actions] [data-testid=print-browser]').exists()).toBe(true)
+    const cashier = await setup(bill(), ['pos.order', 'pos.cashier'])
+    await flushPromises()
+    expect(cashier.find('[data-testid=print]').exists()).toBe(true)
+    // no receipt printer: the browser prints and the server is not asked, so the waiter keeps Print
+    outletOver = {}
+    const waiterNoPrinter = await setup(bill(), ['pos.order'])
+    await flushPromises()
+    expect(waiterNoPrinter.find('[data-testid=print]').exists()).toBe(true)
+    expect(waiterNoPrinter.find('[data-testid=print-browser]').exists()).toBe(false)
+  })
+
+  it('says which option group is outside its limits before the line is sent, and shows the refusal of the server under the options', async () => {
+    await setLocale('id')
+    const w = await setup(bill({ lines: [] }))
+    await flushPromises()
+    await w.get('[data-testid=category-2]').trigger('click')
+    await w.get('[data-testid=product-25]').trigger('click')
+    await flushPromises()
+    await body('[data-testid=options-dialog] form').trigger('submit')
+    await flushPromises()
+    expect(body('[data-testid=options-issue]').text()).toBe('Sambal: pilih 1 sampai 2.')
+    expect(POST.mock.calls.some((c) => String(c[0]).endsWith('/lines'))).toBe(false)
+    for (const id of [81, 82, 83]) await body(`[data-testid=option-${id}]`).trigger('change')
+    await body('[data-testid=options-dialog] form').trigger('submit')
+    await flushPromises()
+    expect(body('[data-testid=options-issue]').text()).toBe('Sambal: pilih 1 sampai 2.')
+    await body('[data-testid=option-83]').trigger('change')
+    POST = vi.fn(async () => {
+      throw new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the line is invalid', errors: [{ field: 'options', code: 'OPTION_GROUP_LIMIT', message: 'Sambal: choose from 1 to 2' }] })
+    })
+    await body('[data-testid=options-dialog] form').trigger('submit')
+    await flushPromises()
+    expect(has('[data-testid=options-issue]')).toBe(false)
+    expect(body('[data-testid=options-field-error]').text()).toBe('Jumlah pilihan di salah satu grup opsi di luar batasnya.')
   })
 
   it('says the bill is not open any more when a payment came first', async () => {

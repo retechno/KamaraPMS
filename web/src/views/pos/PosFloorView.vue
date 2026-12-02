@@ -302,8 +302,8 @@ const minutesText = (m: number): string => formatDuration(m)
         <li v-for="b in sheetTable.bills" :key="b.id"><RouterLink :to="`/pos/bills/${b.id}`" class="flex justify-between border-t border-border py-2 no-underline hover:bg-accent"><strong>{{ b.bill_number }}</strong><span class="tabular-nums">{{ formatMoney(b.total) }}</span></RouterLink></li>
       </ul>
       <form class="flex flex-col gap-3" novalidate @submit.prevent="openTable(sheetTable)">
-        <FormField :label="t('posFloor.guestCount')">
-          <template #default="{ id }"><Input :id="id" v-model="guestCount" name="guest_count" inputmode="numeric" autocomplete="off" data-testid="guest-count" /></template>
+        <FormField :label="t('posFloor.guestCount')" :required="outlet?.guest_count_required" :error="dialogError?.fieldMessage('guest_count')">
+          <template #default="{ id, describedBy, invalid }"><Input :id="id" v-model="guestCount" name="guest_count" inputmode="numeric" autocomplete="off" :aria-describedby="describedBy" :aria-invalid="invalid" data-testid="guest-count" /></template>
         </FormField>
         <div class="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="outline" @click="holdName = ''; dialogError = null; sheet = { kind: 'hold', table: sheetTable }">{{ t('posFloor.holdTable') }}</Button>

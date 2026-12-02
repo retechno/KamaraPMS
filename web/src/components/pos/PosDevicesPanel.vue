@@ -53,7 +53,7 @@ function stopClock(): void {
 onBeforeUnmount(stopClock)
 const secondsLeft = computed(() => (enrollment.value ? Math.max(0, Math.floor((new Date(enrollment.value.expires_at).getTime() - now.value) / 1000)) : 0))
 const countdown = computed(() => `${String(Math.floor(secondsLeft.value / 60)).padStart(2, '0')}:${String(secondsLeft.value % 60).padStart(2, '0')}`)
-const command = computed(() => `pos-agent enroll -server ${window.location.origin} -code ${enrollment.value?.code ?? ''} -name "Kasir Lobby"`)
+const command = computed(() => `pos-agent enroll -server ${window.location.origin} -code ${enrollment.value?.code ?? ''} -name "${t('posDevices.sampleName')}"`)
 
 async function createEnrollment(): Promise<void> {
   busy.value = true

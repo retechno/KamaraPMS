@@ -21,7 +21,7 @@
    - **Bill terbuka dengan item terjual**;
    - **Per produk**;
    - **Laci dibuka tanpa penjualan**;
-   - **Void**, **Diskon**, dan **Komplimen**, masing-masing dengan alasan, pelaku, dan penyetujunya.
+   - **Void**, **Diskon**, dan **Komplimen**, masing-masing dengan alasan, pelaku, dan penyetujunya. **Diskon** menyebut item yang didiskon, misalnya `Es Teh Manis`. **Komplimen** menyebut caranya: **Pembayaran komplimen** atau **Diskon 100%**, sesuai pengaturan outlet.
 
    ![Laporan outlet](../screenshots/pos-laporan-03.png)
 
@@ -36,8 +36,7 @@ Anda melihat penjualan dan pembayaran outlet untuk rentang tanggal itu, dibaca d
 - **Bill terbuka dengan item terjual** belum masuk penjualan di atas sampai dibayar. Kalau angkanya lebih dari nol di akhir hari, selesaikan bill-bill itu sebelum audit malam.
 - **Laci dibuka tanpa penjualan** mencatat setiap kali laci dibuka tanpa transaksi. Kejadian ini tidak butuh persetujuan, tetapi pelaku dan alasannya tercatat.
 - **Laporan per kasir dan per pelayan** belum tersedia di layar ini.
-- **Judul kolom file CSV** dalam bahasa Inggris: `business_date` (tanggal bisnis), `bills` (jumlah bill), `net` (neto), `service` (biaya layanan), `tax` (pajak), `rounding` (pembulatan), dan `total`.
-- **Diskon** di daftar diskon bisa tampil dengan keterangan bahasa Inggris, misalnya `Discount: Es Teh Manis` (diskon Es Teh Manis).
+- **Judul kolom file CSV** mengikuti bahasa tampilan: **Tanggal bisnis**, **Bill**, **Neto**, **Biaya layanan**, **Pajak**, **Pembulatan**, dan **Total**. Isinya tetap mentah supaya spreadsheet bisa menghitungnya: tanggal ditulis tahun-bulan-tanggal (`2026-11-23`) dan angka tanpa pemisah ribuan (`260200`).
 
 ## Terkait
 

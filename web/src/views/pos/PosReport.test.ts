@@ -22,14 +22,14 @@ const report = {
 }
 
 const mounted: VueWrapper[] = []
-function setup() {
+function setup(over: object = {}) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, email: 'm@hotel.test', is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions: ['pos.report'] }] } as never
   const property = usePropertyStore()
   property.currentId = 7
   property.current = { id: 7, currency_decimals: 0, business_date: '2026-10-15' } as never
-  GET = vi.fn(async (path: string) => (path.endsWith('/pos/outlets') ? { data: { data: [{ id: 1, name: 'Restoran' }] } } : { data: report }))
+  GET = vi.fn(async (path: string) => (path.endsWith('/pos/outlets') ? { data: { data: [{ id: 1, name: 'Restoran' }] } } : { data: { ...report, ...over } }))
   const w = mount(PosReportView, { global: { plugins: [pinia] } })
   mounted.push(w)
   return w
@@ -83,6 +83,64 @@ describe('the report of an outlet', () => {
     expect(w.get('[data-testid=empty-discounts]').text()).toContain('No discounts in this range')
     expect(w.get('[data-testid=empty-comps]').text()).toContain('No complimentary in this range')
     expect(w.find('[data-testid=empty-voids]').exists()).toBe(false)
+  })
+})
+
+describe('the report of an outlet in the language of the page', () => {
+  const lists = {
+    discounts: [
+      { business_date: '2026-10-15', bill_number: 'R-0002', what: 'Discount: Es teh manis', amount: '1500', reason: 'regular guest', by: 'Ayu', approved_by: 'Wayan', kind: 'ADJUSTMENT' },
+      { business_date: '2026-10-15', bill_number: 'R-0003', what: 'Nasi goreng', amount: '5000', reason: 'promo', by: 'Ayu', kind: 'LINE' },
+    ],
+    comps: [
+      { business_date: '2026-10-15', bill_number: 'R-0004', what: '', amount: '121000', reason: 'birthday', by: 'Wayan', kind: 'PAYMENT_COMP' },
+      { business_date: '2026-10-15', bill_number: 'R-0005', what: '', amount: '55000', reason: 'late order', by: 'Wayan', kind: 'DISCOUNT_100' },
+    ],
+  }
+
+  it('shows a discount after the send by its line, without the English prefix the server stores', async () => {
+    await setLocale('id')
+    const w = setup(lists)
+    await flushPromises()
+    expect(w.get('[data-testid=discounts-what-0]').text()).toBe('Es teh manis')
+    expect(w.get('[data-testid=discounts-what-1]').text()).toBe('Nasi goreng')
+    expect(w.get('[data-testid=report-discounts]').text()).not.toContain('Discount:')
+  })
+
+  it('says how each complimentary was given, from its kind', async () => {
+    const en = setup(lists)
+    await flushPromises()
+    expect(en.get('[data-testid=comps-what-0]').text()).toBe('Complimentary payment')
+    expect(en.get('[data-testid=comps-what-1]').text()).toBe('100% discount')
+    await setLocale('id')
+    const id = setup(lists)
+    await flushPromises()
+    expect(id.get('[data-testid=comps-what-0]').text()).toBe('Pembayaran komplimen')
+    expect(id.get('[data-testid=comps-what-1]').text()).toBe('Diskon 100%')
+  })
+
+  it('names the CSV columns in the language of the page and keeps the cells as they are', async () => {
+    const blobs: Blob[] = []
+    const createObjectURL = vi.fn((b: Blob) => {
+      blobs.push(b)
+      return 'blob:x'
+    })
+    const original = URL.createObjectURL
+    URL.createObjectURL = createObjectURL
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const en = setup()
+    await flushPromises()
+    await en.get('[data-testid=report-csv]').trigger('click')
+    await setLocale('id')
+    const id = setup()
+    await flushPromises()
+    await id.get('[data-testid=report-csv]').trigger('click')
+    expect(click).toHaveBeenCalledTimes(2)
+    const [enText, idText] = await Promise.all(blobs.map((b) => b.text()))
+    expect(enText).toBe('business_date,bills,net,service,tax,rounding,total\n2026-10-15,2,215000,21500,23650,50,260200')
+    expect(idText).toBe('Tanggal bisnis,Bill,Neto,Biaya layanan,Pajak,Pembulatan,Total\n2026-10-15,2,215000,21500,23650,50,260200')
+    click.mockRestore()
+    URL.createObjectURL = original
   })
 })
 

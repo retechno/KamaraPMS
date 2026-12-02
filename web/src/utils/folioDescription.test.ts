@@ -27,6 +27,8 @@ describe('folioDescription', () => {
     // an outlet line voided on a later day (internal/folios/posting.go negate)
     expect(folioDescription('Void: Payment PAY000012 (CASH)')).toBe('Void: Pembayaran PAY000012 (Tunai)')
     expect(folioDescription('Void: Nasi goreng')).toBe('Void: Nasi goreng')
+    // a discount on a sent outlet line (internal/folios/outletbill.go)
+    expect(folioDescription('Discount: Es teh manis')).toBe('Diskon: Es teh manis')
   })
 
   it('shows what people typed as it was posted', async () => {

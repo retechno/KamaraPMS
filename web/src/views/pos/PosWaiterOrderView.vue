@@ -13,6 +13,7 @@ import { debounce, usePosEvents } from '@/composables/usePosEvents'
 import { t } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
 import { formatMoney } from '@/utils/format'
+import { optionLimitIssue } from '@/utils/posOptions'
 import { newIdempotencyKey } from '@/utils/reservations'
 
 /**
@@ -138,6 +139,7 @@ async function setQuantity(l: PosBillLine, q: number): Promise<void> {
 const optionsFor = ref<Product | null>(null)
 const picked = ref<Record<number, number[]>>({})
 const lineNote = ref('')
+const optionsIssue = ref('')
 
 function more(p: Product): void {
   if (!isOpen.value || soldOut(p.id) || busy.value) return
@@ -145,6 +147,7 @@ function more(p: Product): void {
     picked.value = {}
     for (const g of p.option_groups ?? []) picked.value[g.id ?? 0] = (g.options ?? []).filter((o) => o.is_default && o.is_active !== false).map((o) => o.id ?? 0)
     lineNote.value = ''
+    optionsIssue.value = ''
     optionsFor.value = p
     return
   }
@@ -164,6 +167,8 @@ function togglePick(groupId: number, optionId: number, single: boolean): void {
 async function confirmOptions(): Promise<void> {
   const p = optionsFor.value
   if (!p) return
+  optionsIssue.value = optionLimitIssue(p.option_groups ?? [], picked.value) ?? ''
+  if (optionsIssue.value) return
   const options = Object.values(picked.value).flat().filter((id) => id > 0).map((option_id) => ({ option_id }))
   if (await addLine(p.id, '1', options, lineNote.value.trim())) optionsFor.value = null
 }
@@ -252,7 +257,10 @@ const statusKey = (l: PosBillLine): string => (l.ticket_status ? `posBill.ticket
     <DialogContent class="max-w-sm p-5" data-testid="options-dialog">
       <DialogTitle>{{ optionsFor.name }}</DialogTitle>
       <DialogDescription class="mb-3 mt-1">{{ formatMoney(optionsFor.price) }}</DialogDescription>
-      <ErrorNotice v-if="error" :error="error" inline />
+      <ErrorNotice v-if="error" :error="error" inline>
+        <p v-if="error.fieldMessage('options')" class="m-0 mt-1 text-sm" data-testid="options-field-error">{{ error.fieldMessage('options') }}</p>
+      </ErrorNotice>
+      <p v-if="optionsIssue" class="m-0 mb-2 text-sm text-destructive" role="alert" data-testid="options-issue">{{ optionsIssue }}</p>
       <form class="flex flex-col gap-4" novalidate @submit.prevent="confirmOptions">
         <fieldset v-for="g in optionsFor.option_groups ?? []" :key="g.id" class="m-0 border-0 p-0" :data-testid="`group-${g.id}`">
           <legend class="mb-1 text-sm font-medium">{{ g.name }} <span class="text-xs font-normal text-muted-foreground">{{ g.kind === 'VARIANT' ? t('posBill.pickOne') : t('posBill.pickUpTo', { n: g.max_select }) }}</span></legend>

@@ -96,7 +96,7 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 **Folio**: rekening tagihan tamu selama menginap. Semua biaya (debit) dan pembayaran (kredit) tercatat di folio, dan selisihnya adalah **Saldo**. → [Memposting biaya ke folio](03-kasir-dan-pembayaran/posting-biaya-ke-folio.md)
 
-**Food cost**: persentase biaya bahan terhadap harga jual sebuah produk, dibandingkan dengan target outlet. → [Resep](09-inventory/resep.md)
+**Food cost**: persentase biaya bahan terhadap harga jual sebuah produk, dibandingkan dengan target outlet. Istilah ini dipakai apa adanya; di ringkasan resep tertulis **Food cost (biaya bahan)**. → [Resep](09-inventory/resep.md)
 
 ## G
 
@@ -145,6 +145,8 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 **Kamar**: satu nomor kamar fisik. Setiap kamar punya satu tipe kamar dan satu tipe tempat tidur. → [Tipe kamar dan kamar](13-pengaturan/tipe-kamar-dan-kamar.md)
 
 **Kartu stok**: daftar mutasi satu barang di satu gudang. → [Laporan persediaan](09-inventory/laporan-persediaan.md)
+
+**Kasir langsung** (POS): jenis pesanan tanpa meja yang dijual dan dibayar langsung di kasir outlet. Namanya sama di denah meja, di bill, dan di layar dapur. → [Mengambil pesanan](04-pos/mengambil-pesanan.md)
 
 **KDS**: lihat **Layar dapur**.
 
