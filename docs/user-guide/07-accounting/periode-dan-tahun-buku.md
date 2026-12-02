@@ -47,7 +47,7 @@
 
 > ⚠️ Penting: menutup periode atau tahun buku mengunci laporan yang mungkin sudah Anda kirim ke pemilik atau kantor pajak. Membukanya kembali tercatat beserta alasannya.
 
-- **Tombol Tutup tidak muncul** kalau ada syarat yang belum terpenuhi. Layar tidak menjelaskan syarat mana. Periksa: bulan sudah berakhir, bulan sebelumnya sudah ditutup, **Hari yang dijurnalkan** lengkap, dan penyusutan aset sudah dijalankan.
+- **Tombol Tutup tidak muncul** kalau ada syarat yang belum terpenuhi. Kalau penyusutan aset tetap bulan itu belum dijalankan, kolom **Status** menyebutnya, misalnya "Penyusutan aset tetap Okt 2026 belum dijalankan (12 aset).". Syarat lainnya tidak dijelaskan layar: periksa bulan sudah berakhir, bulan sebelumnya sudah ditutup, dan **Hari yang dijurnalkan** lengkap.
 - **Hanya bulan tertutup terakhir** yang bisa dibuka kembali. Untuk membuka bulan yang lebih lama, buka dulu bulan-bulan sesudahnya, satu per satu dari yang terakhir.
 - **Membuka kembali bulan** tidak butuh persetujuan. Kalau hotel memakai aset tetap, penyusutan bulan itu dan bulan sesudahnya ikut dibatalkan, dan harus dijalankan lagi.
 - **Bulan dalam tahun buku yang sudah ditutup** tidak bisa dibuka: "Bulan ini termasuk tahun buku yang sudah ditutup: buka dulu tahunnya.".

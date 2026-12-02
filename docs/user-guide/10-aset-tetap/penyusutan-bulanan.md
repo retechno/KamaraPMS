@@ -28,7 +28,7 @@
 
 - **Bulan dijalankan berurutan**, dan hanya setelah akhir bulannya lewat dari tanggal bisnis.
 - **Membalik penyusutan:** klik **Balik penyusutan**, isi alasan, lalu konfirmasi. Ini hanya untuk penyusutan terakhir pada bulan yang belum ditutup. Untuk bulan yang sudah ditutup, buka kembali bulannya di [Periode dan tahun buku](../07-accounting/periode-dan-tahun-buku.md).
-- **Pesan saat menutup bulan** di Akuntansi tidak menyebut bahwa penyusutan belum dijalankan. Kalau bulan tidak bisa ditutup, periksa halaman ini dulu.
+- **Bulan yang belum disusutkan** ditandai di **Akuntansi → Periode akuntansi**, misalnya "Penyusutan aset tetap Okt 2026 belum dijalankan (12 aset).", dan tombol **Tutup** tidak muncul. Jalankan penyusutannya di halaman ini dulu.
 - **Aset yang sudah habis disusutkan**, tanah, dan aset dalam pembangunan tidak ikut disusutkan.
 
 ## Terkait

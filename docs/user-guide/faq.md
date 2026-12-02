@@ -303,7 +303,7 @@ Pembayaran baru muncul setelah audit malam menutup hari bisnisnya. Pembayaran ya
 
 ### Kenapa tombol Tutup bulan tidak muncul?
 
-Ada syarat yang belum terpenuhi, dan layar tidak menjelaskan yang mana. Periksa: bulan sudah berakhir, bulan sebelumnya sudah ditutup, **Hari yang dijurnalkan** lengkap, dan penyusutan aset sudah dijalankan.
+Ada syarat yang belum terpenuhi. Kalau penyusutan aset tetap bulan itu belum dijalankan, kolom **Status** menyebutnya. Syarat lainnya tidak dijelaskan layar: periksa bulan sudah berakhir, bulan sebelumnya sudah ditutup, dan **Hari yang dijurnalkan** lengkap.
 → [Periode dan tahun buku](07-accounting/periode-dan-tahun-buku.md)
 
 ## Persediaan

@@ -18,7 +18,9 @@ import { useAssetAccess } from '@/composables/useAssetAccess'
 import { loadDepartments } from '@/composables/useDepartments'
 import { toast } from '@/composables/useToast'
 import { t, te } from '@/i18n'
+import { usePropertyStore } from '@/stores/property'
 import { formatDate, formatMoney, formatMonth } from '@/utils/format'
+import { fiscalGroupName } from './fiscalGroup'
 
 /**
  * The opening balances of the register (docs/architecture/37-fixed-assets.md 4.4, mockup 55): old assets from a file or one by one, with the dry run before anything is written, the mode (with a
@@ -26,6 +28,11 @@ import { formatDate, formatMoney, formatMonth } from '@/utils/format'
  */
 const router = useRouter()
 const { pid, canRead, canSetup } = useAssetAccess()
+const property = usePropertyStore()
+/** The journal date is not after the business date (internal/assets/opening.go: INVALID_VALUE on journal_date). */
+const businessDate = computed(() => property.clock?.business_date ?? '')
+/** The fiscal groups a row may name; blank keeps the group of the category (internal/assets/opening.go). */
+const FISCAL_GROUPS = ['NONE', 'G1', 'G2', 'G3', 'G4', 'BLD_PERMANENT', 'BLD_NON_PERMANENT']
 const TEMPLATE = [
   'name', 'category', 'location', 'department', 'supplier', 'acquisition_date', 'in_service_date', 'cost', 'residual_value', 'life_months', 'method', 'accumulated_depreciation', 'months_done',
   'unit_count', 'serial_no', 'warranty_until', 'start_rule', 'fiscal_group', 'fiscal_method', 'fiscal_accumulated_depreciation', 'fiscal_months_done',
@@ -161,6 +168,18 @@ const errorSummary = computed(() => summarise(result.value?.errors ?? []))
 const warningSummary = computed(() => summarise(result.value?.warnings ?? []))
 const summaryText = (s: Summary): string => (s.rows > 0 ? t('assets.opening.rowsWith', { n: s.rows, text: s.text }) : s.text)
 const categoryName = (code: string): string => categories.value.find((c) => c.code === code)?.name ?? code
+/** The cost account of a category of the comparison with the ledger: its code with the name the category gives it. */
+const costAccount = (categoryCode: string, accountCode: string): string => {
+  const c = categories.value.find((x) => x.code === categoryCode && x.cost_account_code === accountCode)
+  return t('assets.make.account', { account: c?.cost_account_name ? `${accountCode} ${c.cost_account_name}` : accountCode })
+}
+/** A journal line is a debit when its debit is above zero (the amounts are decimal strings). */
+const isDebit = (l: { debit: string }): boolean => /[1-9]/.test(l.debit) && !l.debit.trim().startsWith('-')
+/** What the server said about the file itself (too large, a column it does not know...), in the language of the page. */
+const csvError = computed(() => {
+  const f = error.value?.fieldErrors.find((x) => x.field === 'csv')
+  return f ? finding({ field: 'csv', code: f.code, message: ApiError.fieldErrorText(f) }) : undefined
+})
 const canImport = computed(() => !!result.value && result.value.valid && result.value.dry_run && result.value.rows.length > 0)
 </script>
 
@@ -180,7 +199,7 @@ const canImport = computed(() => !!result.value && result.value.valid && result.
     <Card class="flex flex-col gap-4 p-4" data-testid="opening-form">
       <div ref="datesRow" class="grid gap-x-3 gap-y-7 sm:grid-cols-3">
         <FormField :label="t('assets.opening.asOf')" :hint="t('assets.opening.asOfHint')" required><template #default="{ id }"><DateInput :id="id" v-model="as_of" name="as_of" /></template></FormField>
-        <FormField :label="t('assets.opening.journalDate')" :hint="t('assets.opening.journalDateHint')"><template #default="{ id }"><DateInput :id="id" v-model="journal_date" name="journal_date" :disabled="mode === 'REGISTER_ONLY'" /></template></FormField>
+        <FormField :label="t('assets.opening.journalDate')" :hint="t('assets.opening.journalDateHint')"><template #default="{ id }"><DateInput :id="id" v-model="journal_date" name="journal_date" :max="businessDate || undefined" :disabled="mode === 'REGISTER_ONLY'" /></template></FormField>
       </div>
       <fieldset class="m-0 grid gap-2 border-0 p-0 sm:grid-cols-2" :aria-label="t('assets.opening.mode')">
         <label class="flex cursor-pointer gap-2 rounded-lg border border-border p-3 text-sm" :class="mode === 'WITH_JOURNAL' ? 'border-primary bg-primary/5' : ''">
@@ -193,7 +212,7 @@ const canImport = computed(() => !!result.value && result.value.valid && result.
 
       <template v-if="!single">
         <FormField :label="t('assets.opening.file')" :hint="t('assets.opening.fileHint')"><template #default="{ id }"><input :id="id" type="file" accept=".csv,text/csv,text/plain" class="text-sm" data-testid="csv-file" @change="onFile" /></template></FormField>
-        <FormField :label="t('assets.opening.paste')"><template #default="{ id }"><textarea :id="id" v-model="csv" name="csv" rows="5" class="w-full rounded-md border border-input bg-background p-2 font-mono text-xs" data-testid="csv-text" /></template></FormField>
+        <FormField :label="t('assets.opening.paste')" :error="csvError"><template #default="{ id }"><textarea :id="id" v-model="csv" name="csv" rows="5" class="w-full rounded-md border border-input bg-background p-2 font-mono text-xs" data-testid="csv-text" /></template></FormField>
       </template>
       <form v-else ref="singleForm" novalidate class="flex flex-col gap-3" data-testid="single-form" @submit.prevent="guardForm($event, datesRow) && run(true)">
         <div class="grid gap-x-3 gap-y-7 sm:grid-cols-3">
@@ -222,7 +241,9 @@ const canImport = computed(() => !!result.value && result.value.valid && result.
             <FormField :label="t('assets.opening.unitCount')"><template #default="{ id }"><Input :id="id" v-model="row.unit_count" name="unit_count" inputmode="numeric" /></template></FormField>
             <FormField :label="t('assets.asset.serial')"><template #default="{ id }"><Input :id="id" v-model="row.serial_no" name="serial_no" /></template></FormField>
             <FormField :label="t('assets.asset.warranty')"><template #default="{ id }"><DateInput :id="id" v-model="row.warranty_until" name="warranty_until" /></template></FormField>
-            <FormField :label="t('assets.asset.fiscalGroup')"><template #default="{ id }"><Input :id="id" v-model="row.fiscal_group" name="fiscal_group" placeholder="G1" /></template></FormField>
+            <FormField :label="t('assets.asset.fiscalGroup')">
+              <template #default="{ id }"><NativeSelect :id="id" v-model="row.fiscal_group" name="fiscal_group"><option value="">{{ t('assets.opening.fiscalGroupDefault') }}</option><option v-for="g in FISCAL_GROUPS" :key="g" :value="g">{{ g === 'NONE' ? t('assets.opening.fiscalGroupNone') : fiscalGroupName(g) }}</option></NativeSelect></template>
+            </FormField>
             <FormField :label="t('assets.opening.fiscalMethod')"><template #default="{ id }"><NativeSelect :id="id" v-model="row.fiscal_method" name="fiscal_method"><option value="">–</option><option value="SL">{{ t('assets.method.SL') }}</option><option value="DB">{{ t('assets.method.DB') }}</option></NativeSelect></template></FormField>
             <FormField :label="t('assets.opening.fiscalAccum')"><template #default="{ id }"><Input :id="id" v-model="row.fiscal_accumulated_depreciation" name="fiscal_accumulated_depreciation" inputmode="decimal" /></template></FormField>
             <FormField :label="t('assets.opening.fiscalMonths')"><template #default="{ id }"><Input :id="id" v-model="row.fiscal_months_done" name="fiscal_months_done" inputmode="numeric" /></template></FormField>
@@ -241,7 +262,7 @@ const canImport = computed(() => !!result.value && result.value.valid && result.
       <Card class="overflow-x-auto p-0">
         <table class="w-full border-collapse text-sm" data-testid="result-rows">
           <thead><tr class="text-left text-xs uppercase text-muted-foreground">
-            <th class="p-2">#</th><th class="p-2">{{ t('assets.col.asset') }}</th><th class="p-2">{{ t('assets.col.category') }}</th><th class="p-2 text-right">{{ t('assets.col.cost') }}</th><th class="p-2 text-right">{{ t('assets.col.accum') }}</th>
+            <th class="p-2">{{ t('assets.opening.rowNo') }}</th><th class="p-2">{{ t('assets.col.asset') }}</th><th class="p-2">{{ t('assets.col.category') }}</th><th class="p-2 text-right">{{ t('assets.col.cost') }}</th><th class="p-2 text-right">{{ t('assets.col.accum') }}</th>
             <th class="p-2 text-right">{{ t('assets.opening.monthsDone') }}</th><th class="p-2 text-right">{{ t('assets.opening.fiscalAccum') }}</th><th class="p-2">{{ t('assets.opening.checkResult') }}</th>
           </tr></thead>
           <tbody>
@@ -271,13 +292,13 @@ const canImport = computed(() => !!result.value && result.value.valid && result.
         <Card v-if="result.mode === 'WITH_JOURNAL'" class="flex flex-col gap-1 p-4" data-testid="result-journal">
           <h2 class="m-0 text-base font-semibold">{{ t('assets.opening.journalPreview', { date: formatDate(result.journal_date) }) }}</h2>
           <div v-for="(l, i) in result.journal_preview" :key="i" class="flex justify-between gap-3 text-sm tabular-nums">
-            <span>{{ Number(l.debit) > 0 ? 'Dr' : 'Cr' }} {{ l.account_code }} {{ l.account_name }}</span><span>{{ formatMoney(Number(l.debit) > 0 ? l.debit : l.credit) }}</span>
+            <span>{{ isDebit(l) ? t('assets.opening.debit') : t('assets.opening.credit') }} · {{ l.account_code }} {{ l.account_name }}</span><span>{{ formatMoney(isDebit(l) ? l.debit : l.credit) }}</span>
           </div>
         </Card>
         <Card v-else class="flex flex-col gap-1 p-4" data-testid="result-glcheck">
           <h2 class="m-0 text-base font-semibold">{{ t('assets.opening.glCheck') }}</h2>
           <div v-for="g in result.gl_check" :key="g.category_code" class="text-sm tabular-nums">
-            <div class="flex justify-between gap-3"><span>{{ g.category_code }} · {{ g.cost_account_code }}</span><span>{{ formatMoney(g.register_cost) }} / {{ formatMoney(g.ledger_cost) }}</span></div>
+            <div class="flex justify-between gap-3"><span>{{ categoryName(g.category_code) }} · {{ costAccount(g.category_code, g.cost_account_code) }}</span><span>{{ formatMoney(g.register_cost) }} / {{ formatMoney(g.ledger_cost) }}</span></div>
             <div v-if="Number(g.cost_difference) !== 0 || Number(g.accum_difference) !== 0" class="text-xs text-destructive">{{ t('assets.opening.difference') }}: {{ formatMoney(g.cost_difference) }} / {{ formatMoney(g.accum_difference) }}</div>
           </div>
         </Card>

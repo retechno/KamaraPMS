@@ -41,7 +41,7 @@
 - **"Bulan-bulan sebelum bulan ini harus dijalankan penyusutannya dulu sebelum aset diubah."**: jalankan dulu penyusutan bulan yang tertinggal. Lihat [Penyusutan bulanan](penyusutan-bulanan.md).
 - **"Umur itu tidak menyisakan bulan untuk menyusutkan sisa nilai aset."**: umur baru harus lebih panjang dari bulan yang sudah berjalan.
 - **Menambah nilai aset** dilakukan dari daftar tunggu dengan **Tambah ke aset**. Lihat [Daftar tunggu dan register](daftar-tunggu-dan-register.md).
-- **Tombol Batalkan aset dan Ubah data** tetap tampil pada aset yang sudah disusutkan atau sedang menunggu pelepasan, tetapi tindakannya ditolak.
+- **Tombol Ubah data dan Batalkan aset** tidak tampil selama pelepasan aset menunggu persetujuan. **Batalkan aset** juga tidak tampil pada aset yang sudah disusutkan, ditambah nilainya, dilepas, atau diganti kategorinya.
 - **Memindahkan banyak aset sekaligus** belum bisa dilakukan dari layar. Pindahkan satu per satu.
 - **Mulai disusutkan saat Selesai dibangun** terisi dari **Mulai penyusutan (bawaan)** di pengaturan aset, sama seperti di jendela **Jadikan aset**. Periksa pilihannya sebelum mengklik **Simpan perubahan**. Selama aset belum disusutkan, pilihan ini masih bisa diubah lewat **Ubah data**.
 

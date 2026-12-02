@@ -216,7 +216,6 @@ async function made(): Promise<void> {
       <span>{{ tab === 'dismissed' ? t('assets.waiting.totalDismissed') : t('assets.waiting.totalWaiting') }}</span>
       <span>{{ formatMoney(tab === 'dismissed' ? page.counts.dismissed_cost : page.counts.waiting_cost) }}</span>
     </p>
-    <p class="m-0 text-xs text-muted-foreground">{{ t('assets.waiting.note') }}</p>
   </template>
 
   <AssetMakeDialog v-if="pid !== null" :line="making" :categories="categories" :locations="locations" :threshold="page?.capitalization_threshold ?? '0'" :start-rule="startRule" :property-id="pid" @close="making = null" @done="made" />

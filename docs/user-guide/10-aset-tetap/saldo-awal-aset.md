@@ -14,7 +14,7 @@
    | Field | Wajib? | Keterangan |
    |---|---|---|
    | Per tanggal (akhir bulan) | Ya | Akhir bulan posisi saldo, misalnya `31/10/2026`. Register menyusutkan mulai bulan berikutnya. |
-   | Tanggal jurnal | Tidak | Kosong berarti sehari setelah tanggal "per", tetapi tidak sebelum tanggal mulai akuntansi dan tidak lewat dari hari ini. Petunjuk di layar ("Kosong berarti tanggal "per"") kurang tepat: periksa tanggal jurnal di pratinjau. |
+   | Tanggal jurnal | Tidak | Tidak boleh setelah tanggal bisnis. Kosong berarti sehari setelah tanggal "per", dimajukan ke tanggal mulai akuntansi bila lebih awal, dan tidak pernah setelah tanggal bisnis. Tanggal yang dipakai tampil di judul pratinjau jurnal. |
    | Dengan jurnal / Register saja | Ya | **Dengan jurnal**: buku besar belum berisi aset ini, jadi jurnal dibuat (harga di debit, akumulasi di kredit, selisihnya ke ekuitas saldo awal 3900). **Register saja**: buku besar sudah berisi saldonya, jadi tanpa jurnal, dan total per kategori harus sama dengan buku besar. |
 
 3. Isi asetnya: tempel atau pilih berkas CSV, atau isi formulir satu aset.
@@ -50,7 +50,8 @@
 - **Semua impor memakai tanggal "per" yang sama.** Impor kedua dengan tanggal lain ditolak: "Register dimulai pada {month}: saldo awal adalah posisi akhir bulan sebelumnya.".
 - **Template CSV:** kolom `category` diisi kode kategori, misalnya `FFE` seperti di baris contoh **Unduh template CSV**, bukan namanya. Kode lain ditolak dengan "Kategori tidak ada di properti ini.". Daftar kode ada di pilihan **Kategori** pada formulir satu aset.
 - **Angka di berkas** memakai titik sebagai pemisah desimal, dan tanggal ditulis tahun-bulan-hari (`2024-01-02`).
-- **Pratinjau jurnal** memakai singkatan `Dr` (debit) dan `Cr` (kredit).
+- **Pratinjau jurnal** menulis setiap baris sebagai **Debit** atau **Kredit**, lalu kode dan nama akunnya.
+- **Kelompok fiskal** pada formulir satu aset dipilih dari daftar: **Sama dengan kategori** (bawaan), **Tanpa kelompok fiskal**, **Kelompok 1** sampai **Kelompok 4**, **Bangunan permanen**, atau **Bangunan tidak permanen**. Di berkas CSV, tulis kodenya (`NONE`, `G1` sampai `G4`, `BLD_PERMANENT`, `BLD_NON_PERMANENT`).
 
 ## Terkait
 

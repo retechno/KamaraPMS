@@ -2,6 +2,7 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { resetDepartments } from '@/composables/useDepartments'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -267,7 +268,7 @@ describe('the register history of an asset (KD-09)', () => {
     const text = (i: number) => body(`[data-testid=history-${i}]`).text()
     expect(text(0)).toContain('Residual value changed: 0 → 500,000')
     expect(text(1)).toContain('Method changed: Straight line → Declining balance ×2')
-    expect(text(2)).toContain('Category changed: FFE → BLDG')
+    expect(text(2)).toContain('Category changed: FF&E → BLDG') // the name of a category the page knows, the code of one it does not
     expect(text(3)).toContain('Value added: 2,000,000')
     for (const i of [0, 1, 2, 3]) expect(text(i)).not.toContain('object')
   })
@@ -538,5 +539,26 @@ describe('the dialogs of the asset page, what is seen is what is sent', () => {
     await click('[data-testid=revise-confirm]')
     expect(callTo(POST, '/assets/{id}/revisions')).toBeUndefined()
     expect(document.body.textContent).toContain('Write as dd/mm/yyyy')
+  })
+})
+
+describe('D2a: the asset dialogs of the waiting list', () => {
+  it('adds the line to the values of the asset in decimals, never as a float', async () => {
+    const small = { ...asset, cost: '0.10', carrying_value: '0.10' }
+    await setup(AssetWaitingView, MANAGE, '/assets/waiting', (path) => (path.endsWith('/assets/waiting') ? { data: { ...waitingPage(), data: [{ ...waitingLine, cost: '0.20' }] } } : path.endsWith('/assets') ? { data: { data: [small], total: 1, summary } } : ok(path)))
+    usePropertyStore().current = { id: 7, currency_decimals: 2 } as never
+    await click('[data-testid=add-1]')
+    await choose('[data-testid=addvalue-asset]', 2)
+    expect(body('[data-testid=addvalue-cost-after]').text()).toBe('0.30') // 0.1 + 0.2 is 0.30000000000000004 as floats
+    expect(body('[data-testid=addvalue-carrying-after]').text()).toBe('0.30')
+  })
+
+  it('says why a line cannot become an asset (the reason of LINE_NOT_ELIGIBLE), in the language of the page', async () => {
+    setLocale('id')
+    await setup(AssetWaitingView, MANAGE, '/assets/waiting')
+    await click('[data-testid=make-1]')
+    POST = vi.fn().mockRejectedValue(new ApiError({ type: 'about:blank', title: 'Conflict', status: 409, code: 'LINE_NOT_ELIGIBLE', detail: 'the journal line cannot become an asset', context: { reason: 'OPERATING_EQUIPMENT_EXPENSED', journal: 'JV-000011', line: 1 } }))
+    await click('[data-testid=make-confirm]')
+    expect(body('[data-testid=not-eligible]').text()).toBe('Properti membebankan peralatan operasional langsung saat dibeli (pengaturan aset).')
   })
 })

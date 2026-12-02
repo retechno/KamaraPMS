@@ -20,8 +20,10 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { useAssetAccess } from '@/composables/useAssetAccess'
 import { toast } from '@/composables/useToast'
 import { t, te } from '@/i18n'
+import { humanize } from '@/i18n/labels'
 import { usePropertyStore } from '@/stores/property'
 import { formatDate, formatMoney, formatMonth } from '@/utils/format'
+import { assetCancellable, assetEditable } from './assetRules'
 import { fiscalGroupLabel } from './fiscalGroup'
 import AssetDisposeDialog from './AssetDisposeDialog.vue'
 import AssetMoveDialog from './AssetMoveDialog.vue'
@@ -108,6 +110,20 @@ const methodText = computed(() => {
   if (!a || noDepreciation.value || !a.method) return t('assets.life.notDepreciated')
   return `${t(`assets.method.${a.method}`)} · ${t('assets.life.months', { n: a.life_months ?? 0 })}`
 })
+// the categories, by code: a change of category in the history names them, and the dialog to change it lists them
+const categories = ref<AssetCategory[]>([])
+async function loadCategories(): Promise<void> {
+  const propertyId = pid.value
+  if (propertyId === null) return
+  try {
+    const { data } = await api.GET('/api/v1/properties/{propertyId}/assets/categories', { params: { path: { propertyId } } })
+    categories.value = data?.data ?? []
+  } catch {
+    categories.value = []
+  }
+}
+/** The name of a category from its code (the code itself when the page does not know it). */
+const categoryName = (code: string): string => categories.value.find((c) => c.code === code)?.name ?? code
 // what happened to the asset: moves, changes, months of depreciation and disposals, in the order they happened
 const history = ref<AssetHistoryEntry[]>([])
 async function loadHistory(): Promise<void> {
@@ -116,10 +132,12 @@ async function loadHistory(): Promise<void> {
   if (propertyId === null || !canRead.value || !asset.value) return
   try {
     const { data } = await api.GET('/api/v1/properties/{propertyId}/assets/{id}/history', { params: { path: { propertyId, id: assetId.value } } })
-    history.value = data ?? []
+    history.value = Array.isArray(data) ? data : []
   } catch (e) {
     error.value = e instanceof ApiError ? e : null
   }
+  // a change of category is kept with the codes of the categories: the page names them
+  if (history.value.some((e) => e.kind === 'CATEGORY') && !categories.value.length) await loadCategories()
 }
 // the repair requests that name the asset, without any cost (docs/architecture/37-fixed-assets.md 4.11)
 const repairs = ref<AssetRepair[]>([])
@@ -154,7 +172,7 @@ function revisedValue(kind: string, s: Record<string, unknown>): string {
       const label = te(`assets.method.${m}`) ? t(`assets.method.${m}`) : m
       return m === 'DB' && s.db_factor !== null && s.db_factor !== undefined ? `${label} ×${Number(s.db_factor)}` : label
     }
-    default: return shownValue(s.category)
+    default: return categoryName(shownValue(s.category))
   }
 }
 function historyText(e: AssetHistoryEntry): string {
@@ -178,7 +196,7 @@ function historyText(e: AssetHistoryEntry): string {
       return `${t(`assets.history.kind.${e.kind}`)}${te(`assets.dispose.kindShort.${k}`) ? `: ${t(`assets.dispose.kindShort.${k}`)}` : ''}`
     }
     default:
-      return te(`assets.history.kind.${e.kind}`) ? t(`assets.history.kind.${e.kind}`) : e.kind
+      return te(`assets.history.kind.${e.kind}`) ? t(`assets.history.kind.${e.kind}`) : humanize(e.kind)
   }
 }
 /** The reason of an entry: a disposal keeps a code (SOLD, DAMAGED...), shown only when it has a text. */
@@ -187,7 +205,7 @@ function historyReason(e: AssetHistoryEntry): string {
   return e.reason ?? ''
 }
 
-const kindText = (kind: string): string => (te(`assets.ledger.kind.${kind}`) ? t(`assets.ledger.kind.${kind}`) : kind)
+const kindText = (kind: string): string => (te(`assets.ledger.kind.${kind}`) ? t(`assets.ledger.kind.${kind}`) : humanize(kind))
 
 // the details
 const editing = ref(false)
@@ -260,7 +278,6 @@ async function cancelAsset(): Promise<void> {
 const moving = ref(false)
 const revising = ref<'TERMS' | 'CATEGORY' | null>(null)
 const disposing = ref(false)
-const categories = ref<AssetCategory[]>([])
 const startRule = ref<AssetSettings['start_rule']>('IN_SERVICE_MONTH')
 const actionable = computed(() => !!asset.value && asset.value.status === 'ACTIVE' && !asset.value.disposal_pending)
 const isCip = computed(() => asset.value?.category_kind === 'CIP')
@@ -278,12 +295,7 @@ async function openMove(): Promise<void> {
 async function openRevise(kind: 'TERMS' | 'CATEGORY'): Promise<void> {
   const propertyId = pid.value
   if (propertyId === null) return
-  try {
-    const { data } = await api.GET('/api/v1/properties/{propertyId}/assets/categories', { params: { path: { propertyId } } })
-    categories.value = data?.data ?? []
-  } catch {
-    categories.value = []
-  }
+  await loadCategories()
   // the start rule of the property is the default of a finished building (KD-28); without the settings the dialog keeps the month in service
   try {
     const { data } = await api.GET('/api/v1/properties/{propertyId}/assets/settings', { params: { path: { propertyId } } })
@@ -317,8 +329,8 @@ async function disposed(): Promise<void> {
       <template #actions>
         <Badge :variant="statusVariant" data-testid="asset-status">{{ t(`assets.status.${asset.status}`) }}</Badge>
         <Badge v-if="asset.disposal_pending" variant="warning" data-testid="asset-disposal-pending">{{ t('assets.dispose.pendingBadge') }}</Badge>
-        <Button v-if="canManage && asset.status === 'ACTIVE'" variant="outline" data-testid="asset-edit" @click="openEdit">{{ t('assets.asset.edit') }}</Button>
-        <Button v-if="canManage && asset.status === 'ACTIVE'" variant="outline" data-testid="asset-cancel" @click="cancelling = true; formError = null; reason = ''">{{ t('assets.asset.cancel') }}</Button>
+        <Button v-if="canManage && assetEditable(asset)" variant="outline" data-testid="asset-edit" @click="openEdit">{{ t('assets.asset.edit') }}</Button>
+        <Button v-if="canManage && assetCancellable(asset)" variant="outline" data-testid="asset-cancel" @click="cancelling = true; formError = null; reason = ''">{{ t('assets.asset.cancel') }}</Button>
         <Button as-child variant="outline"><RouterLink :to="{ path: '/assets/labels', query: { ids: String(asset.id) } }" data-testid="asset-label">{{ t('assets.asset.label') }}</RouterLink></Button>
       </template>
     </PageHeader>

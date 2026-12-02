@@ -177,7 +177,7 @@ const hasNotes = computed(() => (report.value?.rows ?? []).some((r) => notes(r).
         <Card class="flex flex-col gap-2 p-4" data-testid="fiscal-rates">
           <h2 class="m-0 text-base font-semibold">{{ t('assets.fiscalReport.ratesTitle') }}</h2>
           <ul class="m-0 flex list-none flex-wrap gap-2 p-0 text-sm">
-            <li v-for="r in report.rates" :key="r.code"><Badge variant="outline" :data-testid="`fiscal-rate-${r.code}`">{{ fiscalGroupName(r.code) }} · {{ t('assets.fiscalReport.years', { n: r.life_years }) }} · SL {{ ratePercent(r.sl_rate) }}<template v-if="r.db_rate"> · DB {{ ratePercent(r.db_rate) }}</template></Badge></li>
+            <li v-for="r in report.rates" :key="r.code"><Badge variant="outline" :data-testid="`fiscal-rate-${r.code}`">{{ fiscalGroupName(r.code) }} · {{ t('assets.fiscalReport.years', { n: r.life_years }) }} · {{ t('assets.method.SL') }} {{ ratePercent(r.sl_rate) }}<template v-if="r.db_rate"> · {{ t('assets.method.DB') }} {{ ratePercent(r.db_rate) }}</template></Badge></li>
           </ul>
           <p class="m-0 text-xs text-muted-foreground">{{ t('assets.fiscalReport.confirm') }}</p>
         </Card>

@@ -15,7 +15,8 @@ import { DateInput } from '@/components/ui/date-input'
 import { guardForm } from '@/utils/forms'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useAssetAccess } from '@/composables/useAssetAccess'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
+import { humanize } from '@/i18n/labels'
 import { formatDate, formatMoney, formatMonth } from '@/utils/format'
 import { downloadCsv, money } from '@/views/accounting/reportApi'
 
@@ -125,6 +126,8 @@ function print(): void {
 
 const placeRows = (rows: AssetPlacementRow[] | undefined): AssetPlacementRow[] => rows ?? []
 const th = 'p-2 text-xs font-medium uppercase text-muted-foreground'
+/** The status of an asset in words (ACTIVE, DISPOSED, CANCELLED), never the code. */
+const statusText = (s: string): string => (te(`assets.status.${s}`) ? t(`assets.status.${s}`) : humanize(s))
 </script>
 
 <template>
@@ -167,7 +170,7 @@ const th = 'p-2 text-xs font-medium uppercase text-muted-foreground'
           <tbody>
             <tr v-for="r in register.rows" :key="r.asset_id" class="border-b border-border" :data-testid="`register-row-${r.number}`">
               <td class="p-2"><RouterLink :to="`/assets/${r.asset_id}`">{{ r.number }}</RouterLink></td><td class="p-2">{{ r.name }}</td><td class="p-2">{{ r.category_name }}</td><td class="p-2">{{ r.location_name ?? '–' }}</td>
-              <td class="p-2 text-right">{{ formatMoney(r.cost) }}</td><td class="p-2 text-right">{{ formatMoney(r.accum_depr) }}</td><td class="p-2 text-right">{{ formatMoney(r.carrying_value) }}</td><td class="p-2">{{ r.status }}</td>
+              <td class="p-2 text-right">{{ formatMoney(r.cost) }}</td><td class="p-2 text-right">{{ formatMoney(r.accum_depr) }}</td><td class="p-2 text-right">{{ formatMoney(r.carrying_value) }}</td><td class="p-2">{{ statusText(r.status) }}</td>
             </tr>
           </tbody>
           <tfoot><tr class="font-semibold" data-testid="register-total"><td class="p-2" colspan="4">{{ t('assets.reports.totalOf', { n: register.count }) }} · {{ formatDate(register.as_of) }}</td><td class="p-2 text-right">{{ formatMoney(register.cost) }}</td><td class="p-2 text-right">{{ formatMoney(register.accum_depr) }}</td><td class="p-2 text-right">{{ formatMoney(register.carrying_value) }}</td><td /></tr></tfoot>

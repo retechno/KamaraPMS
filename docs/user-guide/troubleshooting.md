@@ -206,7 +206,6 @@ Cari pesan yang muncul di layar pada tabel di bawah, baca penyebabnya, lalu kerj
 | "Opname di tempat ini sudah dibuka. Tutup dulu." | Satu tempat hanya punya satu opname terbuka. | Lanjutkan atau tutup opname yang sudah ada. → [Opname aset dan label QR](10-aset-tetap/opname-aset-dan-label-qr.md) |
 | "Kamera tidak diizinkan. Izinkan di browser, atau ketik kodenya." | Browser belum mengizinkan kamera. | Izinkan kamera di pengaturan browser, atau ketik kodenya. → [Opname aset dan label QR](10-aset-tetap/opname-aset-dan-label-qr.md) |
 | **Mulai disusutkan** di jendela **Jadikan aset** terpilih pada bulan yang tidak diharapkan | Pilihan awalnya mengikuti **Mulai penyusutan (bawaan)** di **Pengaturan aset**, bertanda "bawaan properti". | Pilih bulan lain untuk aset ini, atau minta administrator mengubah pengaturannya. Selama aset belum disusutkan, bisa diubah lewat **Ubah data**. → [Pengaturan aset](10-aset-tetap/pengaturan-aset.md) |
-| "Menambah nilai pada aset yang sudah ada menyusul di rilis berikutnya." | Catatan lama di bawah daftar tunggu. | Abaikan. Tombol **Tambah ke aset** sudah bisa dipakai. → [Daftar tunggu dan register](10-aset-tetap/daftar-tunggu-dan-register.md) |
 
 ## Audit malam
 

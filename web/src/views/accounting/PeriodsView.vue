@@ -13,9 +13,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { i18n, t } from '@/i18n'
+import { i18n, t, te } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { formatMonth } from '@/utils/format'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -30,6 +31,21 @@ const reopening = ref<{ start: string; reason: string } | null>(null)
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const monthLabel = (start: string): string => new Date(`${start}T00:00:00Z`).toLocaleDateString(i18n.global.locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/**
+ * What another module still has to do before a month closes (internal/accounting/periods.go: the period's blockers, and the context of 409
+ * PERIOD_NOT_READY), in the language of the page: today only the depreciation of the fixed assets (internal/assets/depreciation.go CloseBlockers).
+ */
+type Blocker = { code: string; message: string; params?: Record<string, string> }
+function blockerText(b: Blocker): string {
+  const p = b.params ?? {}
+  const key = `accounting.pBlocker.${b.code}`
+  return te(key) ? t(key as never, { ...p, month: p.month ? formatMonth(p.month) : '' } as never) : b.message
+}
+const errorBlockers = computed<Blocker[]>(() => {
+  const list = error.value?.code === 'PERIOD_NOT_READY' ? error.value.context.blockers : undefined
+  return Array.isArray(list) ? (list as Blocker[]) : []
+})
 
 const columns = computed<Column<GlPeriod>[]>(() => [
   { key: 'month', label: t('accounting.pMonth') },
@@ -96,7 +112,9 @@ watch(() => pid.value, () => {
 
 <template>
   <PageHeader :title="t('accounting.pTitle')" />
-  <ErrorNotice v-if="error" :error="error" inline data-testid="period-error" />
+  <ErrorNotice v-if="error" :error="error" inline data-testid="period-error">
+    <ul v-if="errorBlockers.length" class="m-0 mt-1 pl-5 text-sm" data-testid="period-error-blockers"><li v-for="(b, i) in errorBlockers" :key="i">{{ blockerText(b) }}</li></ul>
+  </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
   <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatPeriods'), permission: 'accounting.view' }) }}</p>
@@ -123,6 +141,7 @@ watch(() => pid.value, () => {
         <template #cell-status="{ row }">
           <Badge :variant="row.status === 'CLOSED' ? 'outline' : 'success'">{{ row.status === 'CLOSED' ? t('accounting.closed') : t('accounting.open') }}</Badge>
           <small v-if="row.reopen_reason && row.status === 'OPEN'" class="text-muted-foreground"> · {{ t('accounting.fyReopened', { reason: row.reopen_reason }) }}</small>
+          <small v-for="(b, i) in row.status === 'OPEN' ? (row.blockers ?? []) : []" :key="i" class="block text-warning-text" :data-testid="`period-blocker-${row.period_start}`">{{ blockerText(b) }}</small>
         </template>
         <template #cell-days="{ row }">{{ t('accounting.fyOf', { n: row.posted_days, total: row.days }) }}</template>
         <template #cell-actions="{ row }">
