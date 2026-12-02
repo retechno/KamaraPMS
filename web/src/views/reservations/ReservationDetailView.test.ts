@@ -154,7 +154,7 @@ describe('ReservationDetailView', () => {
     await flushPromises()
     expect(POST.mock.calls.at(-1)).toEqual(['/api/v1/properties/{propertyId}/reservations/{id}/cancel', { params: { path: { propertyId: 7, id: 1 } }, body: { version: 2, reason: 'guest request' } }])
     expect(w.get('[data-testid=status]').text()).toBe('Cancelled')
-    expect(w.get('[data-testid=notice]').text()).toContain('-300000')
+    expect(w.get('[data-testid=notice]').text()).toContain('-300,000')
     expect(w.find('[data-testid=reinstate]').exists()).toBe(true)
     expect(w.find('[data-testid=cancel]').exists()).toBe(false)
   })
@@ -175,8 +175,17 @@ describe('ReservationDetailView', () => {
     w.unmount()
   })
 
-  it('asks for an upgrade when another type is chosen', async () => {
+  it('offers only the booked type to a role without reservation.upgrade (reservations/lines.go refuses another type)', async () => {
     const w = mountView()
+    await flushPromises()
+    await w.get('[data-testid=assign-4]').trigger('click')
+    await flushPromises()
+    expect(w.get('select[name=assign_type]').findAll('option').map((o) => o.text())).toEqual(['DLX (booked)'])
+    w.unmount()
+  })
+
+  it('asks for an upgrade when another type is chosen', async () => {
+    const w = mountView(reservation(), [...ALL, 'reservation.upgrade'])
     await flushPromises()
     await w.get('[data-testid=assign-4]').trigger('click')
     await flushPromises()
@@ -226,6 +235,21 @@ describe('ReservationDetailView', () => {
     expect(init.params.header['Idempotency-Key']).toBeTruthy()
     expect(init.body).toMatchObject({ amount: '500000', payment_method: 'BANK_TRANSFER' })
     expect(w.get('[data-testid=notice]').text()).toContain('PAY000001')
+    expect(w.get('[data-testid=notice]').text()).toContain('-600,000') // the balance as money, not -600000
+  })
+
+  it('names the source and the status of a folio in words, in Indonesian too', async () => {
+    setLocale('id')
+    try {
+      const w = mountView(reservation({ source: 'WALK_IN', folios: [{ id: 3, folio_number: 'FOL000001', stay_id: null, status: 'OPEN', balance: '-100000' }] }))
+      await flushPromises()
+      expect(w.text()).toContain('Walk-in')
+      expect(w.text()).not.toContain('WALK_IN')
+      expect(w.text()).toContain('Terbuka · saldo')
+      expect(w.get('select[name=source]').findAll('option').map((o) => o.text())).toContain('Telepon')
+    } finally {
+      setLocale('en')
+    }
   })
 
   it('takes a deposit by QRIS', async () => {
@@ -433,6 +457,7 @@ describe('ReservationDetailView', () => {
         params: { path: { propertyId: 7, id: 1 } }, body: { type: 'CANCEL_FEE', reservation_room_id: null, amount: '500000', reason: 'late cancellation' },
       })
       expect(w.get('[data-testid=notice]').text()).toContain('FOL000009')
+      expect(w.get('[data-testid=notice]').text()).toContain('500,000')
       expect(w.find('form[data-testid=fee-form]').exists()).toBe(false)
     })
 

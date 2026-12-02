@@ -18,7 +18,7 @@ Setiap kamar punya dua keterangan yang berbeda:
 2. Baca warna setiap kotak kamar:
    - Kamar **kosong** atau **dipesan** diwarnai sesuai status kebersihannya. Keterangan warnanya ada di bawah judul.
    - Kamar **terisi** berwarna putih, dengan garis di kiri dan label kecil yang menunjukkan kebersihannya.
-   - Kamar **diblokir** bergaris abu-abu, dengan tulisan **Rusak (OOO)** atau **Tidak dilayani (OOS)**.
+   - Kamar **diblokir** bergaris abu-abu, dengan tulisan **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**.
    - Ikon kecil menandai **Jangan diganggu**, **Minta dibereskan**, dan **Prioritas tinggi**.
 3. Saring papan kalau perlu:
 

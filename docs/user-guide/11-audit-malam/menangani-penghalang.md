@@ -83,7 +83,7 @@ Di langkah 6, semua temuan biaya kamar, bill outlet, persediaan, dan akuntansi d
 | "{barang}: butuh {jumlah} {satuan} malam ini, di rak {jumlah}. Tutup hari tetap jalan dan saldo jadi minus." | Stok amenities tidak cukup. | Minta staf persediaan mengisi stoknya. |
 | "Paket {tanggal} punya bagian yang gagal." | Paket audit malam hari itu tidak lengkap. | Bangun ulang bagian yang gagal di arsip. Lihat [Paket audit malam](paket-audit-malam.md). |
 | "Paket {tanggal} tidak bisa dikirim lewat e-mail ke {alamat}." | E-mail paket gagal terkirim. | Kirim ulang dari **Arsip audit malam**. |
-| "Blokir OOO pada kamar {kamar} berakhir {tanggal}." (atau `OOS`) | Blokir kamar rusak (OOO) atau tidak dilayani (OOS) berakhir. | Hanya pemberitahuan. Periksa apakah kamar sudah siap dijual. Lihat [Blokir kamar OOO dan OOS](../02-housekeeping/blokir-kamar-ooo-oos.md). |
+| "Blokir OOO pada kamar {kamar} berakhir {tanggal}." (atau `OOS`) | Blokir kamar OOO (perbaikan) atau OOS (tidak dipakai sementara) berakhir. | Hanya pemberitahuan. Periksa apakah kamar sudah siap dijual. Lihat [Blokir kamar OOO dan OOS](../02-housekeeping/blokir-kamar-ooo-oos.md). |
 
 ## Hasilnya
 

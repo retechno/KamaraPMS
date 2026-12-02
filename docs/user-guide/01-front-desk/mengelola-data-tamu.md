@@ -53,20 +53,16 @@ Tamu punya profil dengan kode sendiri yang diawali `GST`, misalnya `GST000001`. 
 
 ## Perlu diperhatikan
 
-- **Peringatan duplikat** tidak menghentikan penyimpanan: profil baru tetap dibuat. Alasannya tampil dalam bahasa Inggris di dalam kurung:
-  - `same email` (email sama)
-  - `same phone` (telepon sama)
-  - `same id document` (identitas sama)
-  - `same name and birth date` (nama dan tanggal lahir sama)
+- **Peringatan duplikat** tidak menghentikan penyimpanan: profil baru tetap dibuat. Alasannya tampil di dalam kurung: **email sama**, **telepon sama**, **dokumen identitas sama**, atau **nama dan tanggal lahir sama**.
 
   KamaraPMS belum punya fitur menggabungkan dua profil. Kalau profilnya ternyata dobel, pakai profil yang lama untuk reservasi berikutnya.
 - **Mengosongkan kolom lalu menekan Simpan** menghapus isi kolom itu dari profil.
-- **Pesan `id_type and id_number go together`** (bahasa Inggris, artinya jenis dan nomor identitas harus diisi bersama) muncul kalau hanya salah satunya diisi.
+- **Pesan "Isi bersama isian pasangannya, atau kosongkan semuanya."** di bawah nomor identitas muncul kalau hanya salah satu dari jenis dan nomor identitas yang diisi.
 - **"Format tidak valid."** di bawah kolom berarti isiannya tidak sesuai format, misalnya kewarganegaraan lebih dari dua huruf atau telepon berisi huruf.
-- **Kolom Peran dan Status di kartu Riwayat** masih tampil sebagai kode bahasa Inggris:
-  - Peran: `booker` (pemesan), `occupant` (penghuni kamar), `primary` (tamu utama), `accompanying` (tamu pendamping).
-  - Status: `CONFIRMED` (dipesan), `CANCELLED` (dibatalkan), `DRAFT` (draf), `OPEN` (sedang menginap), `CHECKED_OUT` (sudah check-out).
-- **Profil hanya bisa dibaca** kalau Anda tidak berwenang mengubahnya. Layar menampilkan "Anda dapat melihat profil ini tetapi tidak mengubahnya: mengubah membutuhkan guest.write di properti tempat tamu pernah menginap atau memesan." (`guest.write` adalah izin "Membuat dan mengubah profil tamu").
+- **Kolom Peran dan Status di kartu Riwayat:**
+  - Peran: **Pemesan** (tamu yang memesan reservasi), **Tamu kamar** (tamu yang ditulis pada kamar reservasi), **Tamu utama** dan **Tamu pendamping** (pada masa menginap).
+  - Status: **Draf**, **Terkonfirmasi**, atau **Dibatalkan** untuk reservasi; **Menginap**, **Sudah check-out**, atau **Dibatalkan** untuk masa menginap.
+- **Profil hanya bisa dibaca** kalau Anda tidak berwenang mengubahnya. Layar menampilkan "Anda dapat melihat profil ini tetapi tidak mengubahnya: mengubah membutuhkan izin "Membuat dan mengubah profil tamu" di properti tempat tamu pernah menginap atau memesan."
 - Data tamu juga bisa diubah dari **Tamu hari ini** (tombol **Ubah tamu**) dan dari halaman reservasi atau halaman **Menginap**.
 
 ## Terkait

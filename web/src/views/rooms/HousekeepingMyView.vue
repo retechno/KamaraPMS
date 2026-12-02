@@ -21,6 +21,7 @@ import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { formatTime } from '@/utils/format'
 
 /**
  * The cleaning work on a phone. A housekeeper sees their own tasks as large cards, in the order the API gives (high priority first, then floor and room) and does the work from the card:
@@ -192,7 +193,8 @@ async function assign(userId: number | null): Promise<void> {
   })
 }
 
-const time = (iso: string | null | undefined): string => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '')
+// The time of day on the property's clock, the same everywhere in the application ("14:30"), whatever the language of the browser.
+const time = (iso: string | null | undefined): string => formatTime(iso)
 const workloadDone = (w: HousekeepingTaskList['workload'][number]): number => w.done + w.skipped
 const workloadKey = (w: HousekeepingTaskList['workload'][number]): 'none' | number => w.user_id ?? 'none'
 const workloadPercent = (w: HousekeepingTaskList['workload'][number]): number => (w.total ? Math.round((workloadDone(w) / w.total) * 100) : 0)

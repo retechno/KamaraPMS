@@ -6,8 +6,8 @@
 
 Ada dua jenis blokir:
 
-- **Rusak (OOO)**, singkatan dari *out of order* (rusak): kamar tidak bisa dipakai karena kerusakan, misalnya AC mati atau kebocoran.
-- **Tidak dilayani (OOS)**, singkatan dari *out of service* (tidak dilayani): kamar sebenarnya layak, tetapi sengaja tidak dijual, misalnya untuk pengecatan atau dipakai sebagai gudang sementara.
+- **OOO (perbaikan)**, singkatan dari *out of order*: kamar tidak bisa dipakai karena kerusakan yang sedang diperbaiki, misalnya AC mati atau kebocoran.
+- **OOS (tidak dipakai sementara)**, singkatan dari *out of service*: kamar sebenarnya layak, tetapi sengaja tidak dijual untuk sementara, misalnya untuk pengecatan atau dipakai sebagai gudang.
 
 Keduanya sama-sama membuat kamar tidak bisa dijual. Bedanya hanya label, untuk laporan dan untuk staf.
 
@@ -19,14 +19,14 @@ Keduanya sama-sama membuat kamar tidak bisa dijual. Bedanya hanya label, untuk l
    | Field | Wajib? | Keterangan |
    |---|---|---|
    | Kamar | Ya | Nomor kamar, misalnya `310`. |
-   | Jenis | Ya | **Rusak (OOO)** atau **Tidak dilayani (OOS)**. |
+   | Jenis | Ya | **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**. |
    | Dari | Ya | Malam pertama kamar tidak dijual. Tidak boleh sebelum tanggal bisnis. |
    | Sampai (tidak termasuk) | Ya | Tanggal kamar bisa dijual lagi. Di bawahnya tertulis **Malam terakhir**, yaitu sehari sebelumnya. |
    | Alasan | Ya | Misalnya `Pengecatan ulang dinding kamar`. Maksimal 500 karakter. |
 
    ![Formulir Blokir baru](../screenshots/housekeeping-blokir-02.png)
 
-3. Klik **Buat blokir**. Formulir kosong kembali, dan blokir muncul sebagai batang **OOO** atau **OOS** di kalender serta di tabel **Blokir aktif dalam tampilan**. Di tabel itu, jenisnya ditulis **Rusak (out of order)** atau **Tidak dipakai (out of service)**.
+3. Klik **Buat blokir**. Formulir kosong kembali, dan blokir muncul sebagai batang **OOO** atau **OOS** di kalender serta di tabel **Blokir aktif dalam tampilan**. Di tabel itu, jenisnya ditulis **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**.
 
    ![Tabel Blokir aktif dalam tampilan](../screenshots/housekeeping-blokir-03.png)
 

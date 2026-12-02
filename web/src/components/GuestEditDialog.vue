@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
+import { permissionName } from '@/utils/permissions'
 
 /**
  * Edits a guest profile in place, with the same endpoint and fields as the guest page (GET and PATCH /guests/{id}). The server decides who may edit: a profile the person
@@ -75,7 +76,7 @@ watch(() => [open.value, props.guestId], () => { if (open.value) void load() }, 
       <ErrorNotice :error="error" class="mt-3" data-testid="guest-edit-error" />
       <form v-if="guest" v-autofocus class="mt-4" novalidate @submit.prevent="save">
         <GuestFields v-model="form" :error="error" :disabled="!guest.can_edit" />
-        <p v-if="!guest.can_edit" class="mb-0 mt-3 text-sm text-muted-foreground" data-testid="guest-edit-readonly">{{ t('guest.readOnly') }}</p>
+        <p v-if="!guest.can_edit" class="mb-0 mt-3 text-sm text-muted-foreground" data-testid="guest-edit-readonly">{{ t('guest.readOnly', { permission: permissionName('guest.write') }) }}</p>
         <div class="mt-4 flex justify-end gap-2">
           <Button type="button" variant="outline" @click="open = false">{{ t('common.cancel') }}</Button>
           <Button v-if="guest.can_edit" type="submit" :disabled="saving" data-testid="guest-edit-save">{{ t('common.save') }}</Button>

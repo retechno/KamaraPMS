@@ -34,7 +34,9 @@ import { partyText } from '@/utils/party'
 import { documentPath, openPdf } from '@/utils/documents'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
-import { guestLabel, newIdempotencyKey } from '@/utils/reservations'
+import { guestLabel, newIdempotencyKey, sourceText } from '@/utils/reservations'
+import { formatMoney } from '@/utils/format'
+import { statusText } from '@/utils/status'
 import { type ReservationAction, reservationActions } from '@/utils/reservationActions'
 import { lineUiStatus, uiStatus } from '@/utils/reservationStatus'
 import { refusalOf, type RestrictionOverrideInput, type RestrictionRefusal } from '@/utils/restrictions'
@@ -155,7 +157,7 @@ async function run(action: () => Promise<{ data?: Reservation | CancelResult }>,
     const { data } = await action()
     if (data && 'reservation' in data) {
       adopt(data.reservation)
-      if (data.requires_folio_resolution) notice.value = t('reservation.foliosHold', { balance: data.folio_balance })
+      if (data.requires_folio_resolution) notice.value = t('reservation.foliosHold', { balance: formatMoney(data.folio_balance) })
     } else if (data) {
       adopt(data)
     }
@@ -261,7 +263,7 @@ async function postFee(): Promise<void> {
       params: base(),
       body: { type: f.type, reservation_room_id: f.type === 'NO_SHOW_FEE' ? f.lineId : null, amount: fee.amount.trim(), reason: fee.reason.trim() },
     })
-    notice.value = t('reservation.feePosted', { folio: data?.folio_number ?? '', amount: data?.item.debit ?? '' })
+    notice.value = t('reservation.feePosted', { folio: data?.folio_number ?? '', amount: formatMoney(data?.item.debit ?? '') })
     feeFor.value = null
     await load()
   } catch (e) {
@@ -315,7 +317,7 @@ async function takeDeposit(): Promise<void> {
     depositKey = newIdempotencyKey()
     deposit.amount = ''
     deposit.reference = ''
-    notice.value = data ? t('reservation.depositTaken', { number: data.payment.payment_number, balance: data.folio_balance }) : ''
+    notice.value = data ? t('reservation.depositTaken', { number: data.payment.payment_number, balance: formatMoney(data.folio_balance) }) : ''
     await load()
   } catch (e) {
     error.value = e instanceof ApiError ? e : null
@@ -370,6 +372,8 @@ const saveHeaderFields = (body: Record<string, unknown>) =>
 const hasFolios = computed(() => (res.value?.folios.length ?? 0) > 0)
 const typeCode = (id: number) => types.value.find((t) => t.id === id)?.code ?? String(id)
 const activeTypes = computed(() => types.value.filter((t) => t.is_active))
+// A room of another type is an upgrade, which needs reservation.upgrade (reservations/lines.go): without it only the booked type is offered.
+const assignTypes = (line: ReservationRoom): RoomType[] => activeTypes.value.filter((ty) => ty.id === line.room_type_id || can('reservation.upgrade'))
 const canNoShow = (l: ReservationRoom) => can('nightaudit.no_show') && l.status === 'CONFIRMED' && l.arrival_date <= businessDate.value
 
 watch(() => [pid.value, props.id], () => void load(), { immediate: true })
@@ -553,7 +557,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
             <FormField class="w-44" :label="t('reservation.roomType')">
               <template #default="{ id }">
                 <NativeSelect :id="id" v-model.number="assigning.typeId" name="assign_type">
-                  <option v-for="ty in activeTypes" :key="ty.id" :value="ty.id">{{ ty.code }} {{ ty.id === line.room_type_id ? t('reservation.booked') : t('reservation.upgrade') }}</option>
+                  <option v-for="ty in assignTypes(line)" :key="ty.id" :value="ty.id">{{ ty.code }} {{ ty.id === line.room_type_id ? t('reservation.booked') : t('reservation.upgrade') }}</option>
                 </NativeSelect>
               </template>
             </FormField>
@@ -576,7 +580,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
             <RouterLink v-if="res.guest" :to="`/guests/${res.guest.id}`" data-testid="booker">{{ guestLabel(res.guest) }}</RouterLink>
             <span v-else class="text-muted-foreground" data-testid="no-booker">{{ t('reservation.notSet') }}</span>
           </p>
-          <p class="m-0 text-muted-foreground">{{ t('reservation.source') }} {{ $money(res.source) }} · {{ t('reservation.bookedOn') }} {{ $date(res.reservation_date) }}</p>
+          <p class="m-0 text-muted-foreground">{{ t('reservation.source') }} {{ sourceText(res.source) }} · {{ t('reservation.bookedOn') }} {{ $date(res.reservation_date) }}</p>
           <p v-if="res.company_id || res.booking_group_id" class="m-0" data-testid="billing-links">
             <template v-if="res.company_id">
               {{ t('reservation.company') }}:
@@ -624,7 +628,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
             <li v-for="f in res.folios" :key="f.id" class="py-1.5">
               <div class="flex flex-wrap items-baseline justify-between gap-x-2">
                 <RouterLink :to="`/folios/${f.id}`" :data-testid="`folio-link-${f.id}`">{{ f.folio_number }}</RouterLink>
-                <span class="text-muted-foreground">{{ t('reservation.folioLine', { status: f.status, balance: $money(f.balance) }) }}</span>
+                <span class="text-muted-foreground">{{ t('reservation.folioLine', { status: statusText(f.status), balance: $money(f.balance) }) }}</span>
               </div>
               <div v-if="f.bill_to_company_name" class="break-words text-xs text-muted-foreground" :data-testid="`folio-company-${f.id}`">{{ t('billingInstructions.folioFor', { company: f.bill_to_company_name }) }}</div>
             </li>
@@ -662,7 +666,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
             <FormField :label="t('reservation.source')">
               <template #default="{ id }">
                 <NativeSelect :id="id" v-model="header.source" name="source">
-                  <option v-for="s in ['WALK_IN', 'PHONE', 'EMAIL', 'WEBSITE', 'OTA', 'AGENT', 'OTHER']" :key="s" :value="s">{{ s }}</option>
+                  <option v-for="s in ['WALK_IN', 'PHONE', 'EMAIL', 'WEBSITE', 'OTA', 'AGENT', 'OTHER']" :key="s" :value="s">{{ sourceText(s) }}</option>
                 </NativeSelect>
               </template>
             </FormField>

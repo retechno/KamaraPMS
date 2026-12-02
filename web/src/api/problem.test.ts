@@ -76,4 +76,23 @@ describe('ApiError in another language', () => {
       await setLocale('en')
     }
   })
+
+  it('has Indonesian words for the field errors of a guest identity, a weak password and a room without the kept bed', async () => {
+    const fields = toApiError({
+      type: 't', title: 'T', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [
+        { field: 'id_number', code: 'INCOMPLETE', message: 'id_type and id_number go together' },
+        { field: 'new_password', code: 'WEAK_PASSWORD', message: 'at least 12 characters' },
+        { field: 'room_id', code: 'ROOM_BED_MISMATCH', message: 'the reservation keeps another bed than this room has' },
+      ],
+    }, 422)
+    expect(fields.fieldMessage('new_password')).toBe('at least 12 characters')
+    try {
+      await setLocale('id')
+      expect(fields.fieldMessage('id_number')).toBe('Isi bersama isian pasangannya, atau kosongkan semuanya.')
+      expect(fields.fieldMessage('new_password')).toBe('Kata sandi harus 12 sampai 128 karakter.')
+      expect(fields.fieldMessage('room_id')).toBe('Reservasi ini mengunci tipe tempat tidur lain dari yang dimiliki kamar ini.')
+    } finally {
+      await setLocale('en')
+    }
+  })
 })

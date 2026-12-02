@@ -24,7 +24,7 @@ Deposit yang diterima saat check-in dicatat di langkah **Deposit** pada [Check-i
 
    ![Kartu Terima deposit, metode Kartu dengan referensi EDC](../screenshots/frontdesk-deposit-04.png)
 
-5. Klik **Terima deposit**. Di atas halaman muncul pesan, misalnya "Deposit PAY000001 diterima; saldo folio -1000000."
+5. Klik **Terima deposit**. Di atas halaman muncul pesan, misalnya "Deposit PAY000001 diterima; saldo folio -1.000.000."
 
    ![Pesan deposit diterima](../screenshots/frontdesk-deposit-05.png)
 

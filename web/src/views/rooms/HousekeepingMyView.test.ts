@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { formatTime } from '@/utils/format'
 import HousekeepingMyView from './HousekeepingMyView.vue'
 
 let GET = vi.fn()
@@ -99,6 +100,8 @@ describe('HousekeepingMyView: the housekeeper', () => {
     expect(w.get('[data-testid=card-206]').text()).toContain('sleeping')
     expect(w.get('[data-testid=card-303]').text()).toContain('Make-up')
     expect(w.get('[data-testid=card-304]').text()).toContain('Started')
+    expect(w.get('[data-testid=card-304]').text()).toContain(formatTime('2026-09-30T02:12:00Z')) // the property's clock, 24 hours, not the browser's "02:12 AM"
+    expect(w.get('[data-testid=card-304]').text()).not.toMatch(/[AP]M/)
     expect(w.find('[data-testid=card-301]').exists()).toBe(false) // somebody else's task is not here
     w.unmount()
   })

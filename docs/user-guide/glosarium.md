@@ -50,7 +50,7 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 **Bill**: tagihan pesanan di outlet POS, dibuka per meja atau tanpa meja (bawa pulang atau room service). Bill yang masih terbuka bisa menahan audit malam. → [Mengambil pesanan](04-pos/mengambil-pesanan.md)
 
-**Blokir kamar**: tanda bahwa kamar tidak boleh dijual selama beberapa malam, sebagai **Rusak (OOO)** atau **Tidak dilayani (OOS)**. → [Blokir kamar (OOO/OOS)](02-housekeeping/blokir-kamar-ooo-oos.md)
+**Blokir kamar**: tanda bahwa kamar tidak boleh dijual selama beberapa malam, sebagai **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**. → [Blokir kamar (OOO/OOS)](02-housekeeping/blokir-kamar-ooo-oos.md)
 
 **Buku besar**: catatan setiap entri setiap akun, dengan saldo berjalan. Transaksi folio, kasir, dan outlet baru masuk buku besar lewat jurnal **Penutupan hari** saat audit malam. → [Laporan keuangan](07-accounting/laporan-keuangan.md)
 
@@ -204,9 +204,9 @@ Daftar istilah hotel dan istilah KamaraPMS yang dipakai di panduan ini, urut abj
 
 **Okupansi**: kamar terisi dibanding kamar yang bisa dijual, misalnya "38 dari 50 kamar". Kamar rusak (OOO) tidak dihitung tersedia. → [Kinerja dan dasbor](12-laporan/kinerja-dan-dasbor.md)
 
-**OOO** (*out of order*, rusak): blokir **Rusak (OOO)**, untuk kamar yang tidak bisa dipakai karena kerusakan. → [Blokir kamar (OOO/OOS)](02-housekeeping/blokir-kamar-ooo-oos.md)
+**OOO** (*out of order*, perbaikan): blokir **OOO (perbaikan)**, untuk kamar yang tidak bisa dipakai karena kerusakan yang sedang diperbaiki. → [Blokir kamar (OOO/OOS)](02-housekeeping/blokir-kamar-ooo-oos.md)
 
-**OOS** (*out of service*, tidak dilayani): blokir **Tidak dilayani (OOS)**, untuk kamar yang layak tetapi sengaja tidak dijual. → [Blokir kamar (OOO/OOS)](02-housekeeping/blokir-kamar-ooo-oos.md)
+**OOS** (*out of service*, tidak dipakai sementara): blokir **OOS (tidak dipakai sementara)**, untuk kamar yang layak tetapi sengaja tidak dijual untuk sementara. → [Blokir kamar (OOO/OOS)](02-housekeeping/blokir-kamar-ooo-oos.md)
 
 **Opname**: penghitungan fisik stok satu gudang. Sejak opname dimulai, gudang dibekukan, dan opname yang masih terbuka menahan audit malam, kecuali pengaturan persediaan menjadikannya peringatan. → [Opname](09-inventory/opname.md)
 

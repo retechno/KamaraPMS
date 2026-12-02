@@ -288,6 +288,10 @@ describe('ReservationsView', () => {
     const w = await mountView(['guest.read'])
     expect(w.find('[data-testid=no-access]').exists()).toBe(true)
     expect(listCalls()).toHaveLength(0)
+    // the room chart needs reservation.read too (reservations/tape.go): its button is not offered
+    expect(w.find('[data-testid=open-tape-chart]').exists()).toBe(false)
+    const reader = await mountView(['reservation.read'])
+    expect(reader.find('[data-testid=open-tape-chart]').exists()).toBe(true)
   })
 
   it('opens the reservation when its row is clicked, and offers the other actions that fit the status and the permissions in the menu of the row', async () => {

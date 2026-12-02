@@ -14,6 +14,7 @@ import ShiftRequiredNotice from '@/components/app/ShiftRequiredNotice.vue'
 import FormField from '@/components/app/FormField.vue'
 import { focusProgrammatically } from '@/lib/focus'
 import { t } from '@/i18n'
+import { permissionName } from '@/utils/permissions'
 import { useAuthStore } from '@/stores/auth'
 import { useSubscriptionStore } from '@/stores/subscription'
 import OutletLockForm from '@/components/folio/OutletLockForm.vue'
@@ -192,7 +193,7 @@ const lastVisit = computed(() => {
             class="m-0 text-sm" :class="h === 'passport' ? 'rounded-lg border border-destructive bg-destructive/10 px-3 py-2 font-semibold text-destructive' : 'alert warning'"
           >{{ hintText(h) }}</li>
         </ul>
-        <p v-if="ci.guest.value && !ci.guest.value.can_edit" class="m-0 text-sm text-muted-foreground" data-testid="guest-readonly">{{ t('guest.readOnly') }}</p>
+        <p v-if="ci.guest.value && !ci.guest.value.can_edit" class="m-0 text-sm text-muted-foreground" data-testid="guest-readonly">{{ t('guest.readOnly', { permission: permissionName('guest.write') }) }}</p>
       </template>
     </section>
 

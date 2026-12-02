@@ -48,7 +48,8 @@ describe('CheckOutWizard', () => {
     expect(call?.[0]).toBe('/api/v1/properties/{propertyId}/stays/{id}/check-out')
     expect(call?.[1]).toMatchObject({ params: { path: { propertyId: 7, id: 5 } }, body: { version: 3, confirm_early_departure: false } })
     expect(typeof call?.[1].params.header['Idempotency-Key']).toBe('string')
-    expect(w.get('[data-testid=checkout-done]').text()).toContain('DIRTY')
+    expect(w.get('[data-testid=checkout-done]').text()).toContain('Dirty') // the status in words, not the code
+    expect(w.get('[data-testid=checkout-done]').text()).not.toContain('DIRTY')
     expect(w.emitted('done')).toHaveLength(1)
   })
 
@@ -63,10 +64,12 @@ describe('CheckOutWizard', () => {
   })
 
   it('points to the folios that still have a balance and keeps the dialog open on a refusal', async () => {
-    // a company folio is not held back by the button (the server decides); a guest folio that is not at zero is, see below
-    const w = mountWizard(owing('500000', 'COMPANY'))
+    const company = mountWizard(owing('500000', 'COMPANY'))
     await flushPromises()
-    expect(w.get('[data-testid=open-folio-8]').attributes('href')).toBe('/folios/8')
+    expect(company.get('[data-testid=open-folio-8]').attributes('href')).toBe('/folios/8')
+    // the folios are at zero as far as the wizard knows; the server may still refuse (a charge posted meanwhile)
+    const w = mountWizard(owing('0'))
+    await flushPromises()
     POST.mockRejectedValue(new ApiError({ type: 't', title: 'Conflict', status: 409, code: 'FOLIO_NOT_BALANCED', detail: 'not balanced' }))
     await w.get('[data-testid=checkout-submit]').trigger('click')
     await flushPromises()
@@ -181,6 +184,26 @@ describe('CheckOutWizard', () => {
     expect(zero.find('[data-testid=checkout-due-reason]').exists()).toBe(false)
   })
 
+  it('disables the check-out while a company folio is not at zero, as the server refuses any open folio with a balance', async () => {
+    // folios/stayfolio.go CloseStayFolios: FOLIO_NOT_BALANCED for every OPEN folio of the stay that is not at zero, a company folio included
+    const w = mountWizard(owing('500000', 'COMPANY'))
+    await flushPromises()
+    expect(w.get('[data-testid=checkout-submit]').attributes('disabled')).toBeDefined()
+    expect(w.get('[data-testid=checkout-due-reason]').text()).toBe('Settle company folio FOL000001 first: it is not at zero.')
+    const zero = mountWizard(owing('0', 'COMPANY'))
+    await flushPromises()
+    expect(zero.get('[data-testid=checkout-submit]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('names the folios closed by the check-out with their status in words', async () => {
+    const w = mountWizard(detail('2026-09-30'))
+    await flushPromises()
+    await w.get('[data-testid=checkout-submit]').trigger('click')
+    await flushPromises()
+    expect(w.text()).toContain('Folio FOL000001 Closed')
+    expect(w.text()).not.toContain('CLOSED')
+  })
+
   it('enables the check-out once the payment has settled the folio', async () => {
     POST = vi.fn().mockResolvedValue({ data: { id: 1 } })
     GET = vi.fn(async () => ({ data: owing('0') }))
@@ -195,7 +218,7 @@ describe('CheckOutWizard', () => {
       stay: { id: 5, stay_number: 'STY000001', arrival_date: '2026-09-30', departure_date: '2026-09-30', status: 'OPEN', version: 3 },
       folios: [
         { id: 8, folio_number: 'FOL000001', folio_type: 'GUEST', status: 'OPEN', balance: guest },
-        { id: 9, folio_number: 'FOL000002', folio_type: 'COMPANY', status: 'OPEN', balance: '500000' },
+        { id: 9, folio_number: 'FOL000002', folio_type: 'COMPANY', status: 'OPEN', balance: '0' },
       ],
     }) as never
     POST = vi.fn(async (path: string) => {

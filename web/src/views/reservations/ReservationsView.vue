@@ -285,7 +285,8 @@ watch(() => [filter.status, filter.arrivalFrom, filter.arrivalTo, filter.departu
 <template>
   <PageHeader :title="t('reservations.title')">
     <template #actions>
-      <Button as-child variant="outline" size="sm">
+      <!-- the room chart reads the reservations (reservation.read, reservations/tape.go): not offered to a role that may not -->
+      <Button v-if="canRead" as-child variant="outline" size="sm" data-testid="open-tape-chart">
         <RouterLink to="/reservations/tape"><GanttChart />{{ t('reservations.tapeChart') }}</RouterLink>
       </Button>
       <Button v-if="canCreate" as-child size="sm" data-testid="new">

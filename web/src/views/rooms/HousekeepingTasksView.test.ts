@@ -59,6 +59,22 @@ describe('HousekeepingTasksView', () => {
     expect(w.find('[data-testid=done-103]').exists()).toBe(false) // finished
   })
 
+  it('names the tasks nobody has in the language of the page and counts them as a number, under headers that differ', async () => {
+    setLocale('id')
+    try {
+      const w = mountView()
+      await flushPromises()
+      // the server names that row "Not assigned"; user_id null is what tells it
+      expect(w.get('[data-testid=workload-none]').text()).toContain('Belum ditugaskan')
+      expect(w.get('[data-testid=workload-none]').text()).not.toContain('Not assigned')
+      const headers = w.get('[data-testid=tasks]').findAll('th').map((th) => th.text()).filter(Boolean)
+      expect(headers.filter((h) => h === 'Kamar')).toHaveLength(1)
+      expect(headers).toContain('Status kamar')
+    } finally {
+      setLocale('en')
+    }
+  })
+
   it('ticks a whole floor at once and hands it to one housekeeper', async () => {
     const data = [
       task({ id: 1, room_number: '101', floor: '1' }),

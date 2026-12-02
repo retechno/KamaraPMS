@@ -37,7 +37,7 @@ Koreksi tersimpan, dan kotak persetujuan tertutup. Riwayat koreksi mencatat siap
   - "Penyetuju tidak boleh menyetujui koreksi di properti ini." Peran penyetuju tidak punya izinnya di hotel ini. Cari penyetuju lain.
   - "Aturan properti ini meminta penyetuju selain orang yang membuat perubahan." Anda memakai akun sendiri. Minta orang lain yang menyetujui.
 - **Batal** atau tombol `Esc` menutup kotak tanpa menyimpan koreksi. Mengklik di luar kotak tidak menutupnya.
-- Untuk penurunan tarif tamu menginap, kalimat di dalam kotak berbunyi "Malam yang sudah ditagih dikoreksi dengan adjustment…" walaupun malam yang diubah belum ditagih. Kalimat itu bisa diabaikan.
+- Untuk penurunan tarif tamu menginap, kalimat di dalam kotak mengikuti malam yang diubah: "Malam yang sudah ditagih dikoreksi dengan adjustment…" kalau ada malam yang sudah ditagih, atau "Tarif baru lebih rendah dari tarif saat ini; tidak ada malam yang sudah ditagih yang berubah…" kalau yang diturunkan hanya malam yang belum ditagih.
 - Pengaturan aturan persetujuan per jenis koreksi dijelaskan di [Aturan persetujuan](../13-pengaturan/aturan-persetujuan.md).
 
 ## Terkait

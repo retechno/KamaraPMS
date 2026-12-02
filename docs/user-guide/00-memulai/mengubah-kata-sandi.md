@@ -27,7 +27,7 @@ Muncul pesan "Kata sandi diubah. Sesi Anda yang lain dikeluarkan." Anda tetap ma
 
 - "Kata sandi tidak sama." berarti isi **Ulangi kata sandi baru** berbeda dengan **Kata sandi baru**.
 - "Kata sandi saat ini salah." berarti isi **Kata sandi saat ini** keliru.
-- Kalau kata sandi baru kurang dari 12 karakter, pesan di bawah kolom tampil dalam bahasa Inggris: `at least 12 characters` (minimal 12 karakter).
+- Kalau kata sandi baru kurang dari 12 karakter, di bawah kolom muncul "Kata sandi harus 12 sampai 128 karakter.".
 - Jangan memakai kata sandi yang sama dengan email pribadi atau media sosial Anda.
 
 ## Terkait

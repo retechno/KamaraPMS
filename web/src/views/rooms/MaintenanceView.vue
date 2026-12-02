@@ -21,6 +21,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { useAssetAccess } from '@/composables/useAssetAccess'
 import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
+import { permissionName } from '@/utils/permissions'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
@@ -229,7 +230,7 @@ watch(() => route.query.room, (v) => {
   <ErrorNotice v-if="error" :error="error" inline data-testid="mt-error" />
   <p v-if="notice" class="alert warning" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('maintenance.selectProperty') }}</p>
-  <p v-else-if="!can('maintenance.report')" class="muted" data-testid="no-access">{{ t('maintenance.noAccess') }}</p>
+  <p v-else-if="!can('maintenance.report')" class="muted" data-testid="no-access">{{ t('maintenance.noAccess', { permission: permissionName('maintenance.report') }) }}</p>
 
   <template v-else>
     <Card v-if="creating" class="mb-4 border-primary/50">

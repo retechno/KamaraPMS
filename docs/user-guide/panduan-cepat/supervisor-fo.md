@@ -29,7 +29,7 @@ Ringkasan satu halaman untuk supervisor front office. Setiap baris menunjuk ke h
 | Biaya anggota grup sudah terposting di folio tamu | Di kartu master folio, klik **Pindahkan ke master folio…**, isi **Alasan**, **Lanjut ke persetujuan**. | [Grup dan master folio](../06-corporate-group-city-ledger/grup-dan-master-folio.md) |
 | Rombongan tiba | **Check-in grup** dari halaman grupnya. | [Grup dan master folio](../06-corporate-group-city-ledger/grup-dan-master-folio.md) |
 | Tagihan tamu ditanggung perusahaan | Folio → tab **Transfer** → pilih perusahaannya, klik **Transfer**, lalu check-out. | [Transfer ke piutang perusahaan](../06-corporate-group-city-ledger/transfer-ke-piutang-perusahaan.md) |
-| Kamar rusak dan tidak boleh dijual | **Kamar → Blokir kamar**: pilih **Rusak (OOO)** atau **Tidak dilayani (OOS)**, klik **Buat blokir**. Kalau peran Anda mencakupnya. | [Blokir kamar (OOO/OOS)](../02-housekeeping/blokir-kamar-ooo-oos.md) |
+| Kamar rusak dan tidak boleh dijual | **Kamar → Blokir kamar**: pilih **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**, klik **Buat blokir**. Kalau peran Anda mencakupnya. | [Blokir kamar (OOO/OOS)](../02-housekeeping/blokir-kamar-ooo-oos.md) |
 | Beban restoran ke kamar ditolak | **Tagihan → Beban outlet** → **Ditolak** → **Buka folio**, lalu ubah batas atau outletnya kalau tamu memang boleh. | [Membuka folio untuk outlet](../03-kasir-dan-pembayaran/membuka-folio-untuk-outlet.md) |
 | Manajer meminta angka front office | Buka laporan front office. | [Laporan front office](../12-laporan/laporan-front-office.md) |
 

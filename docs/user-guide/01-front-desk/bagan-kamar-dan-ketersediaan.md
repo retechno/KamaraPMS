@@ -27,7 +27,7 @@
 
    Di baris tipe kamar (misalnya **STD**), setiap kolom menampilkan **sisa** dan **terjual** untuk malam itu. Pemesanan yang belum punya nomor kamar dikumpulkan di bawah kamar-kamar tipenya, di baris **Belum ditetapkan**.
 
-   Untuk berpindah tanggal, gunakan tombol **Minggu** (mundur atau maju tujuh hari) dan **Tanggal bisnis** (kembali ke hari ini). Pilih **14 hari** atau **28 hari** untuk lebar tampilan.
+   Untuk berpindah tanggal, gunakan tombol **7 hari** (mundur atau maju tujuh hari) dan **Tanggal bisnis** (kembali ke hari ini). Pilih **14 hari** atau **28 hari** untuk lebar tampilan.
 
 ### Memindahkan atau mengubah pemesanan
 
@@ -64,8 +64,8 @@ Anda tahu kamar mana yang terisi dan kosong, serta berapa kamar yang masih bisa 
   - `≥`: minimal lama menginap.
   - `≤`: maksimal lama menginap.
 - **Tombol Minggu** berarti satu minggu, bukan hari Minggu.
-- **Tampilkan bed type** (artinya: tampilkan jenis tempat tidur) menambah baris per jenis tempat tidur di bawah setiap tipe kamar.
-- **Memindahkan ke tipe kamar lain** adalah naik kelas (upgrade), dan butuh izin sendiri. Di daftar kamar, pilihan itu ditandai `(upgrade)`. Harga malam-malamnya tidak berubah.
+- **Tampilkan tipe tempat tidur** menambah baris per tipe tempat tidur di bawah setiap tipe kamar.
+- **Memindahkan ke tipe kamar lain** adalah naik kelas (upgrade), dan butuh izin sendiri. Di daftar kamar, pilihan itu ditandai **(naik kelas)**, dan hanya muncul kalau peran Anda punya izin itu. Harga malam-malamnya tidak berubah.
 - Saat menyeret, kamar yang tidak bisa dipakai diarsir abu-abu. Arahkan kursor ke kamar itu untuk melihat alasannya, misalnya "Terisi pada malam itu.".
 - Tanggal datang tamu yang sedang menginap tidak bisa diubah.
 - Menyeret hanya bisa dilakukan dengan mouse. Di tablet atau ponsel, ketuk batangnya untuk membuka menu.

@@ -1,4 +1,5 @@
 /** Small helpers shared by the reservation screens. */
+import { t, te } from '@/i18n'
 
 /** A random key for one create request; a retry of the same submit reuses it. */
 export function newIdempotencyKey(): string {
@@ -34,4 +35,10 @@ export function statusLabel(status: string): string {
 
 export function guestLabel(g?: { first_name?: string; last_name: string }): string {
   return g ? [g.first_name, g.last_name].filter(Boolean).join(' ') : ''
+}
+
+/** Where a reservation came from (`PHONE`, `WALK_IN`…) in the language of the page; a source without words is shown as it comes. */
+export function sourceText(source: string | null | undefined): string {
+  if (!source) return ''
+  return te(`dayReports.source.${source}`) ? t(`dayReports.source.${source}` as never) : source
 }

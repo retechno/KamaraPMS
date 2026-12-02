@@ -17,6 +17,7 @@ import { Combobox } from '@/components/ui/combobox'
 import { NativeSelect } from '@/components/ui/native-select'
 import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
+import { permissionName } from '@/utils/permissions'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
@@ -185,7 +186,7 @@ watch(() => [filter.status, filter.category], () => void load())
   <ErrorNotice v-if="error" :error="error" inline data-testid="lf-error" />
   <p v-if="notice" class="alert warning" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('lostFound.selectProperty') }}</p>
-  <p v-else-if="!can('lostfound.report')" class="muted" data-testid="no-access">{{ t('lostFound.noAccess') }}</p>
+  <p v-else-if="!can('lostfound.report')" class="muted" data-testid="no-access">{{ t('lostFound.noAccess', { permission: permissionName('lostfound.report') }) }}</p>
 
   <template v-else>
     <Card v-if="creating" class="mb-4 border-primary/50">

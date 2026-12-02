@@ -99,6 +99,9 @@ describe('EditRateDialog', () => {
     expect(body().querySelector('[data-testid=lowered-note]')).not.toBeNull()
     await submit()
     expect(POST).not.toHaveBeenCalled()
+    // only open nights go down: the box does not speak of correcting charged nights
+    expect(body().querySelector('[data-testid=approval-dialog]')?.textContent).toContain('no charged night changes')
+    expect(body().querySelector('[data-testid=approval-dialog]')?.textContent).not.toContain('corrected with an adjustment')
     await type('input[name=approval_email]', 'boss@example.com')
     await type('input[name=approval_password]', 'secret')
     body().querySelector('[data-testid=approval-dialog]')!.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -137,6 +140,7 @@ describe('EditRateDialog', () => {
     await submit()
     expect(POST).not.toHaveBeenCalled()
     expect(body().querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(body().querySelector('[data-testid=approval-dialog]')?.textContent).toContain('corrected with an adjustment')
     await type('input[name=approval_email]', 'boss@example.com')
     await type('input[name=approval_password]', 'secret')
     body().querySelector('[data-testid=approval-dialog]')!.dispatchEvent(new Event('submit', { cancelable: true }))

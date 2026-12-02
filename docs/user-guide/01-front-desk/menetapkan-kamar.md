@@ -18,7 +18,7 @@ Reservasi menahan satu kamar dari **tipe** yang dipesan (misalnya Deluxe), belum
 
    | Field | Wajib? | Keterangan |
    |---|---|---|
-   | Tipe kamar | Ya | Tipe yang dipesan ditandai **(dipesan)**. Tipe lain ditandai **(naik kelas)** dan hanya boleh dipilih oleh yang berwenang menaikkan kelas kamar. |
+   | Tipe kamar | Ya | Tipe yang dipesan ditandai **(dipesan)**. Tipe lain ditandai **(naik kelas)** dan hanya ditawarkan kepada yang berwenang menaikkan kelas kamar. |
    | Kamar | Ya | Pilih dari daftar **Kamar kosong**. Tanda **✓** berarti tempat tidurnya sesuai permintaan tamu. |
 
    ![Daftar kamar kosong tipe Deluxe dengan status kebersihannya](../screenshots/frontdesk-tetapkan-kamar-03.png)
@@ -46,7 +46,7 @@ Reservasi punya nomor kamar. Di daftar **Kedatangan**, kolom **Kamar** menampilk
 - Di daftar **Kedatangan**, tombol **Pilih kamar** di kolom **Kamar** juga menetapkan kamar langsung dari tabel.
 - **"Kamar itu sudah diambil. Daftar kamar kosong sudah dimuat ulang: pilih yang lain."** berarti rekan Anda baru saja memakai kamar itu. Pilih kamar lain.
 - **"Kamar hanya bisa ditetapkan pada reservasi yang terkonfirmasi."** berarti reservasinya masih **Draf**. Konfirmasi dulu.
-- **Naik kelas (upgrade):** kalau Anda memilih tipe yang ditandai **(naik kelas)** tetapi peran Anda tidak punya izin "Menetapkan kamar yang lebih tinggi (naik kelas)", penetapannya ditolak dengan pesan "Peran Anda tidak mengizinkan tindakan ini.". Minta supervisor.
+- **Naik kelas (upgrade):** tipe yang ditandai **(naik kelas)** hanya muncul kalau peran Anda punya izin "Menetapkan kamar yang lebih tinggi (naik kelas)". Tanpa izin itu, pilihan **Tipe kamar** hanya berisi tipe yang dipesan. Minta supervisor kalau tamu perlu naik kelas.
 - Untuk mengganti tipe kamar reservasi, klik **Lepas kamar** dulu, lalu ubah tipenya lewat **Ubah reservasi**.
 
 ## Terkait

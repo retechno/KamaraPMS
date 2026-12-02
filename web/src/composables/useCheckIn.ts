@@ -160,7 +160,9 @@ export function useCheckIn(arrival: Arrival) {
   const roomId = ref<number | null>(arrival.room_id ?? null)
   const party = reactive({ adults: arrival.adult_count, children: arrival.child_count, override: false, reason: '' })
   const requiresInspection = computed(() => property.current?.require_room_inspection_for_checkin ?? false)
-  const activeTypes = computed(() => types.value.filter((ty) => ty.is_active))
+  // A room of another type than the booked one is an upgrade, which needs reservation.upgrade (frontdesk/service.go): without it only the booked type is offered.
+  const canUpgrade = computed(() => auth.can('reservation.upgrade', pid.value))
+  const activeTypes = computed(() => types.value.filter((ty) => ty.is_active && (ty.id === arrival.room_type_id || canUpgrade.value)))
   const selected = computed(() => rooms.value.find((r) => r.room_id === roomId.value))
   const roomLabel = (r: FreeRoom): string => roomOptionLabel(r, { requestedBedTypeId: arrival.requested_bed_type_id, requiresInspection: requiresInspection.value })
   const notReady = computed(() => !!selected.value && !isRoomReady(selected.value.housekeeping_status, requiresInspection.value))

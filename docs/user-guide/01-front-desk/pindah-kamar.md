@@ -34,7 +34,7 @@
 ## Perlu diperhatikan
 
 - **Harga tidak berubah otomatis** walaupun tamu pindah ke tipe yang lebih mahal. Kalau harganya perlu disesuaikan, lihat [Mengubah tarif tamu yang sedang menginap](mengubah-tarif-tamu-menginap.md).
-- **Kamar tujuan belum siap.** Muncul "Kamar … berstatus Kotor." Pilih kamar lain, atau minta housekeeping membersihkannya dulu. Pengguna yang berwenang bisa mencentang **Tetap gunakan** dengan alasan. Tombol **Pindahkan** tetap bisa diklik walaupun kamar belum siap, tetapi pemindahan ditolak: "Kamar belum siap untuk check-in."
+- **Kamar tujuan belum siap.** Muncul "Kamar … berstatus Kotor." Pilih kamar lain, atau minta housekeeping membersihkannya dulu. Pengguna yang berwenang bisa mencentang **Tetap gunakan** dengan alasan. Selama kamar belum siap dan **Tetap gunakan** tidak dicentang, tombol **Pindahkan** tidak aktif. Peran yang tidak berwenang tidak melihat kotak centang itu, jadi harus memilih kamar lain.
 - **"Tidak ada kamar kosong tipe ini sampai …"** berarti tidak ada kamar tipe itu yang kosong untuk sisa masa menginap tamu. Pilih tipe lain.
 - **Pindah kamar juga bisa dari Bagan kamar**, dengan menyeret batang tamu ke baris kamar lain. Lihat [Bagan kamar dan ketersediaan](bagan-kamar-dan-ketersediaan.md).
 - Setelah pindah kamar, check-in tamu itu tidak bisa dibatalkan lagi.
