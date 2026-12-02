@@ -193,7 +193,7 @@ describe('BankCardsView', () => {
     expect(w.find('[data-testid=rule-form]').exists()).toBe(false)
     const denied = mountView([])
     await flushPromises()
-    expect(denied.get('[data-testid=no-access]').text()).toContain('bank.view')
+    expect(denied.get('[data-testid=no-access]').text()).toContain('View bank accounts, statements and their reconciliation') // the name of bank.view, not its code
     expect(GET).not.toHaveBeenCalled()
   })
 })

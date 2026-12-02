@@ -5,6 +5,7 @@ import type {
 import { ref, watch } from 'vue'
 import { t, te } from '@/i18n'
 import { labelOf } from '@/i18n/labels'
+import { percentText } from '@/utils/banquetMoney'
 import { formatDate, formatMoney, formatNumber, formatPercent } from '@/utils/format'
 import { statusText } from '@/utils/status'
 import { methodName } from './day/dayLabels'
@@ -14,10 +15,11 @@ export type ReportKey = 'revenue' | 'tax' | 'cashier' | 'statistics' | 'daily-su
 
 /**
  * What the values of a column are, which decides how they are shown: `money` with the decimals of the currency, `count` and `number` (a count, an average
- * of minutes or hours) grouped with their own decimals, `percent` with a % sign, `date` a business date, `text` as it is, and `figure` a text that is already
+ * of minutes or hours) grouped with their own decimals, `percent` with a % sign, `rate` a tax or service rate with a % sign and without the zeros that say
+ * nothing ("11.0000" is "11%"), `date` a business date, `text` as it is, and `figure` a text that is already
  * written out (two counts with a slash, an amount with a count) but sits with the numbers. Every kind but `text` and `date` is right aligned.
  */
-export type ColumnKind = 'text' | 'date' | 'money' | 'count' | 'number' | 'percent' | 'figure'
+export type ColumnKind = 'text' | 'date' | 'money' | 'count' | 'number' | 'percent' | 'rate' | 'figure'
 
 /** A cell that is not of the kind of its column: the value column of the daily summary holds a date, counts, amounts and a percentage. */
 export interface Cell {
@@ -57,6 +59,7 @@ export function cellText(cell: CellValue | undefined, columnKind: ColumnKind | u
     case 'count':
     case 'number': return formatNumber(value)
     case 'percent': return formatPercent(value)
+    case 'rate': return percentText(value)
     case 'date': return formatDate(value)
     default: return value
   }
@@ -150,7 +153,7 @@ export const reports: ReportDef[] = [
   {
     key: 'tax', title: () => r('taxTitle'), input: 'range', hint: () => r('taxHint'),
     table: (d: TaxReport) => ({
-      columns: [r('type'), r('code'), r('name'), r('ratePercent'), r('account'), r('items'), r('base'), r('amount')], kinds: ['text', 'text', 'text', 'number', 'text', 'count', 'money', 'money'],
+      columns: [r('type'), r('code'), r('name'), r('ratePercent'), r('account'), r('items'), r('base'), r('amount')], kinds: ['text', 'text', 'text', 'rate', 'text', 'count', 'money', 'money'],
       rows: [...d.taxes, ...d.service_charges].map((l) => [l.component_type === 'TAX' ? r('tax') : r('serviceKind'), l.code, l.name, l.rate, s(l.gl_account_code), s(l.items), l.base_amount, l.amount]),
       footer: [r('taxTotal'), '', '', '', '', '', '', d.tax_total],
       note: r('serviceTotalNote', { amount: formatMoney(d.service_charge_total) }),

@@ -3,7 +3,7 @@ import { Check, CircleDot, CornerUpLeft, Minus, X } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { InventoryApprovalEdit, InventoryApprovalStep } from '@/api/types'
 import { t } from '@/i18n'
-import { formatDate, formatMoney } from '@/utils/format'
+import { formatDateTime, formatMoney } from '@/utils/format'
 import { formatQty } from '@/utils/inventory'
 
 /**
@@ -28,7 +28,7 @@ const current = computed(() => stepsOf(props.request.cycle))
 const applying = computed(() => current.value.filter((s) => !(s.status === 'SKIPPED' && s.skip_reason === 'CONDITION') && !(s.status === 'WAITING' && !s.applies)).length)
 const earlier = computed(() => cycles.value.filter((c) => c !== props.request.cycle))
 const editsOf = (cycle: number): InventoryApprovalEdit[] => props.request.edits.filter((e) => e.cycle === cycle)
-const day = (iso: string | null | undefined): string => (iso ? formatDate(iso.slice(0, 10)) : '')
+const day = (iso: string | null | undefined): string => formatDateTime(iso) // an instant, on the wall clock of the property
 
 /** What the level says about itself: the approver it asks, and when it applies. */
 function who(s: InventoryApprovalStep): string {

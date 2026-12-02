@@ -63,6 +63,8 @@ describe('reportDefs', () => {
   it('formats a cell by its kind: a count never gets the decimals of the currency, a percentage gets its sign', () => {
     expect(cellText('1200', 'count')).toBe('1,200')
     expect(cellText('75.00', 'percent')).toBe('75.00%')
+    expect(cellText('11.0000', 'rate')).toBe('11%') // a tax rate without the zeros that say nothing
+    expect(cellText('12.5000', 'rate')).toBe('12.5%')
     expect(cellText('32.5', 'number')).toBe('32.5')
     expect(cellText('2026-11-23', 'date')).toBe('23 Nov 2026')
     expect(cellText('2026-11-23', 'text')).toBe('2026-11-23')

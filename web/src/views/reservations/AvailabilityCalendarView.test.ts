@@ -58,6 +58,14 @@ describe('AvailabilityCalendarView', () => {
     expect(w.get('[data-testid=occupancy-2026-10-01]').text()).toBe('50%')
   })
 
+  it('heads each night with the short date of the language of the page, not a hand-made dd/mm', async () => {
+    const w = mountView()
+    await flushPromises()
+    const head = w.get('thead').text()
+    expect(head).toContain('1 Oct')
+    expect(head).not.toContain('01/10')
+  })
+
   it('marks the nights that carry a sales restriction, and leaves the numbers alone', async () => {
     const marked = { ...calendar, room_types: [{ ...calendar.room_types[0], nights: [
       { ...night('2026-10-01', 2, 1), restrictions: ['STOP_SELL'], stop_sell_all: true },

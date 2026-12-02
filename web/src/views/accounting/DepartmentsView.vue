@@ -18,6 +18,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { listAccounts } from './accountApi'
 
 /**
@@ -196,7 +197,7 @@ watch(() => pid.value, () => {
   <p v-if="refused" class="alert" role="alert" data-testid="department-refused">{{ refused }}</p>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('departments.noAccess', { permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('departments.noAccess', { permission: permissionName('accounting.view') }) }}</p>
   <template v-else>
     <Card v-if="adding" class="mb-4">
       <form v-autofocus novalidate data-testid="add-form" @submit.prevent="create">

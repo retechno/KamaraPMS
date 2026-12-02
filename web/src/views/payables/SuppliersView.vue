@@ -18,6 +18,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { listAccounts } from '@/views/accounting/accountApi'
 
 const auth = useAuthStore()
@@ -139,7 +140,7 @@ watch(() => pid.value, () => {
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('payables.sNoAccess', { permission: 'payables.view' }) }}</p>
+  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('payables.sNoAccess', { permission: permissionName('payables.view') }) }}</p>
   <template v-else>
     <Card v-if="editing" class="mb-4">
       <form v-autofocus="editing" novalidate data-testid="supplier-form" @submit.prevent="save">

@@ -22,6 +22,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -150,7 +151,7 @@ watch(() => pid.value, () => {
   <ErrorNotice v-if="error && !importing" :error="error" inline data-testid="statement-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('bankStatements.noAccess', { permission: 'bank.view' }) }}</p>
+  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('bankStatements.noAccess', { permission: permissionName('bank.view') }) }}</p>
   <template v-else>
     <Card class="mb-4">
       <form class="flex items-end gap-3 p-4" novalidate @submit.prevent="load">

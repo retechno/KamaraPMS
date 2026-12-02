@@ -23,6 +23,7 @@ import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { documentPath, openPdf } from '@/utils/documents'
+import { permissionName } from '@/utils/permissions'
 import { newIdempotencyKey } from '@/utils/reservations'
 import { listAccounts } from '@/views/accounting/accountApi'
 import { money } from '@/views/accounting/reportApi'
@@ -240,7 +241,7 @@ watch([() => pid.value, taxId], () => {
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxReturns.noAccess', { permission: 'tax.view' }) }}</p>
+  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxReturns.noAccess', { permission: permissionName('tax.view') }) }}</p>
   <template v-else>
     <Card class="mb-4">
       <form class="flex items-end gap-3 p-4" novalidate @submit.prevent>

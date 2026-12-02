@@ -13,7 +13,7 @@ Keduanya sama-sama membuat kamar tidak bisa dijual. Bedanya hanya label, untuk l
 
 ## Langkah-langkah
 
-1. Buka **Kamar → Blokir kamar**. Kalender menampilkan semua kamar untuk 14 hari, dimulai dari tanggal bisnis. Geser dengan **‹ Minggu** dan **Minggu →**, kembali dengan **Tanggal bisnis**, atau pilih **28 hari** untuk rentang yang lebih panjang.
+1. Buka **Kamar → Blokir kamar**. Kalender menampilkan semua kamar untuk 14 hari, dimulai dari tanggal bisnis. Geser tujuh hari dengan **‹ 7 hari** dan **7 hari →**, kembali dengan **Tanggal bisnis**, atau pilih **28 hari** untuk rentang yang lebih panjang.
 2. Isi formulir **Blokir baru**. Cara cepatnya: klik sel kosong di kalender pada baris kamar dan tanggal mulainya. Formulir terisi dengan kamar itu dan tanggal tersebut.
 
    | Field | Wajib? | Keterangan |

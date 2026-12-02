@@ -16,6 +16,7 @@ import { guardForm } from '@/utils/forms'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { money } from '@/views/accounting/reportApi'
 
 const auth = useAuthStore()
@@ -75,7 +76,7 @@ watch(() => [pid.value, property.clock?.business_date], () => {
   <PageHeader :title="t('taxLiability.title')" />
   <ErrorNotice v-if="error" :error="error" inline data-testid="liability-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxLiability.noAccess', { permission: 'tax.view' }) }}</p>
+  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxLiability.noAccess', { permission: permissionName('tax.view') }) }}</p>
   <template v-else>
     <Card class="mb-4">
       <form class="flex items-end gap-3 p-4" novalidate @submit.prevent="guardForm($event) && load()">

@@ -20,6 +20,7 @@ import { t } from '@/i18n'
 import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { listAccounts } from '@/views/accounting/accountApi'
 import { fromMilli, toMilli } from '@/views/accounting/accountMeta'
 
@@ -337,7 +338,7 @@ watch([() => pid.value, sid], () => {
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('reconcile.noAccess', { permission: 'bank.view' }) }}</p>
+  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('reconcile.noAccess', { permission: permissionName('bank.view') }) }}</p>
   <template v-else-if="statement">
     <Card class="mb-4" data-testid="summary">
       <CardContent class="pt-4">

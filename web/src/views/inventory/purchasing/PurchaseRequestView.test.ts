@@ -7,6 +7,7 @@ import { resetDepartments } from '@/composables/useDepartments'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { setDisplayTimeZone } from '@/utils/format'
 import PurchaseRequestView from './PurchaseRequestView.vue'
 
 let GET = vi.fn()
@@ -182,4 +183,15 @@ describe('PurchaseRequestView, an approver who may not read the stock', () => {
       expect(document.body.textContent).toContain('Beras')
     })
   }
+
+  it('shows when the request was sent on the wall clock of the property, not the UTC day of the instant', async () => {
+    setDisplayTimeZone('Asia/Makassar') // UTC+8: 20:00 UTC on 1 Nov is 04:00 on 2 Nov at the hotel
+    try {
+      await mountAt('/inventory/requests/9', false, ['inventory.dept_approve'], { ...submitted, submitted_at: '2026-11-01T20:00:00Z' })
+      expect(document.body.textContent).toContain('2 Nov 2026 04:00')
+      expect(document.body.textContent).not.toContain('1 Nov 2026')
+    } finally {
+      setDisplayTimeZone(null)
+    }
+  })
 })

@@ -9,7 +9,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { useSubscriptionStore } from '@/stores/subscription'
-import { formatDate } from '@/utils/format'
+import { formatDateTime } from '@/utils/format'
 
 /**
  * The bell of the approvals of the inventory (docs/architecture/35-inventory.md 5.8 item 9, D27): the notices of the signed-in user (a request waits for their decision, was approved, was returned, or its chain is
@@ -93,7 +93,7 @@ watch([pid, shown], () => void load())
         <li v-for="n in list.data.slice(0, 8)" :key="n.id" class="border-t border-border first:border-0">
           <RouterLink :to="n.request_id ? `/inventory/requests/${n.request_id}` : n.requisition_id ? `/inventory/requisitions/${n.requisition_id}` : '/inventory/approvals'" class="block py-2 no-underline" :class="n.seen_at ? 'text-muted-foreground' : 'font-medium text-foreground'" :data-testid="`notice-${n.id}`" @click="seen(n.id)">
             {{ t(`inventory.bell.kind.${n.kind}`, { number: n.request_number ?? n.requisition_number ?? '', level: n.step_name ?? '' }) }}
-            <span class="block text-xs font-normal text-muted-foreground">{{ formatDate(n.created_at.slice(0, 10)) }}</span>
+            <span class="block text-xs font-normal text-muted-foreground">{{ formatDateTime(n.created_at) }}</span>
           </RouterLink>
         </li>
         <li v-if="list.data.length === 0" class="py-2 text-muted-foreground">{{ t('inventory.bell.empty') }}</li>

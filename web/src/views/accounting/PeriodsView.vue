@@ -17,6 +17,7 @@ import { i18n, t, te } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatMonth } from '@/utils/format'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -117,7 +118,7 @@ watch(() => pid.value, () => {
   </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatPeriods'), permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatPeriods'), permission: permissionName('accounting.view') }) }}</p>
   <template v-else>
     <p class="mb-4 text-sm text-muted-foreground">{{ t('accounting.pIntro') }}</p>
     <Card v-if="reopening" class="mb-4">

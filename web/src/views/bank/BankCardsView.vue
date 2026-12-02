@@ -21,6 +21,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatMonth } from '@/utils/format'
+import { permissionName } from '@/utils/permissions'
 
 type ExpectedLine = ExpectedCardSettlements['lines'][number]
 
@@ -161,7 +162,7 @@ watch(key, () => void load())
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canView" class="muted" data-testid="no-access">{{ t('cards.noAccess', { permission: 'bank.view' }) }}</p>
+  <p v-else-if="!canView" class="muted" data-testid="no-access">{{ t('cards.noAccess', { permission: permissionName('bank.view') }) }}</p>
 
   <template v-else>
     <Card class="mb-4" data-testid="expected">

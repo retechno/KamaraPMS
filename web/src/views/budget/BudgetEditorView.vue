@@ -20,6 +20,7 @@ import { loadDepartments } from '@/composables/useDepartments'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { downloadCsv } from '../accounting/reportApi'
 import { fromMilli, isAmount, monthLabel, sumAmounts, toMilli, yearLabel } from './budgetMath'
 
@@ -419,7 +420,7 @@ watch([() => pid.value, budgetId], () => {
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: 'budget.view' }) }}</p>
+  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: permissionName('budget.view') }) }}</p>
   <template v-else-if="budget">
     <p v-if="budget.status === 'ACTIVE'" class="mb-4 text-sm text-muted-foreground" data-testid="active-note">{{ t('budget.activeNote') }}</p>
     <p v-else-if="budget.status === 'ARCHIVED'" class="mb-4 text-sm text-muted-foreground" data-testid="archived-note">{{ t('budget.archivedNote') }}</p>

@@ -21,6 +21,7 @@ import { usePropertyStore } from '@/stores/property'
 import { listAccounts } from './accountApi'
 import { documentPath, openPdf } from '@/utils/documents'
 import { localizeDates } from '@/utils/format'
+import { permissionName } from '@/utils/permissions'
 import { downloadCsv, money } from './reportApi'
 
 const auth = useAuthStore()
@@ -115,7 +116,7 @@ watch(() => pid.value, () => {
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="report-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accountingBooks.glNoAccess', { permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accountingBooks.glNoAccess', { permission: permissionName('accounting.view') }) }}</p>
   <template v-else>
     <Card class="mb-4">
       <form class="flex flex-wrap items-end gap-x-4 gap-y-6 px-4 pb-8 pt-4" novalidate @submit.prevent="guardForm($event) && load()">

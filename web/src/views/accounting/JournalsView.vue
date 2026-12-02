@@ -24,6 +24,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { newIdempotencyKey } from '@/utils/reservations'
 import { listAccounts } from './accountApi'
 import { fromMilli, totals } from './accountMeta'
@@ -220,7 +221,7 @@ watch(() => pid.value, () => {
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('journals.noAccess', { permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('journals.noAccess', { permission: permissionName('accounting.view') }) }}</p>
 
   <template v-else>
     <Card v-if="creating" class="mb-4">

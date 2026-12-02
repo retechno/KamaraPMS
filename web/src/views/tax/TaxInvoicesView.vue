@@ -22,6 +22,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { documentPath, downloadExport, openPdf } from '@/utils/documents'
+import { permissionName } from '@/utils/permissions'
 import { newIdempotencyKey } from '@/utils/reservations'
 
 const auth = useAuthStore()
@@ -249,7 +250,7 @@ watch(() => [route.query.source_type, route.query.id], () => {
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxInvoices.noAccess', { permission: 'tax.view' }) }}</p>
+  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxInvoices.noAccess', { permission: permissionName('tax.view') }) }}</p>
   <template v-else>
     <Card v-if="preview" class="mb-4" data-testid="issue">
       <form novalidate @submit.prevent="issue">

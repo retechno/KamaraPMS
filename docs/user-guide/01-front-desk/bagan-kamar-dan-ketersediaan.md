@@ -63,7 +63,7 @@ Anda tahu kamar mana yang terisi dan kosong, serta berapa kamar yang masih bisa 
   - `CTD` (closed to departure): tidak menerima keberangkatan.
   - `≥`: minimal lama menginap.
   - `≤`: maksimal lama menginap.
-- **Tombol Minggu** berarti satu minggu, bukan hari Minggu.
+- **Tombol 7 hari** (dengan panah kiri atau kanan) menggeser tampilan tujuh hari ke belakang atau ke depan.
 - **Tampilkan tipe tempat tidur** menambah baris per tipe tempat tidur di bawah setiap tipe kamar.
 - **Memindahkan ke tipe kamar lain** adalah naik kelas (upgrade), dan butuh izin sendiri. Di daftar kamar, pilihan itu ditandai **(naik kelas)**, dan hanya muncul kalau peran Anda punya izin itu. Harga malam-malamnya tidak berubah.
 - Saat menyeret, kamar yang tidak bisa dipakai diarsir abu-abu. Arahkan kursor ke kamar itu untuk melihat alasannya, misalnya "Terisi pada malam itu.".

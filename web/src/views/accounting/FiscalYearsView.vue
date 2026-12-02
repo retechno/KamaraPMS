@@ -20,6 +20,7 @@ import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatMoney } from '@/utils/format'
 import { fiscalYearName } from '@/utils/periods'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -111,7 +112,7 @@ watch(() => pid.value, () => {
   <ErrorNotice v-if="error" :error="error" inline data-testid="year-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatYears'), permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatYears'), permission: permissionName('accounting.view') }) }}</p>
   <template v-else>
     <p class="mb-4 text-sm text-muted-foreground">
       {{ intro[0] }}<RouterLink to="/accounting/periods" class="text-primary hover:underline">{{ t('accounting.fyPeriods') }}</RouterLink>{{ intro[1] }}

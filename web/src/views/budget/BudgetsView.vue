@@ -21,6 +21,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { addYears, yearLabel } from './budgetMath'
 
 /** The budgets of the property: a list of versions by fiscal year, and the form that starts a draft (empty, or a copy of a version). */
@@ -124,7 +125,7 @@ watch(() => pid.value, () => {
 <FieldErrorList :error="error" :labels="fieldLabels" />
 </ErrorNotice>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: 'budget.view' }) }}</p>
+  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: permissionName('budget.view') }) }}</p>
   <template v-else>
     <Card v-if="creating" class="mb-4">
       <form v-autofocus novalidate data-testid="new-form" @submit.prevent="guardForm($event) && create()">

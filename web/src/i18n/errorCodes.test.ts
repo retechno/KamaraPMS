@@ -15,8 +15,15 @@ function goFiles(dir: string): string[] {
   return out
 }
 
-const CONSTRUCTOR = /apperr\.(?:New\(\w+\.\w+, |BadRequest\(|Unauthorized\(|Forbidden\(|NotFound\(|Conflict\(|Unavailable\(|Busy\()"([A-Z][A-Z0-9_]+)"/g
+const CONSTRUCTOR = /apperr\.(?:New\(\w+\.\w+, |BadRequest\(|Unauthorized\(|Forbidden\(|NotFound\(|Conflict\(|Unavailable\(|Gone\(|Busy\()"([A-Z][A-Z0-9_]+)"/g
 const CONSTRAINT_MAP = /\{apperr\.Kind\w+, "([A-Z][A-Z0-9_]+)"/g
+// The helpers of a module that pass their first argument to apperr as the code: notFound("PO_NOT_FOUND", "order") in assets, banquet, inventory and pos,
+// invalidCode in banquet, sessionError in iam and operator, and the refuse closure of the outlet charge check in folios.
+const HELPER = /\b(?:notFound|invalidCode|sessionError|refuse)\("([A-Z][A-Z0-9_]+)"/g
+// A code chosen into a variable before apperr gets it (`code := "APPROVAL_SAME_USER"` ... `apperr.New(apperr.KindForbidden, code, ...)`): read only in a
+// file that hands such a variable to apperr, since elsewhere a `code` is a stored code (a print job's error, a setup issue) and not an answer.
+const CODE_VARIABLE = /\bcode(?:, \w+)? :?= "([A-Z][A-Z0-9_]+)"/g
+const PASSES_CODE_VARIABLE = /apperr\.(?:New\(\w+\.\w+, |BadRequest\(|Unauthorized\(|Forbidden\(|NotFound\(|Conflict\(|Unavailable\(|Gone\(|Busy\()code,/
 
 describe('error codes', () => {
   it('every code the backend can answer with has a text in both languages', () => {
@@ -24,7 +31,7 @@ describe('error codes', () => {
     const codes = new Set<string>()
     for (const file of goFiles(root)) {
       const text = readFileSync(file, 'utf8')
-      for (const re of [CONSTRUCTOR, CONSTRAINT_MAP]) {
+      for (const re of [CONSTRUCTOR, CONSTRAINT_MAP, HELPER, ...(PASSES_CODE_VARIABLE.test(text) ? [CODE_VARIABLE] : [])]) {
         for (const m of text.matchAll(re)) codes.add(m[1]!)
       }
     }

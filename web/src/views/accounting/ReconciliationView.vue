@@ -15,6 +15,7 @@ import { t, te } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { addDays } from '@/utils/dates'
+import { permissionName } from '@/utils/permissions'
 import { money } from './reportApi'
 
 const auth = useAuthStore()
@@ -97,7 +98,7 @@ watch(() => [pid.value, lastClosed.value], () => {
   <PageHeader :title="t('accounting.rcTitle')" />
   <ErrorNotice v-if="error" :error="error" inline data-testid="report-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatReport'), permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatReport'), permission: permissionName('accounting.view') }) }}</p>
   <template v-else>
     <p class="mb-4 text-sm text-muted-foreground">{{ t('accounting.rcIntro') }}</p>
     <Card class="mb-4">

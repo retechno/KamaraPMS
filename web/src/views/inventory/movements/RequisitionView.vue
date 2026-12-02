@@ -20,7 +20,7 @@ import { departmentLabel, loadDepartments } from '@/composables/useDepartments'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
-import { formatDate, formatMoney } from '@/utils/format'
+import { formatDate, formatDateTime, formatMoney } from '@/utils/format'
 import { formatQty, isDecimal } from '@/utils/inventory'
 import { requisitionVariant } from '@/utils/movements'
 import { stageText } from '@/utils/purchasing'
@@ -333,7 +333,7 @@ async function reject(): Promise<void> {
         <p v-if="sr.status === 'RETURNED' && sr.returned_note" class="alert warning" data-testid="returned-note">{{ t('inventory.request.returnedNote', { note: sr.returned_note }) }}</p>
         <p v-if="sr.status === 'REJECTED' && sr.rejected_note" class="alert warning" data-testid="rejected-note">{{ t('inventory.sr.rejectedNote', { note: sr.rejected_note }) }}</p>
         <dl class="m-0 grid max-w-3xl grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="sr-facts">
-          <dt class="text-muted-foreground">{{ t('inventory.request.requester') }}</dt><dd class="m-0">{{ sr.requester_name }}<template v-if="sr.submitted_at"> · {{ t('inventory.request.submittedAt', { date: formatDate(sr.submitted_at.slice(0, 10)) }) }}</template></dd>
+          <dt class="text-muted-foreground">{{ t('inventory.request.requester') }}</dt><dd class="m-0">{{ sr.requester_name }}<template v-if="sr.submitted_at"> · {{ t('inventory.request.submittedAt', { date: formatDateTime(sr.submitted_at) }) }}</template></dd>
           <dt class="text-muted-foreground">{{ t('inventory.request.department') }}</dt><dd class="m-0">{{ sr.department_name ?? '—' }}</dd>
           <dt class="text-muted-foreground">{{ t('inventory.sr.toWarehouse') }}</dt><dd class="m-0">{{ sr.to_warehouse_name }}</dd>
           <dt class="text-muted-foreground">{{ t('inventory.sr.fromWarehouse') }}</dt><dd class="m-0">{{ sr.from_warehouse_name }}</dd>
