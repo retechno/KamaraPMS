@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { setLocale } from '@/i18n'
+import { toastText } from '@/test/toasts'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import NightAuditArchiveView from './NightAuditArchiveView.vue'
@@ -11,7 +12,8 @@ let GET = vi.fn()
 let POST = vi.fn()
 vi.mock('@/api/client', () => ({ api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a) } }))
 const openPdf = vi.fn()
-vi.mock('@/utils/documents', () => ({ openPdf: (...a: unknown[]) => openPdf(...a), downloadFile: vi.fn() }))
+let downloadFile = vi.fn()
+vi.mock('@/utils/documents', () => ({ openPdf: (...a: unknown[]) => openPdf(...a), downloadFile: (...a: unknown[]) => downloadFile(...a) }))
 
 const summary = (date: string, status: string) => ({ business_date: date, status, format_version: 1, built_at: `${date}T17:00:00Z`, build_ms: 200, built_late: false, sections_ok: status === 'COMPLETE' ? 15 : 14, sections_failed: status === 'COMPLETE' ? 0 : 1, mail_sent: date === '2026-09-28' ? 3 : 0, mail_failed: date === '2026-09-29' ? 1 : 0, mail_queued: date === '2026-09-29' ? 2 : 0 })
 const manifest = (status: string) => ({
@@ -53,6 +55,7 @@ describe('NightAuditArchiveView', () => {
   beforeEach(() => {
     setLocale('en')
     openPdf.mockReset()
+    downloadFile = vi.fn()
   })
 
   it('lists the packs and opens the sections of a day', async () => {
@@ -92,13 +95,33 @@ describe('NightAuditArchiveView', () => {
     await w.get('[data-testid=rebuild]').trigger('click')
     await flushPromises()
     expect(POST.mock.calls[0]?.[0]).toBe('/api/v1/properties/{propertyId}/night-audit/packs/{date}/rebuild')
-    expect(w.get('[data-testid=notice]').text()).toContain('2026-09-29')
+    // the date of the notice is written like every other date of the page, not as an ISO text
+    expect(w.get('[data-testid=notice]').text()).toBe('The pack of 29 Sep 2026 was built again.')
+    expect(w.get('[data-testid=notice]').classes()).toContain('notice') // a success, not an error
     const reader = mountView(['nightaudit.pack_view'])
     await flushPromises()
     await reader.get('[data-testid=open-2026-09-29]').trigger('click')
     await flushPromises()
     expect(reader.find('[data-testid=rebuild]').exists()).toBe(false)
     expect(reader.find('[data-testid=late]').exists()).toBe(false)
+  })
+
+  it('asks the CSV of a section with its column names in the language of the page', async () => {
+    for (const lang of ['en', 'id'] as const) {
+      setLocale(lang)
+      const w = mountView()
+      await flushPromises()
+      await w.get('[data-testid=open-2026-09-29]').trigger('click')
+      await flushPromises()
+      await w.get('[data-testid=json-SUMMARY]').trigger('click')
+      expect(downloadFile).toHaveBeenLastCalledWith('/api/v1/properties/7/night-audit/packs/2026-09-29/sections/SUMMARY?format=json', 'application/json')
+      GET.mockImplementation((url: string) => Promise.resolve({ data: url.endsWith('/packs') ? { items: [summary('2026-09-29', 'COMPLETE')], next_cursor: null } : url.endsWith('/{date}') ? manifest('COMPLETE') : { items: [] } }))
+      await w.get('[data-testid=open-2026-09-29]').trigger('click')
+      await flushPromises()
+      await w.get('[data-testid=csv-FLASH]').trigger('click')
+      expect(downloadFile).toHaveBeenLastCalledWith(`/api/v1/properties/7/night-audit/packs/2026-09-29/sections/FLASH?format=csv&lang=${lang}`)
+      w.unmount()
+    }
   })
 
   it('shows the e-mail of each day beside its pack', async () => {
@@ -159,6 +182,7 @@ describe('NightAuditArchiveView', () => {
     await w.get('[data-testid=resend-send]').trigger('click')
     await flushPromises()
     expect(POST).toHaveBeenCalledWith('/api/v1/properties/{propertyId}/night-audit/packs/{date}/resend', { params: { path: { propertyId: 7, date: '2026-09-29' } }, body: { recipient_ids: [11] } })
+    expect(toastText()).toContain('Queued 1 messages for 29 Sep 2026.')
   })
 
   it('offers no resend to who may only read, and says so when e-mail is off', async () => {

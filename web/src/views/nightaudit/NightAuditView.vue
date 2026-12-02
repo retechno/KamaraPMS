@@ -23,6 +23,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from '@/composables/useToast'
 import { t, te } from '@/i18n'
+import { labelOf } from '@/i18n/labels'
 import { methodName } from '@/views/reports/day/dayLabels'
 import { openPdf } from '@/utils/documents'
 import { findingText } from '@/utils/findings'
@@ -82,8 +83,8 @@ const accountingBlockers = computed(() => blockers.value?.accounting_readiness ?
 const outletBlockers = computed(() => blockers.value?.outlet_bills ?? [])
 const stockBlockers = computed(() => blockers.value?.stock ?? [])
 const openShifts = computed(() => blockers.value?.open_shifts ?? [])
-/** Where a stock finding is dealt with: a count in the counts, the rest in the amenities. */
-const stockLink = (code: string): string => (code === 'INVENTORY_COUNT_OPEN' ? '/inventory/counts' : code.startsWith('AMENITY') ? '/inventory/amenities' : '/inventory')
+/** Where a stock finding is dealt with: a count in the counts, a sale that failed to come off the stock in the costing page (its queue: retry or cancel), the amenities in theirs, the rest on the inventory home. */
+const stockLink = (code: string): string => (code === 'INVENTORY_COUNT_OPEN' ? '/inventory/counts' : code === 'INVENTORY_QUEUE_FAILED' ? '/inventory/costing' : code.startsWith('AMENITY') ? '/inventory/amenities' : '/inventory')
 const chargeIssues = computed(() => chargeIssueCount(preview.value))
 /** Why the day cannot close, in the order of the steps, each one a link to its step: the one list that stands above the button. */
 const reasons = computed(() => {
@@ -103,8 +104,10 @@ const allSelected = computed(() => arrivals.value.length > 0 && noShow.selected.
 // How many steps still need someone: the clock, the arrivals, the departures, the room charges and the cashier shifts. The chip of the top bar and the Today card say the same, from the same rule.
 const attention = computed(() => pendingSteps(preview.value).count)
 
+/** Marking no-shows needs nightaudit.no_show (internal/nightaudit/service.go NoShows): without it there is nothing to tick, so no boxes and no "select all". */
+const canNoShow = computed(() => can('nightaudit.no_show'))
 const arrivalColumns = computed<Column<(typeof arrivals.value)[number]>[]>(() => [
-  { key: 'select', label: '', class: 'w-8' },
+  ...(canNoShow.value ? [{ key: 'select', label: '', class: 'w-8' }] : []),
   { key: 'confirmation_number', label: t('nightAudit.reservation') },
   { key: 'guest', label: t('nightAudit.guest') },
   { key: 'room_type', label: t('nightAudit.room') },
@@ -308,7 +311,7 @@ watch(pid, () => {
   </PageHeader>
 
   <ErrorNotice :error="error" :inline="failedRun" />
-  <p v-if="notice" class="alert warning" role="status" data-testid="notice">{{ notice }}</p>
+  <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('nightAudit.selectProperty') }}</p>
   <p v-else-if="!can('nightaudit.run')" class="muted" data-testid="no-access">{{ t('nightAudit.noAccess') }}</p>
 
@@ -342,7 +345,6 @@ watch(pid, () => {
           <span class="text-muted-foreground">{{ t('nightAudit.packSections', { ok: packOk, n: pack.sections.length }) }} · {{ t('nightAudit.packBuilt', { ms: pack.build_ms }) }}</span>
           <span class="text-muted-foreground" data-testid="pack-mail">
             {{ pack.email_enabled ? t('nightAudit.packMailQueued', { n: pack.mail_queued + pack.mail_sent + pack.mail_failed }) : t('nightAudit.packMailOff') }}
-            <RouterLink v-if="can('nightaudit.pack_view')" to="/night-audit/archive" data-testid="pack-mail-link">{{ t('nightAudit.packOpen') }}</RouterLink>
           </span>
           <span class="ml-auto flex gap-2">
             <Button variant="outline" size="sm" data-testid="pack-pdf" @click="packPdf">{{ t('nightAudit.packPdf') }}</Button>
@@ -376,7 +378,7 @@ watch(pid, () => {
             <template #cell-confirmation_number="{ row }"><RouterLink :to="`/reservations/${row.reservation_id}`">{{ row.confirmation_number }}</RouterLink></template>
             <template #cell-room_type="{ row }">{{ row.room_type }}<template v-if="row.room"> · {{ row.room }}</template></template>
           </DataTable>
-          <form v-if="can('nightaudit.no_show')" class="mt-4 flex flex-wrap items-end gap-4" novalidate data-testid="noshow-form" @submit.prevent="markNoShows">
+          <form v-if="canNoShow" class="mt-4 flex flex-wrap items-end gap-4" novalidate data-testid="noshow-form" @submit.prevent="markNoShows">
             <FormField class="min-w-56 flex-1" :label="t('nightAudit.noShowReason')">
               <template #default="{ id }"><Input :id="id" v-model="noShow.reason" name="reason" maxlength="500" /></template>
             </FormField>
@@ -481,7 +483,7 @@ watch(pid, () => {
             <li v-for="f in preview.warnings.pack_delivery_failed ?? []" :key="f.business_date" :data-testid="`pack-delivery-failed-${f.business_date}`">
               {{ t('nightAudit.packDeliveryFailed', { date: $date(f.business_date), addresses: f.addresses.join(', ') }) }} <RouterLink v-if="can('nightaudit.pack_view')" to="/night-audit/archive">{{ t('nightAudit.packOpen') }}</RouterLink>
             </li>
-            <li v-for="b in preview.warnings.blocks_ending" :key="b.block_id">{{ t('nightAudit.blockEnds', { type: b.block_type, room: b.room, date: $date(b.end_date) }) }}</li>
+            <li v-for="b in preview.warnings.blocks_ending" :key="b.block_id">{{ t('nightAudit.blockEnds', { type: labelOf('blockType', b.block_type), room: b.room, date: $date(b.end_date) }) }}</li>
           </ul>
         </CardContent>
       </Card>

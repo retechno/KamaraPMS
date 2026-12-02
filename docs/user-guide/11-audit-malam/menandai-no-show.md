@@ -44,7 +44,7 @@ Menandai banyak tamu sekaligus dilakukan di halaman **Audit malam**. Untuk satu 
 - **Hanya kamar yang dicentang yang ditandai.** Kamar lain tetap di daftar.
 - **"Sebagian kamar bukan lagi kedatangan yang belum terselesaikan: muat ulang daftarnya."** berarti ada tamu yang di-check-in atau dibatalkan rekan Anda saat Anda mengisi formulir. Tidak ada yang ditandai. Daftarnya dimuat ulang: centang lagi, lalu ulangi.
 - **"Ada isian yang tidak valid."** muncul kalau tidak ada kamar yang dicentang atau alasannya terlalu panjang.
-- **Kotak centang, termasuk kotak di judul tabel,** tampil juga untuk pengguna yang tidak boleh menandai no-show, tetapi formulirnya tidak. Minta pengguna yang berwenang.
+- **Tanpa izin menandai no-show,** tabel kedatangan tampil tanpa kotak centang dan tanpa formulir. Minta pengguna yang berwenang.
 - **Biaya no-show hanya bisa diposting sekali** per kamar: "Biaya ini sudah diposting untuk pembatalan atau no-show ini. Koreksi biaya yang sudah diposting, jangan memostingnya lagi.".
 - **Deposit tamu tidak dikembalikan otomatis.** Kalau tamu sudah membayar deposit, uangnya tetap di folio reservasi sampai dipakai untuk biaya no-show atau dikembalikan.
 

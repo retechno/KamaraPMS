@@ -13,10 +13,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DateInput } from '@/components/ui/date-input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from '@/composables/useToast'
-import { t } from '@/i18n'
+import { currentLocale, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { downloadFile, openPdf } from '@/utils/documents'
+import { formatDate } from '@/utils/format'
 import { guardForm } from '@/utils/forms'
 
 const auth = useAuthStore()
@@ -122,7 +123,7 @@ async function resend(): Promise<void> {
     const { data } = await api.POST('/api/v1/properties/{propertyId}/night-audit/packs/{date}/resend', {
       params: { path: { propertyId, date: d.business_date } }, body: { recipient_ids: resendIds.value },
     })
-    toast.success(t('nightAuditArchive.resendDone', { n: data?.queued.length ?? 0, date: d.business_date }))
+    toast.success(t('nightAuditArchive.resendDone', { n: data?.queued.length ?? 0, date: formatDate(d.business_date) }))
     await loadMail(d.business_date)
     await load()
   } catch (e) {
@@ -154,7 +155,8 @@ async function pdf(): Promise<void> {
 async function csv(code: string): Promise<void> {
   if (!detail.value) return
   try {
-    await downloadFile(`${base(detail.value.business_date)}/sections/${code}?format=csv`)
+    // the column names of the CSV follow the language of the page (internal/auditpack/http.go: csvlang.Header), as on the reports page
+    await downloadFile(`${base(detail.value.business_date)}/sections/${code}?format=csv&lang=${currentLocale()}`)
   } catch (e) {
     fail(e)
   }
@@ -177,7 +179,7 @@ async function rebuild(date: string): Promise<void> {
   try {
     const { data } = await api.POST('/api/v1/properties/{propertyId}/night-audit/packs/{date}/rebuild', { params: { path: { propertyId, date } } })
     detail.value = (data as NightAuditPackManifest | undefined) ?? null
-    notice.value = t('nightAuditArchive.rebuilt', { date })
+    notice.value = t('nightAuditArchive.rebuilt', { date: formatDate(date) })
     await load()
   } catch (e) {
     fail(e)
@@ -197,7 +199,7 @@ watch(pid, () => {
   <PageHeader :title="t('nightAuditArchive.title')" :description="t('nightAuditArchive.description')" />
 
   <ErrorNotice :error="error" />
-  <p v-if="notice" class="alert" role="status" data-testid="notice">{{ notice }}</p>
+  <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('nightAuditArchive.selectProperty') }}</p>
   <p v-else-if="!canView" class="muted" data-testid="no-access">{{ t('nightAuditArchive.noAccess') }}</p>
 

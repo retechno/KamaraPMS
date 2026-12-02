@@ -804,7 +804,7 @@ export const id: Messages = {
     historyQueued: 'diantre oleh {user}',
     historyAttempts: '{n} kali coba',
     historyHash: 'SHA-256 {hash}',
-    historyRenderer: 'renderer v{version}',
+    historyRenderer: 'mesin PDF v{version}',
     historySent: 'Terkirim {time}',
     tooLarge: 'Satu bagian lebih besar dari yang muat dalam satu e-mail.',
     deliveryState: { QUEUED: 'Diantre', SENT: 'Terkirim', FAILED: 'Gagal', SKIPPED: 'Dilewati' },

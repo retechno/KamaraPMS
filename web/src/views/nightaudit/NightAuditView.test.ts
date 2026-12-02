@@ -160,6 +160,7 @@ describe('NightAuditView', () => {
       params: { path: { propertyId: 7 } }, body: { business_date: '2026-09-30', reservation_room_ids: [31], confirm: true, reason: 'did not come' },
     }])
     expect(w.get('[data-testid=notice]').text()).toContain('1 arrival(s) marked')
+    expect(w.get('[data-testid=notice]').classes()).toEqual(['notice']) // a success, not the yellow of a warning
     expect(GET.mock.calls.length).toBe(2) // the list was reloaded
   })
 
@@ -212,6 +213,36 @@ describe('NightAuditView', () => {
     expect(warnings.get('a[href="/folios/31"]').text()).toBe('FOL000031')
     expect(w.get('[data-testid=open-folios-all] a').attributes('href')).toBe('/folios?cancelled_with_balance=true')
     expect(w.find('[data-testid=cannot-run]').exists()).toBe(false) // a warning never stops the audit
+  })
+
+  it('offers the arrivals to tick only to who may mark them no-show, as the server asks (nightaudit.no_show)', async () => {
+    // internal/nightaudit/service.go NoShows: s.actor(ctx, propertyID, auth.PermNightAuditNoShow)
+    const runner = mountView(blocked(), ['nightaudit.run'])
+    await flushPromises()
+    expect(runner.get('[data-testid=arrival-31]').text()).toContain('RES000009') // the list still shows what holds the day
+    expect(runner.find('[data-testid=select-all]').exists()).toBe(false)
+    expect(runner.find('[data-testid=arrival-31] input[type=checkbox]').exists()).toBe(false)
+    expect(runner.find('[data-testid=noshow-form]').exists()).toBe(false)
+    const marker = mountView(blocked())
+    await flushPromises()
+    expect(marker.find('[data-testid=select-all]').exists()).toBe(true)
+    expect(marker.find('[data-testid=arrival-31] input[type=checkbox]').exists()).toBe(true)
+    expect(marker.find('[data-testid=noshow-form]').exists()).toBe(true)
+  })
+
+  it('names the kind of a block that ends with its label, and leads a sale that failed to come off the stock to the costing page', async () => {
+    const preview = {
+      ...clean(), can_run: false,
+      blockers: { ...clean().blockers, stock: [{ code: 'INVENTORY_QUEUE_FAILED', ref: '', message: '2 POS sale(s) could not be deducted', params: { n: '2' } }] },
+      warnings: { ...clean().warnings, blocks_ending: [{ block_id: 4, room: '105', block_type: 'OOO', end_date: '2026-10-01' }, { block_id: 5, room: '106', block_type: 'OOS', end_date: '2026-10-02' }] },
+    }
+    await setLocale('id')
+    const w = mountView(preview)
+    await flushPromises()
+    const warnings = w.get('[data-testid=warnings]').text()
+    expect(warnings).toContain('Blokir OOO (perbaikan) pada kamar 105 berakhir 1 Okt 2026.')
+    expect(warnings).toContain('Blokir OOS (tidak dipakai sementara) pada kamar 106')
+    expect(w.get('[data-testid=stock-INVENTORY_QUEUE_FAILED] a').attributes('href')).toBe('/inventory/costing')
   })
 
   it('explains the time guard and shows warnings; needs the permission', async () => {
@@ -480,7 +511,9 @@ describe('NightAuditView', () => {
     expect(w.get('[data-testid=pack]').text()).toContain('1 of 2 sections ready')
     expect(w.get('[data-testid=pack-archive]').attributes('href')).toBe('/night-audit/archive')
     expect(w.get('[data-testid=pack-mail]').text()).toContain('E-mail: 4 queued.')
-    expect(w.get('[data-testid=pack-mail-link]').attributes('href')).toBe('/night-audit/archive')
+    // one way to the archive in the strip, not the same link twice
+    expect(w.findAll('[data-testid=pack] a[href="/night-audit/archive"]')).toHaveLength(1)
+    expect(w.find('[data-testid=pack-mail-link]').exists()).toBe(false)
   })
 
   it('says that e-mail is off on the result, and writes the line in Indonesian', async () => {
