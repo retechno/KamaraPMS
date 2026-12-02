@@ -192,6 +192,15 @@ describe('toasts', () => {
     expect(text).not.toContain('stack details')
   })
 
+  it('says that something went wrong in the language of the page when the caller names no fallback', async () => {
+    wrapper = mount(ToastHost)
+    setLocale('id')
+    toast.fromError(new Error('stack details'))
+    await flushPromises()
+    expect(wrapper.text()).toContain('Terjadi kesalahan. Coba lagi.')
+    setLocale('en')
+  })
+
   it('stays until closed when given no time, and closes with the button', async () => {
     vi.useFakeTimers()
     wrapper = mount(ToastHost)

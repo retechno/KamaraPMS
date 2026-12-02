@@ -36,6 +36,15 @@ describe('MoneyInput', () => {
     setLocale('en')
   })
 
+  it('shows an amount from the server with the decimals of the currency, never dropping a digit that is not zero', () => {
+    setLocale('id')
+    expect((mountInput('250000.000', 0).get('input').element as HTMLInputElement).value).toBe('250.000')
+    expect((mountInput('1500000.500', 2).get('input').element as HTMLInputElement).value).toBe('1.500.000,50')
+    expect((mountInput('100.500', 0).get('input').element as HTMLInputElement).value).toBe('100,5')
+    expect((mountInput('12.', 2).get('input').element as HTMLInputElement).value).toBe('12,') // the separator just typed stays
+    setLocale('en')
+  })
+
   it('takes no decimals for a currency with none', async () => {
     setLocale('en')
     w = mountInput('', 0)

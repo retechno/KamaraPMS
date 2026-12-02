@@ -137,6 +137,14 @@ describe('TopBar', () => {
       expect(late.w.get('[data-testid=business-date]').text()).toContain('local')
     })
 
+    it('holds the hotel clock and the server clock in its title, in the language of the page', async () => {
+      const { w } = await mountBar()
+      expect(w.get('[data-testid=business-date]').attributes('title')).toBe('30 Sep 2026 20:15 (Asia/Jakarta). Server time 30 Sep 2026 13:15 UTC.')
+      setLocale('id')
+      const id = await mountBar()
+      expect(id.w.get('[data-testid=business-date]').attributes('title')).toBe('30 Sep 2026 20:15 (Asia/Jakarta). Jam server 30 Sep 2026 13:15 UTC.')
+    })
+
     it('shows the date to who may not run night audit: a plain chip, no dot, no state, no link', async () => {
       const { w } = await mountBar({ permissions: ['housekeeping.read'] })
       const chip = w.get('[data-testid=business-date]')

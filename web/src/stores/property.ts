@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { ApiError, toApiError } from '@/api/problem'
 import type { DayClock, Property, PropertyWithDay } from '@/api/types'
-import { setDisplayTimeZone } from '@/utils/format'
+import { setDisplayTimeZone, setMoneyDecimals } from '@/utils/format'
 
 const STORAGE_KEY = 'kamarapms.currentPropertyId'
 
@@ -35,6 +35,9 @@ export const usePropertyStore = defineStore('property', () => {
   const error = ref<ApiError | null>(null)
 
   const hasProperties = computed(() => properties.value.length > 0)
+
+  // Every amount on screen shows the decimals of the currency of the open property (formatMoney); at once, so a page drawn in the same tick has them.
+  watch(() => current.value?.currency_decimals, (decimals) => setMoneyDecimals(decimals), { immediate: true, flush: 'sync' })
 
   async function loadProperties(): Promise<void> {
     error.value = null

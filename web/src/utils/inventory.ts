@@ -1,4 +1,4 @@
-import { formatMoney } from '@/utils/format'
+import { formatNumber } from '@/utils/format'
 
 /**
  * A quantity from the API ("28.200000") without the zeros the server keeps at the end, with the separators of the language ("28,2" in Indonesian).
@@ -9,7 +9,7 @@ export function formatQty(value: string | null | undefined): string {
   const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(String(value).trim())
   if (!m) return String(value)
   const fraction = (m[3] ?? '').replace(/0+$/, '')
-  return formatMoney(`${m[1]}${m[2]}${fraction ? '.' + fraction : ''}`)
+  return formatNumber(`${m[1]}${m[2]}${fraction ? '.' + fraction : ''}`)
 }
 
 /** The most decimals a report shows for a quantity; the CSV keeps the full value. */

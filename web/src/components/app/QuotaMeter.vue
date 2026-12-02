@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { t } from '@/i18n'
-import { formatMoney } from '@/utils/format'
+import { formatNumber } from '@/utils/format'
 
-const formatQty = (n: number): string => formatMoney(n)
+const formatQty = (n: number): string => formatNumber(n)
 
 /**
  * How much of a plan limit is in use: `used / limit` (or "Unlimited" when the limit is null), a bar, and a sentence, because a bar alone says nothing to a person who cannot tell its colour:

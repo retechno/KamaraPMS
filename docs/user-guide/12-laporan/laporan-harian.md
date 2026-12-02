@@ -45,7 +45,7 @@ Anda sudah memeriksa hari yang ditutup: pendapatan, pembayaran, saldo tamu, depo
 ## Perlu diperhatikan
 
 - **Hari yang masih terbuka.** Daily flash report untuk hari ini menulis "Sementara: {tanggal} masih terbuka, sehingga angkanya belum final dan belum ada control balance.". **Guest ledger** dan **Ledger deposit** menolak hari yang masih terbuka: "Laporan ini untuk hari bisnis yang sudah ditutup: pilih hari yang ditutup oleh audit malam.".
-- **Sebelum audit malam pertama** hotel, Guest ledger dan Ledger deposit menampilkan "Tanggal bisnis untuk posting ini tidak ada.", karena belum ada hari yang ditutup.
+- **Sebelum audit malam pertama** hotel, Guest ledger dan Ledger deposit menampilkan "Tanggal bisnis itu belum ada: belum dibuka, atau sebelum hari pertama hotel.", karena belum ada hari yang ditutup.
 - **Control balance berbeda.** Daily flash report memberi peringatan "Control balance berbeda: …" kalau pendapatan, pembayaran, dan perubahan guest ledger tidak saling cocok. Tidak ada yang diblokir. Minta akuntan memeriksa posting hari itu.
 - **Pendapatan belum dipetakan.** "{n} baris pendapatan tidak punya akun pendapatan dan ditampilkan sebagai belum dipetakan." berarti ada kode biaya tanpa akun. Minta administrator melengkapinya.
 - **Denda di Pembatalan dan no-show** adalah denda yang benar-benar diposting. Kalau belum diposting, kolom **Denda** menulis "belum diposting".

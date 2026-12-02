@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card'
 import { confirm } from '@/composables/useConfirm'
 import { t } from '@/i18n'
 import { revenueByAccount } from '@/utils/banquetMoney'
-import { formatDateShort, formatMoney } from '@/utils/format'
+import { formatDateShort, formatMoney, formatNumber } from '@/utils/format'
 import BanquetLineDialog from './BanquetLineDialog.vue'
 
 /**
@@ -35,7 +35,7 @@ const sessionTotal = (sessionId: number): string => formatMoney(String(linesOf(s
 const modeLabel = (m: string): string => (m === 'INCLUSIVE' ? t('banquet.line.nett') : t('banquet.line.plusPlus'))
 const quantityOf = (l: BanquetLine): string => {
   const pax = estimateOf(l.id)?.pax ?? 0
-  return l.package_id || l.basis === 'PER_PAX' ? t('banquet.line.paxCount', { n: pax }) : formatMoney(l.quantity)
+  return l.package_id || l.basis === 'PER_PAX' ? t('banquet.line.paxCount', { n: pax }) : formatNumber(l.quantity)
 }
 const discountOf = (l: BanquetLine): string => (l.discount_pct ? `${l.discount_pct}%` : l.discount_amount ? formatMoney(l.discount_amount) : '–')
 

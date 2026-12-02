@@ -86,7 +86,7 @@ describe('GroupBulkRooms', () => {
   it('says the price of a row in words: one price, or the total of a room and the range per night', async () => {
     const w = mountForm()
     await settle()
-    expect(w.get('[data-testid=bulk-price-0]').text()).toBe('1,000,000.00 per night')
+    expect(w.get('[data-testid=bulk-price-0]').text()).toBe('1,000,000 per night')
   })
 
   it('shows the range when the nights differ, then the total of the row', async () => {

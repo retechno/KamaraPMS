@@ -16,7 +16,7 @@ Console terpisah dari aplikasi hotel: sesi masuknya sendiri, menunya sendiri (**
 
    ![Halaman masuk Console platform](../screenshots/platform-login-01.png)
 
-2. Isi **Email** dan **Password** (kata sandi), lalu klik **Lanjut**.
+2. Isi **Email** dan **Kata sandi**, lalu klik **Lanjut**.
 3. **Pertama kali masuk**, layar **Aktifkan aplikasi authenticator** muncul:
    - **Langkah 1**: pindai kode QR dengan aplikasi authenticator. Kalau tidak bisa memindai, klik **Salin** di samping kuncinya dan masukkan kunci itu ke aplikasi.
    - **Langkah 2**: ketik **Kode 6 digit dari aplikasi**, lalu klik **Aktifkan**.
@@ -42,19 +42,19 @@ Console terpisah dari aplikasi hotel: sesi masuknya sendiri, menunya sendiri (**
 
    > ⚠️ Penting: kata sandi administrator hanya tampil sekarang dan tidak bisa ditampilkan lagi. Kode penyewa juga tidak bisa diubah.
 
-7. Klik **Buka** pada sebuah penyewa untuk membuka halamannya: kartu **Langganan**, **Kuota & pemakaian**, **Modul dalam paket**, **Invoice**, **Admin penyewa** (dengan login terakhir), dan **Aktivitas langganan**. Kalimat di atas kartu memberi tahu keadaannya, misalnya "Masa percobaan berakhir {tanggal} ({n} hari lagi).".
+7. Klik **Buka** pada sebuah penyewa untuk membuka halamannya: kartu **Langganan**, **Kuota & pemakaian**, **Modul dalam paket**, **Invoice**, **Admin penyewa** (dengan waktu terakhir masuk), dan **Aktivitas langganan**. Kalimat di atas kartu memberi tahu keadaannya, misalnya "Masa percobaan berakhir {tanggal} ({n} hari lagi).".
 
    <!-- SCREENSHOT: halaman satu penyewa: tombol Ubah langganan / Terbitkan invoice / Tangguhkan, kalimat keadaan, dan kartu Langganan, Kuota & pemakaian, Invoice -->
 
 ### Langganan dan invoice
 
-8. **Ubah langganan**: klik **Ubah langganan**. Ubah **Paket**, **Status** (**Aktif** atau **Percobaan**), **Dibayar sampai** (atau centang **Tanpa tanggal berakhir**), **Hari tenggang** (0 sampai 90), dan **Kuota khusus penyewa** untuk **Properti**, **Kamar**, dan **User** (kosong berarti ikut paket). Klik **Simpan**. Tanpa invoice, perubahan langsung berlaku.
+8. **Ubah langganan**: klik **Ubah langganan**. Ubah **Paket**, **Status** (**Aktif** atau **Percobaan**), **Dibayar sampai** (atau centang **Tanpa tanggal berakhir**), **Hari tenggang** (0 sampai 90), dan **Kuota khusus penyewa** untuk **Properti**, **Kamar**, dan **Pengguna** (kosong berarti ikut paket). Klik **Simpan**. Tanpa invoice, perubahan langsung berlaku.
 9. **Terbitkan invoice**: klik **Terbitkan invoice**. Pilih **Paket ditagih**, isi **Jumlah periode** (1 sampai 36), periksa **Periode (otomatis)** dan **Nomor berikutnya**, ubah **Jumlah** kalau ada diskon, isi **Jatuh tempo** dan **Catatan (opsional)**, lalu klik **Terbitkan**. Untuk naik ke paket berbayar, terbitkan invoice dengan paket baru: paketnya berganti saat invoice dibayar.
 
    <!-- SCREENSHOT: jendela Terbitkan invoice dengan Periode (otomatis), Nomor berikutnya, dan Jumlah -->
 
 10. **Catat pembayaran**: setelah uang diterima, klik **Catat bayar** pada invoice (atau **Catat pembayaran** di kalimat atas halaman). Isi **Tanggal bayar** dan **Referensi** (misalnya nomor transfer), periksa kotak **Setelah disimpan**, lalu klik **Catat pembayaran**. Langganan langsung diperpanjang, dan banner masa tenggang di hotel hilang.
-11. **Void invoice**: untuk invoice yang salah, klik **Void**, isi **Alasan**, lalu klik **Void invoice**.
+11. **Batalkan invoice**: untuk invoice yang salah, klik **Batalkan**, isi **Alasan**, lalu klik **Batalkan invoice**.
 
 ### Menangguhkan penyewa
 
@@ -70,7 +70,7 @@ Console terpisah dari aplikasi hotel: sesi masuknya sendiri, menunya sendiri (**
    | Nama | Ya | Misalnya `Hotel kecil`. |
    | Harga per periode / Periode tagihan | Ya | Misalnya `1500000` per **1 bulan**, **3 bulan**, **6 bulan**, atau **12 bulan**. |
    | Modul | Tidak | **Inti (front office)** selalu termasuk. Centang **Housekeeping**, **Accounting** (akuntansi), **POS**, **Inventory & aset**, dan **Banquet** yang dijual. |
-   | Properti aktif / Kamar aktif / User aktif / Hari percobaan | Ya | Isi angka, atau centang **Tanpa batas** / **Tanpa masa percobaan**. |
+   | Properti aktif / Kamar aktif / Pengguna aktif / Hari percobaan | Ya | Isi angka, atau centang **Tanpa batas** / **Tanpa masa percobaan**. |
    | Dijual | Tidak | Paket yang tidak dijual tetap berlaku bagi penyewanya, tetapi tidak bisa diberikan ke penyewa lain. |
    | Paket bawaan untuk penyewa baru | Tidak | Hanya satu paket yang bisa menjadi bawaan. |
 
@@ -78,7 +78,7 @@ Console terpisah dari aplikasi hotel: sesi masuknya sendiri, menunya sendiri (**
 
 ### Invoice semua penyewa
 
-14. Menu **Invoice** menampilkan invoice langganan semua penyewa dalam tab **Terbuka**, **Lewat jatuh tempo**, **Dibayar**, dan **Di-void**. Kolom **Jatuh tempo** menyebut misalnya "telat 3 hari" atau "5 hari lagi". **Catat bayar** dan **Void** bekerja seperti di halaman penyewa, dan memunculkan pesan "Invoice {nomor} tercatat dibayar." atau "Invoice {nomor} di-void.".
+14. Menu **Invoice** menampilkan invoice langganan semua penyewa dalam tab **Terbuka**, **Lewat jatuh tempo**, **Dibayar**, dan **Dibatalkan**. Kolom **Jatuh tempo** menyebut misalnya "telat 3 hari" atau "5 hari lagi". **Catat bayar** dan **Batalkan** bekerja seperti di halaman penyewa, dan memunculkan pesan "Invoice {nomor} tercatat dibayar." atau "Invoice {nomor} dibatalkan.".
 
 ## Hasilnya
 
@@ -87,14 +87,14 @@ Console terpisah dari aplikasi hotel: sesi masuknya sendiri, menunya sendiri (**
 
 ## Perlu diperhatikan
 
-> ⚠️ Penting: invoice yang sudah dibayar tidak bisa diubah atau di-void, dan void invoice tidak bisa dibatalkan. Periksa nomor dan jumlahnya sebelum menyimpan.
+> ⚠️ Penting: invoice yang sudah dibayar tidak bisa diubah atau dibatalkan, dan pembatalan invoice tidak bisa diurungkan. Periksa nomor dan jumlahnya sebelum menyimpan.
 
 - **Untuk keterlambatan bayar, jangan menangguhkan.** Biarkan masa tenggang habis: hotel menjadi hanya baca. Tangguhkan hanya untuk penyalahgunaan atau atas permintaan penyewa.
-- **Invoice yang periodenya bertumpuk** dengan invoice terbuka lain ditolak. Jendela **Terbitkan invoice** memperingatkannya lebih dulu; catat pembayaran atau void invoice lama dulu.
-- **Lupa password atau kehilangan ponsel**: operator lain mereset akun Anda dari server. Password operator tidak bisa diganti sendiri dari layar.
+- **Invoice yang periodenya bertumpuk** dengan invoice terbuka lain ditolak. Jendela **Terbitkan invoice** memperingatkannya lebih dulu; catat pembayaran atau batalkan invoice lama dulu.
+- **Lupa kata sandi atau kehilangan ponsel**: operator lain mereset akun Anda dari server. Kata sandi operator tidak bisa diganti sendiri dari layar.
 - **Sesi console** terpisah dari sesi hotel dan perlu masuk lagi paling lambat setiap 12 jam.
 - **"Terlalu banyak percobaan yang gagal: coba lagi nanti."**: tunggu sebentar sebelum mencoba lagi.
-- **Istilah di layar** bercampur: "penyewa" dan "tenant" berarti sama, "User" berarti pengguna, dan nama paket bawaan berbahasa Inggris, misalnya "Trial (all modules)" (percobaan, semua modul).
+- **Istilah di layar**: "penyewa" dan "tenant" berarti sama. Nama paket bawaan berbahasa Inggris, misalnya "Trial (all modules)" (percobaan, semua modul), karena nama paket adalah data, bukan teks layar.
 
 ## Terkait
 

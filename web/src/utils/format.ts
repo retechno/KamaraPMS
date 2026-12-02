@@ -1,4 +1,4 @@
-import type { App } from 'vue'
+import { type App, ref } from 'vue'
 import { currentLocale, t, type Locale } from '@/i18n'
 import { formatBusinessDate, formatBusinessDateShort, formatBusinessMonth, wallClock } from './dates'
 
@@ -8,19 +8,51 @@ const SEPARATORS: Record<Locale, { group: string; decimal: string }> = {
   id: { group: '.', decimal: ',' },
 }
 
+const PLAIN_DECIMAL = /^(-?)(\d+)(?:\.(\d+))?$/
+
+function grouped(sign: string, whole: string, fraction: string): string {
+  const sep = SEPARATORS[currentLocale()]
+  return `${sign}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, sep.group)}${fraction ? sep.decimal + fraction : ''}`
+}
+
 /**
- * An amount from the API ("2442000", "-15000.5") with the separators of the language of the page ("2,442,000" or
- * "2.442.000"). Amounts are strings and stay strings: the digits are grouped as text, never through a float, and the
- * decimals are kept as the server sent them. Anything that is not a plain decimal is returned unchanged.
+ * A number from the API that is not money (a count, a quantity, a ratio) with the separators of the language of the page ("1,250.5" or "1.250,5"): the
+ * digits are grouped as text, never through a float, and the decimals are kept exactly as the server sent them. Anything that is not a plain decimal is
+ * returned unchanged. Money goes through `formatMoney`, which follows the decimals of the currency.
  */
-export function formatMoney(value: string | number | null | undefined): string {
+export function formatNumber(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return ''
   const text = String(value)
-  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text.trim())
+  const m = PLAIN_DECIMAL.exec(text.trim())
   if (!m) return text
-  const sep = SEPARATORS[currentLocale()]
-  const grouped = (m[2] ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, sep.group)
-  return `${m[1]}${grouped}${m[3] ? sep.decimal + m[3] : ''}`
+  return grouped(m[1] ?? '', m[2] ?? '', m[3] ?? '')
+}
+
+// The decimals of the currency of the open property (`currency_decimals`), set by the property store. A ref, so that a page drawn before the property
+// was loaded is drawn again with them. Without a property (the platform console, before sign-in) an amount shows no more decimals than it needs.
+const moneyDecimals = ref<number | null>(null)
+
+/** The decimals of the currency amounts are shown with: the property's `currency_decimals` (0 to 3), or null when no property is open. */
+export function setMoneyDecimals(decimals: number | null | undefined): void {
+  moneyDecimals.value = typeof decimals === 'number' && Number.isInteger(decimals) && decimals >= 0 ? decimals : null
+}
+
+/**
+ * An amount from the API ("2442000.000", "-15000.5") with the separators of the language of the page and the decimals of the currency: exactly
+ * `decimals` digits after the separator (by default the `currency_decimals` of the open property: "2.442.000" for rupiah, "1.234,50" with 2).
+ * Nothing is rounded: zeros beyond the currency's decimals are dropped, but a digit that is not zero is shown as it is ("100,5" for rupiah), never
+ * dropped silently. Amounts are strings and stay strings, never a float. Anything that is not a plain decimal is returned unchanged.
+ */
+export function formatMoney(value: string | number | null | undefined, decimals?: number): string {
+  if (value === null || value === undefined || value === '') return ''
+  const text = String(value)
+  const m = PLAIN_DECIMAL.exec(text.trim())
+  if (!m) return text
+  const want = decimals ?? moneyDecimals.value ?? 0
+  const whole = m[2] ?? ''
+  const fraction = (m[3] ?? '').replace(/0+$/, '').padEnd(want, '0')
+  const zero = /^0+$/.test(whole) && /^0*$/.test(fraction)
+  return grouped(zero ? '' : (m[1] ?? ''), whole, fraction) // "-0.000" is 0, without a sign
 }
 
 /** A business date ("2026-09-30") in the language of the page; anything else is returned unchanged. */
@@ -96,18 +128,18 @@ export function formatDateWeekdayLong(value: string | null | undefined): string 
 export function formatPercent(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return ''
   const text = String(value).trim()
-  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text)
+  const m = PLAIN_DECIMAL.exec(text)
   if (!m) return text
   return `${m[1]}${m[2]}${m[3] ? SEPARATORS[currentLocale()].decimal + m[3] : ''}%`
 }
 
 /**
  * A balance where a negative one is a credit: the amount without its sign and the word ("1.200.000 kredit"), so a guest's credit is not
- * mistaken for a small debt. A positive or zero amount is formatted as `formatMoney` does.
+ * mistaken for a small debt. A positive or zero amount is formatted as `formatMoney` does, with the same decimals.
  */
-export function formatBalance(value: string | number | null | undefined): string {
+export function formatBalance(value: string | number | null | undefined, decimals?: number): string {
   const text = value === null || value === undefined ? '' : String(value).trim()
-  return text.startsWith('-') && /^-\d/.test(text) ? `${formatMoney(text.slice(1))} ${t('common.credit')}` : formatMoney(text)
+  return text.startsWith('-') && /^-\d/.test(text) ? `${formatMoney(text.slice(1), decimals)} ${t('common.credit')}` : formatMoney(text, decimals)
 }
 
 // The units of the short form: the language of the page decides the words (Indonesian counts in thousand, million, billion = miliar).
@@ -146,7 +178,7 @@ export function formatMoneyCompact(value: string | number | null | undefined, cu
     const frac = (rounded % 100n).toString().padStart(2, '0').slice(0, digits).replace(/0+$/, '')
     return `${sign}${prefix}${rounded / 100n}${frac ? sep + frac : ''}${locale === 'en' ? '' : ' '}${unit}`
   }
-  return `${sign}${prefix}${formatMoney(m[2])}`
+  return `${sign}${prefix}${formatNumber(m[2])}`
 }
 
 /** `$money`, `$date` and `$dateTime` in every template. */

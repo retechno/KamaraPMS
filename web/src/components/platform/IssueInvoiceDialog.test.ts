@@ -106,7 +106,7 @@ describe('IssueInvoiceDialog', () => {
     GET = vi.fn(async (_url: string, args: never) => previewFor(args, 'overlap'))
     await open()
     expect(q('[data-testid=open-invoice-overlap]').textContent).toContain('Invoice ini akan ditolak (INVOICE_PERIOD_OVERLAP)')
-    expect(q('[data-testid=open-invoice-overlap]').textContent).toContain('Catat pembayaran atau void SUB-2026-00041 dulu.')
+    expect(q('[data-testid=open-invoice-overlap]').textContent).toContain('Catat pembayaran atau batalkan SUB-2026-00041 dulu.')
     wrapper?.unmount()
     document.body.innerHTML = ''
     GET = vi.fn(async (_url: string, args: never) => previewFor(args, true))

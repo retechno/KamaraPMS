@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { formatMoney } from '@/utils/format'
+import { formatMoney, formatNumber } from '@/utils/format'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
@@ -121,11 +121,11 @@ async function showPdf(): Promise<void> {
 const verdict = (c: BudgetCell): string => (c.favourable === null ? '' : c.favourable ? t('budget.fav') : t('budget.unfav'))
 const tone = (c: BudgetCell): string => (c.favourable === null ? '' : c.favourable ? 'text-success-text' : 'text-destructive')
 const amount = (v: string): string => (Number(v) === 0 ? '–' : formatMoney(v))
-const percent = (c: BudgetCell): string => (c.variance_percent === null ? '' : `${formatMoney(c.variance_percent)}%`)
+const percent = (c: BudgetCell): string => (c.variance_percent === null ? '' : `${formatNumber(c.variance_percent)}%`)
 /** A statistic in its unit: room nights as they are, a percent with its sign, money with separators. */
 function stat(unit: string, v: string): string {
-  if (unit === 'PERCENT') return `${formatMoney(v)}%`
-  return unit === 'MONEY' ? amount(v) : formatMoney(v)
+  if (unit === 'PERCENT') return `${formatNumber(v)}%`
+  return unit === 'MONEY' ? amount(v) : formatNumber(v)
 }
 /** The departments of the report by department as rows: each department followed by its sub-departments. */
 const departmentRows = computed<BudgetDepartmentVariance[]>(() => {

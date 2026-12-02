@@ -37,7 +37,7 @@ Anda tahu tanggal mana yang akan dipakai untuk setiap catatan, dan kapan tanggal
 - **Hanya audit malam yang memajukan tanggal bisnis.** Tidak ada tombol untuk mengganti tanggal secara manual. Lihat [Audit malam](../11-audit-malam/menjalankan-audit-malam.md).
 - **Hari yang sudah ditutup tidak bisa diubah.** Kalau Anda mencoba mencatat sesuatu ke hari yang sudah ditutup, muncul pesan "Hari bisnis sudah ditutup." dengan saran "Catat pada hari bisnis yang sedang terbuka." Koreksi dicatat pada hari yang sedang terbuka.
 - **"Tanggal bisnis sudah berganti: muat ulang lalu coba lagi."** muncul kalau audit malam selesai saat layar Anda masih terbuka dengan tanggal lama. Tekan `F5` untuk memuat ulang halaman, lalu ulangi pekerjaan Anda.
-- **Waktu lokal.** Di layar lebar, kalau tanggal kalender di hotel sudah berbeda dengan tanggal bisnis, di samping tanggal bisnis tampil juga "lokal" dengan tanggal dan jam saat ini. Arahkan kursor ke tanggal bisnis untuk melihat jam hotel dan jam server. Keterangan jam server di situ masih berbahasa Inggris: **Server time** (jam server).
+- **Waktu lokal.** Di layar lebar, kalau tanggal kalender di hotel sudah berbeda dengan tanggal bisnis, di samping tanggal bisnis tampil juga "lokal" dengan tanggal dan jam saat ini. Arahkan kursor ke tanggal bisnis untuk melihat jam hotel dan **Jam server** (dalam UTC).
 - Jam-jam yang ditampilkan (misalnya jam check-in) memakai **zona waktu hotel**, bukan zona waktu komputer Anda.
 
 ## Terkait

@@ -60,7 +60,10 @@ const local = computed(() => (property.clock ? wallClock(property.clock.property
 const clockTitle = computed(() => {
   const c = property.clock
   if (!c || !local.value) return ''
-  return `${formatBusinessDate(local.value.date)} ${local.value.time} (${c.timezone}). Server time ${c.server_time}.`
+  // the server's clock is UTC: written as a date and a time with its zone, never the raw RFC 3339 text
+  const server = wallClock(c.server_time)
+  const serverText = server ? `${formatBusinessDate(server.date)} ${server.time} UTC${server.offset === '+00:00' ? '' : server.offset}` : c.server_time
+  return t('shell.clockTitle', { local: `${formatBusinessDate(local.value.date)} ${local.value.time}`, zone: c.timezone, server: serverText })
 })
 const businessDay = computed(() => (property.clock ? formatBusinessDate(property.clock.business_date) : ''))
 const businessDayShort = computed(() => businessDay.value.replace(/ \d{4}$/, ''))

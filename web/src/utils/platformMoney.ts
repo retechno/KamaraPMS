@@ -1,4 +1,4 @@
-import { formatMoney } from '@/utils/format'
+import { formatNumber } from '@/utils/format'
 
 /**
  * An amount of the platform console as the hotel's Subscription page writes it: the code of the currency and the grouped amount ("IDR 1.500.000").
@@ -7,5 +7,5 @@ import { formatMoney } from '@/utils/format'
 export function platformMoney(currency: string, amount: string | null | undefined): string {
   if (amount === null || amount === undefined || amount === '') return ''
   const trimmed = /^-?\d+\.\d+$/.test(amount) ? amount.replace(/\.?0+$/, '') : amount
-  return `${currency} ${formatMoney(trimmed)}`
+  return `${currency} ${formatNumber(trimmed)}`
 }

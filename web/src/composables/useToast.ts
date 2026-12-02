@@ -1,5 +1,6 @@
 import { readonly, ref } from 'vue'
 import { ApiError } from '@/api/problem'
+import { t } from '@/i18n'
 
 export type ToastKind = 'success' | 'error' | 'info'
 
@@ -69,12 +70,12 @@ export const toast = {
    * A failure as a toast. An ApiError says what the server said (its message is safe to show: it is the sentence of the error, never a stack trace); anything else is a failure of the page and says that
    * something went wrong, without its details. Returns the ApiError, or null for anything else, so that a caller can keep it for the fields it names.
    */
-  fromError(e: unknown, fallback = 'Something went wrong. Try again.'): ApiError | null {
+  fromError(e: unknown, fallback?: string): ApiError | null {
     if (e instanceof ApiError) {
       push('error', errorText(e))
       return e
     }
-    push('error', fallback)
+    push('error', fallback ?? t('common.somethingWentWrong'))
     return null
   },
   /** Holds a toast while the pointer is on it, and gives it a short time once the pointer leaves. */
