@@ -4627,7 +4627,8 @@ export const en = {
     dirtyRooms: 'Rooms not clean yet',
     dirtyRoomsHint: 'Dirty or being cleaned, longest first.',
     floor: 'Floor',
-    sinceUtc: 'Since (UTC)',
+
+    sinceLocal: 'Since',
     hours: 'Hours',
     occupancy: 'Occupancy',
     priority: 'Priority',

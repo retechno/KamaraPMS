@@ -22770,6 +22770,7 @@ components:
               room_type: { type: string }
               status: { $ref: "#/components/schemas/HousekeepingStatus" }
               since: { type: string, description: When the room entered this status (UTC). }
+              since_at: { type: string, format: date-time, description: "The same instant as `since`, as RFC 3339 in UTC, for a screen to show on the clock of the property." }
               hours: { type: integer }
               occupancy: { $ref: "#/components/schemas/Occupancy" }
               priority: { $ref: "#/components/schemas/HousekeepingPriority" }

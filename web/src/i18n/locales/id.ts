@@ -4624,7 +4624,8 @@ export const id: Messages = {
     dirtyRooms: 'Kamar yang belum bersih',
     dirtyRoomsHint: 'Kotor atau sedang dibersihkan, yang terlama lebih dulu.',
     floor: 'Lantai',
-    sinceUtc: 'Sejak (UTC)',
+
+    sinceLocal: 'Sejak',
     hours: 'Jam',
     occupancy: 'Okupansi',
     priority: 'Prioritas',

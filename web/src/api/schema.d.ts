@@ -20504,6 +20504,11 @@ export interface components {
                 status: components["schemas"]["HousekeepingStatus"];
                 /** @description When the room entered this status (UTC). */
                 since: string;
+                /**
+                 * Format: date-time
+                 * @description The same instant as `since`, as RFC 3339 in UTC, for a screen to show on the clock of the property.
+                 */
+                since_at?: string;
                 hours: number;
                 occupancy: components["schemas"]["Occupancy"];
                 priority: components["schemas"]["HousekeepingPriority"];
