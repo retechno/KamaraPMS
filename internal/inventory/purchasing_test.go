@@ -254,13 +254,19 @@ func TestThePriceVarianceOfABillIsClearedIntoTheStockOnHandAndThePriceVariance(t
 			if n := f.Count(t, `SELECT count(*) FROM supplier_bills WHERE property_id = $1`, f.propID); n != 1 {
 				t.Fatalf("%d bills", n)
 			}
-			// a matched bill is not voided by itself, it is unmatched
+			// a matched bill is not voided by itself, it is unmatched. GET of the bill says so (stock_matched), with the guard that refuses the void (CheckVoid).
+			if got, err := f.Payables.GetBill(f.admin, f.propID, res.Bill.ID); err != nil || got.StockMatched == nil || !*got.StockMatched {
+				t.Fatalf("stock_matched of a matched bill: %v %v", got.StockMatched, err)
+			}
 			_, err = f.Payables.VoidBill(f.admin, f.propID, res.Bill.ID, payables.VoidInput{Reason: "mistake", Approval: f.voider(t)})
 			wantCode(t, err, "BILL_HAS_STOCK_MATCH")
 			back, err := f.svc.UnmatchBill(f.admin, f.propID, res.Bill.ID, inventory.UnmatchInput{Reason: "wrong invoice", Approval: f.voider(t)})
 			must(t, err)
 			if back.Status != "OPEN" {
 				t.Fatalf("draft after the unmatch: %s", back.Status)
+			}
+			if got, err := f.Payables.GetBill(f.admin, f.propID, res.Bill.ID); err != nil || got.StockMatched == nil || *got.StockMatched {
+				t.Fatalf("stock_matched after the unmatch: %v %v", got.StockMatched, err)
 			}
 			if m == inventory.MethodAverage {
 				f.wantBal(t, f.pair("MAIN", "SIRUP"), "50", "2475000")

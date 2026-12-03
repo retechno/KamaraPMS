@@ -21062,6 +21062,10 @@ export interface components {
             created_at: string;
             /** @description Only when one bill is read or created. */
             lines?: components["schemas"]["BillLine"][];
+            /** @description Only with one bill. The bill is matched to goods received, so a void is refused with 409 `BILL_HAS_STOCK_MATCH` (unmatch it in the inventory instead). It is the guard the void asks (inventory CheckVoid). */
+            stock_matched?: boolean;
+            /** @description Only with one bill. A line of the bill is an asset of the register, so a void is refused with 409 `BILL_LINE_IS_ASSET` (cancel the asset first). It is the guard the void asks (fixed assets CheckBillLine). */
+            asset_line?: boolean;
         };
         SupplierCreditLine: {
             line_no: number;

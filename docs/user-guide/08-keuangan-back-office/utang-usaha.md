@@ -74,7 +74,8 @@
 > ⚠️ Penting: tagihan, pembayaran, dan nota kredit yang sudah dicatat tidak bisa diubah. Kalau salah, klik **Batalkan…**, isi **Alasan**, lalu **Batalkan dengan persetujuan**. Jurnalnya dibalik pada tanggal bisnis hari ini, dan pembatalan tidak bisa diurungkan. Catat ulang yang benar.
 
 - **Urutan pembatalan**: batalkan dulu pembayaran dan nota kreditnya, baru tagihannya. Tagihan yang sudah dibayar atau punya nota kredit tidak menampilkan **Batalkan…**, melainkan "Tagihan yang sudah dibayar atau punya nota kredit tidak bisa dibatalkan: batalkan dulu pembayaran dan nota kreditnya.".
-- **Tagihan dari pencocokan persediaan** dibatalkan di modul Persediaan, bukan di sini.
+- **Tagihan dari pencocokan persediaan** dibatalkan di modul Persediaan, bukan di sini. Tagihan itu tidak menampilkan **Batalkan…**, melainkan "Tagihan ini dicocokkan dengan penerimaan barang: batalkan lewat Batalkan pencocokan di Persediaan, Draf tagihan.".
+- **Tagihan yang barisnya sudah dijadikan aset tetap** juga tidak menampilkan **Batalkan…**, melainkan "Baris tagihan ini sudah dijadikan aset: batalkan dulu asetnya (Batalkan aset), lalu batalkan tagihan.". Lihat [Daftar tunggu dan register aset](../10-aset-tetap/daftar-tunggu-dan-register.md).
 - **"Akun kontrol: hanya modulnya sendiri yang memposting ke akun ini. Pilih akun lain."**: akun yang dipilih adalah akun kontrol, misalnya utang usaha. Pilih akun biaya.
 - **Pilihan akun** hanya terisi untuk peran yang boleh melihat akuntansi.
 - **Pemasok tidak bisa dihapus.** Hapus centang **Aktif (menerima tagihan)** untuk menghentikannya.

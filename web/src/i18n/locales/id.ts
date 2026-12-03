@@ -3243,6 +3243,8 @@ export const id: Messages = {
     reason: 'Alasan',
     voidEllipsis: 'Batalkan…',
     voidBlocked: 'Tagihan yang sudah dibayar atau punya nota kredit tidak bisa dibatalkan: batalkan dulu pembayaran dan nota kreditnya.',
+    voidBlockedStock: 'Tagihan ini dicocokkan dengan penerimaan barang: batalkan lewat Batalkan pencocokan di Persediaan, Draf tagihan.',
+    voidBlockedAsset: 'Baris tagihan ini sudah dijadikan aset: batalkan dulu asetnya (Batalkan aset), lalu batalkan tagihan.',
     voidWithApproval: 'Batalkan dengan persetujuan',
     approveVoid: 'Setujui pembatalan',
     remove: 'Hapus',

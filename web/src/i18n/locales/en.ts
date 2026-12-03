@@ -3246,6 +3246,8 @@ export const en = {
     reason: 'Reason',
     voidEllipsis: 'Void…',
     voidBlocked: 'A bill with payments or credit notes cannot be voided: void its payments and credit notes first.',
+    voidBlockedStock: 'This bill is matched to goods received: it is voided by Undo the match in Inventory, Draft bills.',
+    voidBlockedAsset: 'A line of this bill is an asset of the register: cancel the asset first (Cancel asset), then void the bill.',
     voidWithApproval: 'Void with approval',
     approveVoid: 'Approve void',
     remove: 'Remove',

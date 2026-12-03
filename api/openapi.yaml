@@ -23306,6 +23306,12 @@ components:
         void_reason: { type: string }
         created_at: { type: string, format: date-time }
         lines: { type: array, items: { $ref: "#/components/schemas/BillLine" }, description: Only when one bill is read or created. }
+        stock_matched:
+          type: boolean
+          description: Only with one bill. The bill is matched to goods received, so a void is refused with 409 `BILL_HAS_STOCK_MATCH` (unmatch it in the inventory instead). It is the guard the void asks (inventory CheckVoid).
+        asset_line:
+          type: boolean
+          description: Only with one bill. A line of the bill is an asset of the register, so a void is refused with 409 `BILL_LINE_IS_ASSET` (cancel the asset first). It is the guard the void asks (fixed assets CheckBillLine).
     SupplierCreditLine:
       type: object
       required: [line_no, bill_line_no, account_id, account_code, account_name, amount, vat_amount, department_id]

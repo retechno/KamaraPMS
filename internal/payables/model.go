@@ -131,6 +131,11 @@ type Bill struct {
 	VoidReason            string          `json:"void_reason,omitempty"`
 	CreatedAt             time.Time       `json:"created_at"`
 	Lines                 []BillLine      `json:"lines,omitempty"`
+	// StockMatched and AssetLine come with one bill (read, created or voided): whether the guards that VoidBill asks refuse to void it. StockMatched is the inventory's CheckVoid
+	// (409 BILL_HAS_STOCK_MATCH: the bill is unmatched in the inventory instead), AssetLine the fixed assets' CheckBillLine with line 0 (409 BILL_LINE_IS_ASSET: cancel the asset first). They are
+	// asked through the same functions, so the screen and the refusal never disagree.
+	StockMatched *bool `json:"stock_matched,omitempty"`
+	AssetLine    *bool `json:"asset_line,omitempty"`
 }
 
 // BillLineInput is a line of a new bill.
