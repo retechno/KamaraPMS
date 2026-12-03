@@ -20131,6 +20131,7 @@ components:
         total_revenue: { type: string }
         total_expense: { type: string }
         total_result: { type: string, description: Revenue less expense. }
+        approvers: { type: integer, format: int64, description: "Only with one budget. How many active users other than the tenant administrators hold budget.approve at the property (the count of the screen of the approval rules). Zero means only a tenant administrator can approve the activation; the activation is not refused for it." }
         months: { type: array, items: { $ref: "#/components/schemas/BudgetMonth" }, description: Only on one budget. }
         rows: { type: array, items: { $ref: "#/components/schemas/BudgetRow" }, description: "Only on one budget (absent when the grid is empty)." }
         available_accounts: { type: array, items: { $ref: "#/components/schemas/BudgetAccountRef" }, description: "Only on one budget: the accounts a budget may cover." }

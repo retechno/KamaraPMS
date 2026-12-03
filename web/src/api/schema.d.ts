@@ -17976,6 +17976,11 @@ export interface components {
             total_expense: string;
             /** @description Revenue less expense. */
             total_result: string;
+            /**
+             * Format: int64
+             * @description Only with one budget. How many active users other than the tenant administrators hold budget.approve at the property (the count of the screen of the approval rules). Zero means only a tenant administrator can approve the activation; the activation is not refused for it.
+             */
+            approvers?: number;
             /** @description Only on one budget. */
             months?: components["schemas"]["BudgetMonth"][];
             /** @description Only on one budget (absent when the grid is empty). */

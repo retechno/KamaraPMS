@@ -63,6 +63,9 @@ type Budget struct {
 	Revenue      string     `json:"total_revenue"`
 	Expense      string     `json:"total_expense"`
 	Result       string     `json:"total_result"`
+	// Approvers comes with one budget (Get): how many active users other than the tenant administrators hold budget.approve at the property (iam.Service.CountApprovers, the count the
+	// screen of the rules warns with). Zero means only a tenant administrator can approve the activation; the activation is not refused for it.
+	Approvers *int64 `json:"approvers,omitempty"`
 
 	Months    []Month      `json:"months,omitempty"`
 	Rows      []Row        `json:"rows,omitempty"`

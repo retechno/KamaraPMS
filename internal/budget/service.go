@@ -312,7 +312,16 @@ func (s *Service) Get(ctx context.Context, propertyID, id int64) (Budget, error)
 	if err != nil {
 		return Budget{}, err
 	}
-	return s.detail(ctx, p.TenantID, propertyID, id, decimals)
+	b, err := s.detail(ctx, p.TenantID, propertyID, id, decimals)
+	if err != nil {
+		return Budget{}, err
+	}
+	n, err := s.iam.CountApprovers(ctx, p.TenantID, propertyID, iam.KindBudget)
+	if err != nil {
+		return Budget{}, err
+	}
+	b.Approvers = &n
+	return b, nil
 }
 
 // ---------------------------------------------------------------------------------------------------------------

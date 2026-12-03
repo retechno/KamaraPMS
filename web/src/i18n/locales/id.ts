@@ -2771,6 +2771,7 @@ export const id: Messages = {
     deleteTitle: 'Hapus draf ini?',
     deleteHint: '"{name}" dan angkanya dihapus. Tindakan ini tidak bisa dibatalkan.',
     deleteBlocked: 'Versi lain sudah disalin dari draf ini: draf ini tidak bisa dihapus lagi.',
+    activateAdminOnly: 'Selain admin, tidak ada yang memegang izin menyetujui anggaran: hanya admin yang bisa menyetujui aktivasi ini.',
     unsaved: 'Perubahan belum disimpan',
     saveGrid: 'Simpan angka',
     invalidCells: '{n} angka tidak valid: pakai digit dengan tanda minus dan titik desimal bila perlu.',

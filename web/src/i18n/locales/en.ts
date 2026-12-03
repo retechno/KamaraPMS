@@ -2774,6 +2774,7 @@ export const en = {
     deleteTitle: 'Delete this draft?',
     deleteHint: '"{name}" and its figures are deleted. This cannot be undone.',
     deleteBlocked: 'Another version was copied from this draft: it can no longer be deleted.',
+    activateAdminOnly: 'No one besides the administrators holds the permission to approve a budget: only an administrator can approve the activation.',
     unsaved: 'Unsaved changes',
     saveGrid: 'Save the figures',
     invalidCells: '{n} figures are not valid: use digits with an optional minus sign and decimal point.',
