@@ -245,8 +245,10 @@ var (
 )
 
 // FolioDescription writes the description of a folio line in the language of the document. The server stores it in English ("Room 209 - 12 Oct 2026", "Payment PAY000001 (BANK_TRANSFER)",
-// "Refund PAY000002 (CASH)", "Transfer from FOL000001", "Reversal: ..."); the stored text never changes, only what is printed. Any other description (what people typed) is printed as it was posted.
-func (l Lang) FolioDescription(desc string) string {
+// "Refund PAY000002 (CASH)", "Transfer from FOL000001", "Reversal: ...", "<event> · Cancellation fee"); the stored text never changes, only what is printed. Any other description (what people
+// typed) is printed as it was posted. chargeCode is the charge code of the line ("" when it has none): the fee and the forfeit of a banquet event are read only on their own codes, as the
+// screen does (web/src/utils/folioDescription.ts).
+func (l Lang) FolioDescription(desc, chargeCode string) string {
 	if l != LangID {
 		return desc
 	}
@@ -257,10 +259,18 @@ func (l Lang) FolioDescription(desc string) string {
 		return "Transfer ke " + rest
 	}
 	if rest, ok := strings.CutPrefix(desc, "Reversal: "); ok {
-		return "Pembalikan: " + l.FolioDescription(rest)
+		return "Pembalikan: " + l.FolioDescription(rest, chargeCode)
 	}
 	if rest, ok := strings.CutPrefix(desc, "Adjustment: "); ok {
 		return "Penyesuaian: " + rest
+	}
+	// the fee or the forfeit of a lost or cancelled banquet event (internal/banquet/cancel.go postClose): the name of the event + " · Cancellation fee" on CANCEL_FEE, " · Deposit forfeited" on
+	// BQT_FORFEIT; the name of the event is what people typed and stays as it is
+	if event, ok := strings.CutSuffix(desc, " · Cancellation fee"); ok && event != "" && (chargeCode == "" || chargeCode == "CANCEL_FEE") {
+		return event + " · Biaya pembatalan"
+	}
+	if event, ok := strings.CutSuffix(desc, " · Deposit forfeited"); ok && event != "" && (chargeCode == "" || chargeCode == "BQT_FORFEIT") {
+		return event + " · Deposit hangus"
 	}
 	if m := roomNightRe.FindStringSubmatch(desc); m != nil {
 		for i, en := range monthShort {
