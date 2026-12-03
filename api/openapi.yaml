@@ -23664,7 +23664,20 @@ components:
         adjusted_bank: { type: string, description: The closing balance plus money in transit less outstanding payments. }
         difference: { type: string, description: The adjusted bank balance less the book balance. }
         blockers: { type: array, items: { type: string } }
+        blocker_details:
+          type: array
+          items: { $ref: "#/components/schemas/BankReconciliationBlocker" }
+          description: Each sentence of `blockers` as a code with its params, in the same order. 409 `STATEMENT_NOT_READY` carries them in `context.blocker_details` too.
         can_reconcile: { type: boolean }
+    BankReconciliationBlocker:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, enum: [PREVIOUS_NOT_RECONCILED, LINES_UNMATCHED, CLEARED_NOT_CLOSING] }
+        params:
+          type: object
+          additionalProperties: { type: string }
+          description: "CLEARED_NOT_CLOSING: `cleared` (what the cleared journal lines add up to) and `closing` (the closing balance of the bank)."
     BankStatementDetail:
       allOf:
         - $ref: "#/components/schemas/BankStatement"
@@ -24059,7 +24072,20 @@ components:
         posted_days: { type: integer }
         ready: { type: boolean }
         blockers: { type: array, items: { type: string } }
+        blocker_details:
+          type: array
+          items: { $ref: "#/components/schemas/TaxFilingBlocker" }
+          description: Each sentence of `blockers` as a code with its params, in the same order. 409 `TAX_MONTH_NOT_READY` carries them in `context.blocker_details` too.
         return: { allOf: [{ $ref: "#/components/schemas/TaxFilingReturn" }], nullable: true }
+    TaxFilingBlocker:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, enum: [BEFORE_ACCOUNTING, ACCOUNTING_NOT_SET_UP, MONTH_NOT_OVER, DAYS_NOT_CLOSED, TAX_NEGATIVE, TAX_DIFFERS] }
+        params:
+          type: object
+          additionalProperties: { type: string }
+          description: "BEFORE_ACCOUNTING: `start` (the date accounting started). DAYS_NOT_CLOSED: `posted` and `days`. TAX_DIFFERS: `folios` and `books` (amounts)."
     TaxFilingPeriod:
       type: object
       required: [period_start, period_end, due_date, tax_amount, payable, credit_carried_forward, status, return_id, paid, outstanding, overdue]

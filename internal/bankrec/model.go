@@ -110,7 +110,22 @@ type Summary struct {
 	AdjustedBank     decimal.Decimal `json:"adjusted_bank"`
 	Difference       decimal.Decimal `json:"difference"`
 	Blockers         []string        `json:"blockers"`
-	CanReconcile     bool            `json:"can_reconcile"`
+	// BlockerDetails is each sentence of Blockers as a code with its params, in the same order (block appends both), so a screen says it in its language: PREVIOUS_NOT_RECONCILED,
+	// LINES_UNMATCHED, CLEARED_NOT_CLOSING {cleared, closing}.
+	BlockerDetails []Blocker `json:"blocker_details"`
+	CanReconcile   bool      `json:"can_reconcile"`
+}
+
+// Blocker is why a statement cannot be reconciled yet, as a code and its params.
+type Blocker struct {
+	Code   string            `json:"code"`
+	Params map[string]string `json:"params,omitempty"`
+}
+
+// block adds a reason the statement cannot be reconciled: the sentence to Blockers and its code to BlockerDetails.
+func (s *Summary) block(code string, params map[string]string, sentence string) {
+	s.Blockers = append(s.Blockers, sentence)
+	s.BlockerDetails = append(s.BlockerDetails, Blocker{Code: code, Params: params})
 }
 
 // StatementDetail is a statement with its lines, clearings and reconciliation summary.

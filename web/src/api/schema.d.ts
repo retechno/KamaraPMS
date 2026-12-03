@@ -21437,7 +21437,17 @@ export interface components {
             /** @description The adjusted bank balance less the book balance. */
             difference: string;
             blockers: string[];
+            /** @description Each sentence of `blockers` as a code with its params, in the same order. 409 `STATEMENT_NOT_READY` carries them in `context.blocker_details` too. */
+            blocker_details?: components["schemas"]["BankReconciliationBlocker"][];
             can_reconcile: boolean;
+        };
+        BankReconciliationBlocker: {
+            /** @enum {string} */
+            code: "PREVIOUS_NOT_RECONCILED" | "LINES_UNMATCHED" | "CLEARED_NOT_CLOSING";
+            /** @description CLEARED_NOT_CLOSING: `cleared` (what the cleared journal lines add up to) and `closing` (the closing balance of the bank). */
+            params?: {
+                [key: string]: string;
+            };
         };
         BankStatementDetail: components["schemas"]["BankStatement"] & {
             lines: components["schemas"]["BankStatementLine"][];
@@ -21883,7 +21893,17 @@ export interface components {
             posted_days: number;
             ready: boolean;
             blockers: string[];
+            /** @description Each sentence of `blockers` as a code with its params, in the same order. 409 `TAX_MONTH_NOT_READY` carries them in `context.blocker_details` too. */
+            blocker_details?: components["schemas"]["TaxFilingBlocker"][];
             return: components["schemas"]["TaxFilingReturn"] | null;
+        };
+        TaxFilingBlocker: {
+            /** @enum {string} */
+            code: "BEFORE_ACCOUNTING" | "ACCOUNTING_NOT_SET_UP" | "MONTH_NOT_OVER" | "DAYS_NOT_CLOSED" | "TAX_NEGATIVE" | "TAX_DIFFERS";
+            /** @description BEFORE_ACCOUNTING: `start` (the date accounting started). DAYS_NOT_CLOSED: `posted` and `days`. TAX_DIFFERS: `folios` and `books` (amounts). */
+            params?: {
+                [key: string]: string;
+            };
         };
         TaxFilingPeriod: {
             /** Format: date */

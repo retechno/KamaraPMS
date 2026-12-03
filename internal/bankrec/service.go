@@ -339,7 +339,7 @@ func (s *Service) summarize(ctx context.Context, tenantID, propertyID int64, d S
 		return Summary{}, err
 	}
 	sum := Summary{
-		StatementClosing: d.ClosingBalance, BookBalance: book, ClearedTotal: cleared, UnclearedIn: unc.MoneyIn, UnclearedOut: unc.MoneyOut, UnclearedCount: int(unc.Lines), Blockers: []string{},
+		StatementClosing: d.ClosingBalance, BookBalance: book, ClearedTotal: cleared, UnclearedIn: unc.MoneyIn, UnclearedOut: unc.MoneyOut, UnclearedCount: int(unc.Lines), Blockers: []string{}, BlockerDetails: []Blocker{},
 	}
 	for _, l := range d.Lines {
 		if !l.Matched {
@@ -355,15 +355,16 @@ func (s *Service) summarize(ctx context.Context, tenantID, propertyID int64, d S
 	prev, err := q.PreviousStatement(ctx, bankrecdb.PreviousStatementParams{TenantID: tenantID, PropertyID: propertyID, BankAccountID: d.BankAccountID, Before: d.PeriodFrom})
 	switch {
 	case err == nil && prev.Status != StatementReconciled:
-		sum.Blockers = append(sum.Blockers, "The statement before this one is not reconciled yet.")
+		sum.block("PREVIOUS_NOT_RECONCILED", nil, "The statement before this one is not reconciled yet.")
 	case err != nil && !isNoRows(err):
 		return Summary{}, err
 	}
 	if sum.UnmatchedLines > 0 {
-		sum.Blockers = append(sum.Blockers, "Some statement lines are not matched with the books.")
+		sum.block("LINES_UNMATCHED", nil, "Some statement lines are not matched with the books.")
 	}
 	if !cleared.Equal(d.ClosingBalance) {
-		sum.Blockers = append(sum.Blockers, "The journal lines cleared so far add up to "+cleared.String()+", not to the closing balance of the bank.")
+		sum.block("CLEARED_NOT_CLOSING", map[string]string{"cleared": cleared.String(), "closing": d.ClosingBalance.String()},
+			"The journal lines cleared so far add up to "+cleared.String()+", not to the closing balance of the bank.")
 	}
 	sum.CanReconcile = len(sum.Blockers) == 0
 	return sum, nil

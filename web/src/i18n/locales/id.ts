@@ -3560,6 +3560,9 @@ export const id: Messages = {
     currencyHint: 'Jumlah dalam {currency}, mata uang properti. Statement dalam mata uang lain ditolak.',
   },
   reconcile: {
+    blocker_PREVIOUS_NOT_RECONCILED: 'Rekening koran sebelum ini belum direkonsiliasi.',
+    blocker_LINES_UNMATCHED: 'Ada baris rekening koran yang belum dicocokkan dengan pembukuan.',
+    blocker_CLEARED_NOT_CLOSING: 'Baris jurnal yang sudah dicocokkan berjumlah {cleared}, bukan saldo akhir bank {closing}.',
     pickLine: 'Pilih baris rekening koran {n}',
     pickRow: 'Pilih baris ini',
     title: 'Rekonsiliasi {statement}',
@@ -3641,6 +3644,12 @@ export const id: Messages = {
     isReopened: 'Rekening koran terbuka kembali.',
   },
   taxReturns: {
+    blocker_MONTH_NOT_OVER: 'Bulan ini belum berakhir.',
+    blocker_DAYS_NOT_CLOSED: 'Baru {posted} dari {days} hari bisnis yang ditutup dengan jurnalnya.',
+    blocker_BEFORE_ACCOUNTING: 'Bulan ini sebelum akuntansi dimulai pada {start}.',
+    blocker_ACCOUNTING_NOT_SET_UP: 'Akuntansi belum disiapkan untuk properti ini.',
+    blocker_TAX_NEGATIVE: 'Pajak bulan ini negatif: pembalikan melebihi yang ditagihkan.',
+    blocker_TAX_DIFFERS: 'Pajak di folio ({folios}) berbeda dari pembukuan ({books}).',
     creditNotes: 'Nota kredit',
     credit: 'Kredit',
     offsetTitle: 'Kompensasi PPN masukan',

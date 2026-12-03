@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import TaxLiabilityView from './TaxLiabilityView.vue'
@@ -147,6 +148,32 @@ describe('tax views', () => {
     await flushPromises()
     expect(w.get('[data-testid=blockers]').text()).toContain('not over yet')
     expect(w.find('[data-testid=file-form]').exists()).toBe(false)
+  })
+
+  // D2b #8 (_laporan 172): each blocker comes with its code (blocker_details), so the page says it in its language
+  it('says why a month cannot be filed in the language of the page', async () => {
+    await setLocale('id')
+    try {
+      const w = await mountView(TaxReturnsView, undefined, '/tax/returns?tax=9')
+      await flushPromises()
+      GET.mockImplementation(async (p: string) => {
+        if (p.endsWith('/tax/periods')) return { data: { data: periods } }
+        if (p.endsWith('/tax/profiles')) return { data: { data: [profile()] } }
+        if (p.endsWith('/tax/worksheet')) {
+          return { data: worksheet({ ready: false, blockers: ['The month is not over yet.', 'Only 3 of 31 business days are closed with their journal.'],
+            blocker_details: [{ code: 'MONTH_NOT_OVER' }, { code: 'DAYS_NOT_CLOSED', params: { posted: '3', days: '31' } }] }) }
+        }
+        return { data: { data: accounts } }
+      })
+      await w.get('[data-testid=period-2026-10-01]').trigger('click')
+      await flushPromises()
+      const text = w.get('[data-testid=blockers]').text()
+      expect(text).toContain('Bulan ini belum berakhir.')
+      expect(text).toContain('Baru 3 dari 31 hari bisnis yang ditutup dengan jurnalnya.')
+      expect(text).not.toContain('not over')
+    } finally {
+      await setLocale('en')
+    }
   })
 
   it('records a payment with a penalty against a filed return, and voids a payment or the return with an approval', async () => {

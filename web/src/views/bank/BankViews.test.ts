@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import BankAccountsView from './BankAccountsView.vue'
@@ -386,6 +387,25 @@ describe('bank views', () => {
     expect(w.find('[data-testid=unmatch-22]').exists()).toBe(false)
     expect(w.get('[data-testid=void-settlement-22]').text()).toBe('void settlement')
     expect(w.get('[data-testid=void-settlement-22]').attributes('href')).toBe('/bank/cards')
+  })
+
+  // D2b #8 (_laporan 172): each blocker comes with its code (blocker_details), so the page says it in its language
+  it('says why a statement cannot be reconciled in the language of the page', async () => {
+    await setLocale('id')
+    try {
+      const blocked = detail({ summary: summary({ blockers: ['Some statement lines are not matched with the books.', 'The journal lines cleared so far add up to 0, not to the closing balance of the bank.'],
+        blocker_details: [{ code: 'LINES_UNMATCHED' }, { code: 'CLEARED_NOT_CLOSING', params: { cleared: '0', closing: '750000' } }] }) })
+      const w = await mountView(BankReconcileView, undefined, { id: '5' })
+      GET.mockImplementation(async (p: string) => (p.endsWith('/uncleared') ? { data: { data: [] } } : { data: blocked }))
+      await (w as unknown as { setProps: (p: object) => Promise<void> }).setProps({ id: '6' })
+      await flushPromises()
+      const text = w.get('[data-testid=blockers]').text()
+      expect(text).toContain('Ada baris rekening koran yang belum dicocokkan dengan pembukuan.')
+      expect(text).toContain('bukan saldo akhir bank 750.000')
+      expect(text).not.toContain('not matched')
+    } finally {
+      await setLocale('en')
+    }
   })
 
   it('reconciles when ready, and reopens a reconciled statement with an approval', async () => {

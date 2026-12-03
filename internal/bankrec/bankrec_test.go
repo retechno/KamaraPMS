@@ -3,6 +3,7 @@ package bankrec_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -255,6 +256,11 @@ func TestMatchingAdjustingAndReconciling(t *testing.T) {
 	if st.Summary.CanReconcile || st.Summary.UnmatchedLines != 3 || len(st.Summary.Blockers) == 0 {
 		t.Fatalf("nothing matched yet: %+v", st.Summary)
 	}
+	// each sentence of blockers has its code and params in blocker_details, in the same order
+	if b := st.Summary.BlockerDetails; len(b) != 2 || len(st.Summary.Blockers) != 2 || b[0].Code != "LINES_UNMATCHED" || b[1].Code != "CLEARED_NOT_CLOSING" ||
+		b[1].Params["cleared"] != "0" || b[1].Params["closing"] != st.Summary.StatementClosing.String() {
+		t.Fatalf("blocker details: %+v for %v", b, st.Summary.Blockers)
+	}
 	eq(t, "book balance", st.Summary.BookBalance, "750000")
 	if n := len(f.uncleared(t, st.ID)); n != 2 {
 		t.Fatalf("%d uncleared journal lines", n)
@@ -275,7 +281,9 @@ func TestMatchingAdjustingAndReconciling(t *testing.T) {
 		t.Fatal("the bank fee is not in the books yet")
 	}
 	_, err = f.BankRec.Reconcile(f.admin, f.propID, st.ID)
-	wantCode(t, err, "STATEMENT_NOT_READY")
+	if e := roomstest.Code(t, err, "STATEMENT_NOT_READY"); fmt.Sprint(e.Context["blocker_details"]) != fmt.Sprint(st.Summary.BlockerDetails) {
+		t.Fatalf("the refusal carries the codes of its blockers: %v", e.Context)
+	}
 	// the fee is posted from the statement line, against the bank charges account
 	fee := lineOf(t, st, "fee")
 	_, err = f.BankRec.Adjust(f.admin, f.propID, st.ID, fee.ID, bankrec.AdjustInput{AccountID: f.acc["1130"]})

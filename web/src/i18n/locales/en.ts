@@ -3563,6 +3563,9 @@ export const en = {
     currencyHint: 'Amounts are in {currency}, the currency of the property. A statement in another currency is refused.',
   },
   reconcile: {
+    blocker_PREVIOUS_NOT_RECONCILED: 'The statement before this one is not reconciled yet.',
+    blocker_LINES_UNMATCHED: 'Some statement lines are not matched with the books.',
+    blocker_CLEARED_NOT_CLOSING: 'The journal lines cleared so far add up to {cleared}, not to the closing balance of the bank, {closing}.',
     pickLine: 'Select statement line {n}',
     pickRow: 'Select this line',
     title: 'Reconcile {statement}',
@@ -3644,6 +3647,12 @@ export const en = {
     isReopened: 'The statement is open again.',
   },
   taxReturns: {
+    blocker_MONTH_NOT_OVER: 'The month is not over yet.',
+    blocker_DAYS_NOT_CLOSED: 'Only {posted} of {days} business days are closed with their journal.',
+    blocker_BEFORE_ACCOUNTING: 'The month is before accounting started on {start}.',
+    blocker_ACCOUNTING_NOT_SET_UP: 'Accounting is not set up for this property.',
+    blocker_TAX_NEGATIVE: 'The tax of the month is negative: reversals exceed what was charged.',
+    blocker_TAX_DIFFERS: 'The tax on the folios ({folios}) differs from the books ({books}).',
     creditNotes: 'Credit notes',
     credit: 'Credit',
     offsetTitle: 'Input VAT offset',
