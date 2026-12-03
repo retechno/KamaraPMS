@@ -58,6 +58,18 @@ describe('ApiError in another language', () => {
     }
   })
 
+  it('says that a line of the transfer code TRF goes back with Return (context.subject TRANSFER_LINE, internal/folios/transfer.go refuseTransferLine)', async () => {
+    const refused = (subject?: string) => toApiError({ type: 't', title: 'T', status: 409, code: 'FOLIO_TRANSFER_INVALID', detail: 'server', context: subject ? { subject } : {} }, 409)
+    try {
+      await setLocale('id')
+      expect(refused('TRANSFER_LINE').message).toBe('Baris transfer saldo (kode TRF) tidak di-reverse atau dipindah: kembalikan dengan Kembalikan (di folio asalnya, Tampilkan yang ditransfer). Beban POS ke kamar ditarik dari bill outletnya.')
+      expect(refused().message).toBe('Biaya tidak bisa dipindah ke sana: kedua folio harus terbuka dan satu reservasi, dan hanya biaya yang bisa dipindah.')
+    } finally {
+      await setLocale('en')
+    }
+    expect(refused('TRANSFER_LINE').message).toBe('server') // in English the sentence of the server
+  })
+
   const problem = (code: string, detail: string) => toApiError({ type: 't', title: 'T', status: 409, code, detail, errors: [{ field: 'room', code: 'REQUIRED', message: 'room is required' }] }, 409)
 
   it('keeps the server sentence in English and speaks Indonesian when the language has a text for the code', async () => {

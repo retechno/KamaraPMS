@@ -8661,6 +8661,9 @@ export const en = {
   },
   // The sentence of an error code by what it names (the server's context.subject), when one code covers several things.
   errorSubjects: {
+    FOLIO_TRANSFER_INVALID: {
+      TRANSFER_LINE: 'A line of a balance transfer (code TRF) is not reversed or moved: send it back with Return (on the folio it came from, Show what was transferred). A POS charge to a room is taken back from its outlet bill.',
+    },
     CORRECTION_REQUIRES_ADJUSTMENT: {
       CHARGE: 'Only a charge posted on the current business date can be reversed. Correct a charge of an earlier day with an adjustment.',
       PAYMENT: 'Only a payment of the current business date can be voided. For a payment of an earlier day, use a refund.',

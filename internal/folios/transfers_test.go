@@ -399,13 +399,19 @@ func TestTheBalanceTransferIsAnOrdinaryLineOfTheCodeTRFWithoutTaxOrService(t *te
 	if r.origin != p.guestFolio || r.previous != p.guestFolio || r.original != nil || r.amount != "100000" {
 		t.Fatalf("log: %+v", r)
 	}
-	// a line of the code TRF is not reversed or moved as a charge: it goes back with a return
+	// a line of the code TRF is not reversed or moved as a charge: it goes back with a return. The refusal names its subject TRANSFER_LINE (context.subject), so the screen says so.
+	trfLine := func(err error) {
+		t.Helper()
+		if e := code(t, err, "FOLIO_TRANSFER_INVALID"); e.Context["subject"] != "TRANSFER_LINE" {
+			t.Fatalf("the refusal of a TRF line names its subject: %v", e.Context)
+		}
+	}
 	_, err = p.Folios.Reverse(p.admin, p.propID, m.InItemID, folios.CorrectionInput{Reason: "x", Approval: p.approval()})
-	wantCode(t, err, "FOLIO_TRANSFER_INVALID")
+	trfLine(err)
 	_, err = p.Folios.Reverse(p.admin, p.propID, m.OutItemID, folios.CorrectionInput{Reason: "x", Approval: p.approval()})
-	wantCode(t, err, "FOLIO_TRANSFER_INVALID") // the credit side too, which is an adjustment
+	trfLine(err) // the credit side too, which is an adjustment
 	_, err = p.moveItems(cf, p.guestFolio, p.items(m.InItemID))
-	wantCode(t, err, "FOLIO_TRANSFER_INVALID")
+	trfLine(err)
 
 	// more than the balance, and the balance that is left
 	_, err = p.Folios.TransferBalance(p.admin, p.propID, p.guestFolio, "tb2", folios.TransferBalanceInput{FolioID: cf, Amount: "30000", Reason: "x", Approval: p.approval()})

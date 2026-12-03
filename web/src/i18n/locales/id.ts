@@ -8658,6 +8658,9 @@ export const id: Messages = {
   },
   // The sentence of an error code by what it names (the server's context.subject), when one code covers several things.
   errorSubjects: {
+    FOLIO_TRANSFER_INVALID: {
+      TRANSFER_LINE: 'Baris transfer saldo (kode TRF) tidak di-reverse atau dipindah: kembalikan dengan Kembalikan (di folio asalnya, Tampilkan yang ditransfer). Beban POS ke kamar ditarik dari bill outletnya.',
+    },
     CORRECTION_REQUIRES_ADJUSTMENT: {
       CHARGE: 'Hanya biaya yang diposting pada tanggal bisnis berjalan yang bisa di-reverse. Koreksi biaya hari sebelumnya dengan penyesuaian.',
       PAYMENT: 'Hanya pembayaran pada tanggal bisnis berjalan yang bisa di-void. Untuk pembayaran hari sebelumnya, pakai refund.',
