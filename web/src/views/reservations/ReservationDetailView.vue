@@ -205,14 +205,13 @@ const canChangeRate = (line: ReservationRoom): boolean =>
 const nightsOf = (line: ReservationRoom): OverrideNight[] =>
   line.nightly_rates.map((n) => ({ date: n.date, standard: n.grid_rate ?? n.base_rate ?? n.amount, current: n.amount }))
 
-/** The button of a line: a change that the person cannot approve asks for an approver first. */
+/**
+ * The button of a line: a price change asks for its approval first, for everyone. The dialog is the person's own (`own`) when they hold reservation.override_rate_approve, which the
+ * server approves as theirs while the rule allows it (internal/reservations/approvals.go approveRun); it asks for credentials only when the rule asks for someone else.
+ */
 function askRate(line: ReservationRoom): void {
-  if (!can('reservation.override_rate_approve')) {
-    error.value = null
-    approvingRate.value = line.id
-    return
-  }
-  void saveRate(line)
+  error.value = null
+  approvingRate.value = line.id
 }
 
 async function saveRate(line: ReservationRoom, approval?: Approval): Promise<void> {
@@ -690,7 +689,9 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
     :message="t('rateOverride.approvalMessage')"
     :busy="busy"
     :error="error"
+    :own="can('reservation.override_rate_approve')"
     @approve="(a) => saveRate(line, a)"
+    @approve-own="saveRate(line)"
     @cancel="approvingRate = null"
   />
 </template>

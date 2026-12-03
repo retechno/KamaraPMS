@@ -31,7 +31,14 @@ Koreksi tersimpan, dan kotak persetujuan tertutup. Riwayat koreksi mencatat siap
   - "Aturan properti ini: penyetuju harus orang lain, bukan Anda." Kolom email dikosongkan, dan orang lain harus mengisinya.
   - "Di atas {jumlah} penyetuju harus orang lain, bukan Anda." Koreksi di atas jumlah itu butuh orang lain.
   - "Sampai {jumlah} Anda boleh menyetujuinya sendiri."
-- **Kotak tanpa kolom email dan kata sandi.** Beberapa tindakan boleh Anda setujui sendiri tanpa kata sandi kalau peran Anda punya izin menyetujuinya: **Balik pelepasan** aset tetap, serta void, komplimen, dan buka kembali bill POS. Selama aturan properti tidak meminta orang lain untuk jumlah itu, kotak persetujuan tidak menampilkan **Email penyetuju** dan **Kata sandi penyetuju**. Kotak menulis "Aturan properti ini membolehkan Anda menyetujuinya sendiri: email dan kata sandi penyetuju tidak diperlukan." Klik **Setujui**.
+- **Kotak tanpa kolom email dan kata sandi.** Beberapa tindakan boleh Anda setujui sendiri tanpa kata sandi kalau peran Anda punya izin menyetujuinya:
+  - perubahan harga per malam di **Reservasi baru**, **Walk-in**, halaman reservasi, **Perpanjang** tamu menginap, dan **Tambah kamar** grup (izin menyetujui perubahan tarif);
+  - penurunan tarif di **Ubah tarif** tamu menginap, selama tidak ada malam yang sudah ditagih ikut berubah (izin menyetujui perubahan tarif);
+  - kamar komplimen atau pemakaian hotel di **Reservasi baru** dan **Walk-in** (izin menyetujui kamar gratis);
+  - melewati pembatasan penjualan (izin menyetujui pelewatan pembatasan);
+  - **Balik pelepasan** aset tetap, serta void, komplimen, dan buka kembali bill POS.
+
+  Kotak persetujuan tetap muncul untuk tindakan-tindakan ini, juga bagi pemegang izinnya. Kotak itulah yang memutuskan. Selama aturan properti tidak meminta orang lain untuk jumlah itu, kotak tidak menampilkan **Email penyetuju** dan **Kata sandi penyetuju**, dan menulis "Aturan properti ini membolehkan Anda menyetujuinya sendiri: email dan kata sandi penyetuju tidak diperlukan." Klik **Setujui**. Kalau aturannya meminta orang lain (misalnya "Aturan properti ini: penyetuju harus orang lain, bukan Anda."), kotak menampilkan kedua kolom itu dengan email kosong, dan orang lain yang mengisinya. Bila jumlah tindakan tidak diketahui layar dan aturannya punya batas, kotak juga menampilkan kedua kolom itu.
   - Kalau server tetap meminta penyetuju (misalnya aturannya baru diubah), kotak langsung menampilkan kedua kolom itu dengan pesan "Server kini meminta penyetuju (aturannya mungkin baru diubah): isi email dan kata sandi penyetuju, lalu setujui lagi." Isian lain, seperti alasan, tidak hilang. Penyetuju cukup mengisi kedua kolom, lalu mengklik **Setujui** lagi.
   - Koreksi lain, seperti penyesuaian, pembalikan, void, refund, dan transfer folio, selalu meminta email dan kata sandi penyetuju, juga kalau Anda sendiri penyetujunya.
 - **Administrator tenant** boleh menyetujui koreksinya sendiri walaupun aturannya meminta orang lain. Hal itu dicatat.

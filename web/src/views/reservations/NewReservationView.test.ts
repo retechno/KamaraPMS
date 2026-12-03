@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
+import { useApprovalRulesStore } from '@/stores/approvalRules'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import NewReservationView from './NewReservationView.vue'
@@ -44,10 +45,18 @@ const siti = { id: 3, code: 'GST000001', first_name: 'Siti', last_name: 'Nurhali
 
 const beds = [{ id: 5, code: 'KING', name: 'King', is_active: true }, { id: 6, code: 'TWIN', name: 'Twin', is_active: true }]
 
+// The rule in force for the three kinds this page asks approvals for (GET /approval-rules/in-force, put in the store as the dialog would read it).
+let RULE: 'FREE' | 'DISTINCT' = 'FREE'
+const submitDialog = async () => {
+  ;(document.body.querySelector('[data-testid=approval-dialog]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }))
+  await flushPromises()
+}
+
 function mountView(permissions = ['reservation.read', 'reservation.create'], attach = false) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
+  useApprovalRulesStore().set(7, ['RATE_OVERRIDE', 'FREE_ROOM', 'SALES_RESTRICTION'].map((kind) => ({ kind: kind as never, rule: RULE, threshold: null })))
   const property = usePropertyStore()
   property.currentId = 7
   property.clock = { business_date: '2026-10-02' } as never
@@ -62,6 +71,7 @@ describe('NewReservationView', () => {
   beforeEach(() => {
     GET = vi.fn()
     POST = vi.fn()
+    RULE = 'FREE'
     document.body.innerHTML = ''
   })
 
@@ -160,6 +170,7 @@ describe('NewReservationView', () => {
     await w.get('[data-testid=guest-GST000001]').trigger('click')
     await w.get('form[data-testid=book-form]').trigger('submit')
     await flushPromises()
+    await submitDialog() // the person's own approval of the free room under the free rule
     expect(POST.mock.calls[0]?.[1].body.rooms[0]).toMatchObject({ rate_plan_id: 9, occupancy_reason: 'Owner guest' })
   })
 
@@ -222,7 +233,9 @@ describe('NewReservationView', () => {
     const self = await pickFree(['reservation.read', 'reservation.create', 'reservation.complimentary', 'reservation.complimentary_approve'])
     await self.get('form[data-testid=book-form]').trigger('submit')
     await flushPromises()
-    expect(document.body.querySelector('[data-testid=approval-dialog]')).toBeNull()
+    expect(POST).not.toHaveBeenCalled() // through the dialog, without credentials under the free rule
+    expect(document.body.querySelector('input[name=approval_password]')).toBeNull()
+    await submitDialog()
     expect(POST.mock.calls[0]?.[1].body.occupancy_approval).toBeUndefined()
   })
 
@@ -234,11 +247,13 @@ describe('NewReservationView', () => {
     }))
     await w.get('form[data-testid=book-form]').trigger('submit')
     await flushPromises()
+    await submitDialog()
     expect(w.get('[data-testid=quota-warning]').text()).toContain('quota of 3 nights')
     expect(w.get('[data-testid=quota-warning]').text()).toContain('2026-10')
     await w.get('input[name=exceed_free_quota]').setValue(true)
     await w.get('form[data-testid=book-form]').trigger('submit')
     await flushPromises()
+    await submitDialog()
     expect(POST.mock.calls[1]?.[1].body).toMatchObject({ exceed_free_quota: true })
   })
 
@@ -271,14 +286,43 @@ describe('NewReservationView', () => {
     expect(body.rooms[0].nightly_overrides).toEqual([{ date: '2026-10-02', amount: '800000' }])
   })
 
-  it('books a changed price straight away for someone who may approve it', async () => {
+  // _laporan.md 408: the booking is Own on the server for a holder of the approver permission (reservations/create.go:22-24, :181, :186 -> restriction.go:104,
+  // service.go:493 approveOverrides, freeroom.go:98 -> approvals.go approveRun), so the dialog decides: no credentials under a free rule, someone else's under DISTINCT.
+  it('books a changed price of someone who may approve it through the dialog without credentials under a free rule', async () => {
     const w = await pickAndChangeRate(['reservation.read', 'reservation.create', 'reservation.override_rate', 'reservation.override_rate_approve'])
     await w.get('form[data-testid=book-form]').trigger('submit')
     await flushPromises()
-    expect(document.body.querySelector('[data-testid=approval-dialog]')).toBeNull()
+    expect(POST).not.toHaveBeenCalled()
+    expect(document.body.querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]')).toBeNull()
+    await submitDialog()
     const body = POST.mock.calls[0]?.[1].body
     expect(body.rate_override_approval).toBeUndefined()
     expect(body).toMatchObject({ rate_override_reason: 'Corporate rate' })
+  })
+
+  it('asks someone who may approve a changed price for another approver under DISTINCT', async () => {
+    RULE = 'DISTINCT'
+    const w = await pickAndChangeRate(['reservation.read', 'reservation.create', 'reservation.override_rate', 'reservation.override_rate_approve'])
+    await w.get('form[data-testid=book-form]').trigger('submit')
+    await flushPromises()
+    expect(POST).not.toHaveBeenCalled()
+    expect(document.body.querySelector('input[name=approval_email]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]')).not.toBeNull()
+    await approveInDialog()
+    expect(POST.mock.calls[0]?.[1].body).toMatchObject({ rate_override_approval: { email: 'boss@hotel.test', password: 'secret' } })
+    w.unmount() // no dialog is left to hold the focus of the next tests
+  })
+
+  it('shows the fields when the server asks for an approver after an own approval', async () => {
+    const w = await pickAndChangeRate(['reservation.read', 'reservation.create', 'reservation.override_rate', 'reservation.override_rate_approve'])
+    POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'APPROVAL_REQUIRED', detail: 'x', context: { kind: 'RATE_OVERRIDE', rule: 'DISTINCT' } } as never))
+    await w.get('form[data-testid=book-form]').trigger('submit')
+    await flushPromises()
+    await submitDialog()
+    expect(document.body.querySelector('[data-testid=approval-refused]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]')).not.toBeNull()
+    w.unmount()
   })
 
   it('books with a booker and an Idempotency-Key, then opens the reservation', async () => {
@@ -508,7 +552,8 @@ describe('NewReservationView: company and group', () => {
     expect(POST.mock.calls[0]?.[1].body).toMatchObject({ restriction_override: { reason: 'Owner guest', approval: { email: 'boss@hotel.test', password: 'secret' } } })
   })
 
-  it('books a restricted stay without a dialog when the person approves it themselves', async () => {
+  it.each(['FREE', 'DISTINCT'] as const)('books a restricted stay of a person who approves it themselves through the dialog under a %s rule', async (rule) => {
+    RULE = rule
     const w = await searchRestricted(['reservation.read', 'reservation.create', 'reservation.override_restriction', 'reservation.restriction_approve'])
     await w.get('[data-testid=pick-DLX-BAR]').trigger('click')
     await w.get('input[name=restriction_reason]').setValue('Regular guest')
@@ -518,8 +563,14 @@ describe('NewReservationView: company and group', () => {
     await w.get('[data-testid=guest-GST000001]').trigger('click')
     await w.get('form[data-testid=book-form]').trigger('submit')
     await flushPromises()
-    expect(document.body.querySelector('[data-testid=approval-dialog]')).toBeNull()
-    expect(POST.mock.calls[0]?.[1].body.restriction_override).toEqual({ reason: 'Regular guest', approval: undefined })
+    expect(POST).not.toHaveBeenCalled()
+    expect(document.body.querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]') !== null).toBe(rule === 'DISTINCT')
+    if (rule === 'FREE') {
+      await submitDialog()
+      expect(POST.mock.calls[0]?.[1].body.restriction_override).toEqual({ reason: 'Regular guest', approval: undefined })
+    }
+    w.unmount()
   })
 
   it('does not ask for an override when the offer breaks nothing', async () => {

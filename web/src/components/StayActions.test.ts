@@ -24,6 +24,7 @@ function mountActions(permissions = all, d: never = detail()) {
   property.currentId = 7
   property.clock = { business_date: '2026-09-30' } as never
   GET = vi.fn((path: string) => {
+    if (path.endsWith('/approval-rules/in-force')) return Promise.resolve({ data: { data: [{ kind: 'SALES_RESTRICTION', rule: 'FREE', threshold: null }, { kind: 'RATE_OVERRIDE', rule: 'FREE', threshold: null }] } })
     if (path.endsWith('/room-types')) return Promise.resolve({ data: { data: [{ id: 1, code: 'DLX', name: 'Deluxe', is_active: true }] } })
     if (path.endsWith('/availability/rooms')) return Promise.resolve({ data: { data: [{ room_id: 22, room_number: '102', housekeeping_status: 'CLEAN' }] } })
     return Promise.resolve({ data: { data: [{ id: 9, code: 'G2', first_name: 'Budi', last_name: 'Santoso' }] } })
@@ -100,6 +101,10 @@ describe('StayActions', () => {
     await w.get('input[name=restriction_reason]').setValue('guest asked to stay')
     await w.get('[data-testid=restriction-form]').trigger('submit')
     await flushPromises()
+    // the approval goes through the dialog: the person's own under the free rule, so without credentials
+    expect(document.body.querySelector('input[name=approval_password]')).toBeNull()
+    ;(document.body.querySelector('[data-testid=approval-dialog]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
     expect(POST.mock.calls.at(-1)).toEqual(['/api/v1/properties/{propertyId}/stays/{id}/change-departure', {
       params: { path: { propertyId: 7, id: 5 } }, body: { version: 3, departure_date: '2026-10-05', restriction_override: { reason: 'guest asked to stay' } },
     }])
@@ -154,6 +159,38 @@ describe('StayActions', () => {
       version: 3, departure_date: '2026-10-04', nightly_overrides: [{ date: '2026-10-03', amount: '800000' }], rate_override_reason: 'Extension offer',
       rate_override_approval: { email: 'boss@hotel.test', password: 'secret' },
     })
+  })
+
+  // _laporan.md 408: the price of the extra nights is Own on the server for a holder of reservation.override_rate_approve (frontdesk/stayops.go:385 ExtendNights ->
+  // reservations/service.go:493 approveOverrides -> approvals.go approveRun), so the dialog decides: no credentials under a free rule, someone else's under DISTINCT.
+  it.each(['FREE', 'DISTINCT'] as const)('prices the extra nights of a rate approver through the dialog under a %s rule', async (rule) => {
+    document.body.innerHTML = ''
+    const w = mountActions([...all, 'reservation.override_rate', 'reservation.override_rate_approve'], detail({ line: { id: 11, reservation_id: 4 } }))
+    GET.mockImplementation((path: string) => {
+      if (path.endsWith('/approval-rules/in-force')) return Promise.resolve({ data: { data: [{ kind: 'RATE_OVERRIDE', rule, threshold: null }] } })
+      if (path.endsWith('/reservations/{id}')) return Promise.resolve({ data: { rooms: [{ id: 11, room_type_id: 1, rate_plan_id: 3 }] } })
+      if (path.endsWith('/availability')) return Promise.resolve({ data: { room_types: [{ room_type_id: 1, rate_plans: [{ id: 3, nightly: [{ date: '2026-10-02', amount: '1000000' }, { date: '2026-10-03', amount: '1000000' }] }] }] } })
+      return Promise.resolve({ data: { data: [] } })
+    })
+    await w.get('[data-testid=open-departure]').trigger('click')
+    await flushPromises()
+    await w.get('input[name=departure]').setValue('2026-10-04')
+    await flushPromises()
+    await w.get('[data-testid=override-toggle]').trigger('click')
+    await w.get('input[name=override_amount_2026-10-03]').setValue('800000')
+    await w.get('input[name=rate_override_reason]').setValue('Extension offer')
+    await w.get('form[data-testid=departure-form]').trigger('submit')
+    await flushPromises()
+    expect(POST).not.toHaveBeenCalled()
+    expect(document.body.querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]') !== null).toBe(rule === 'DISTINCT')
+    if (rule === 'FREE') {
+      ;(document.body.querySelector('[data-testid=approval-dialog]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }))
+      await flushPromises()
+      expect(POST.mock.calls[0]?.[1].body.rate_override_approval).toBeUndefined()
+      expect(POST.mock.calls[0]?.[1].body.nightly_overrides).toEqual([{ date: '2026-10-03', amount: '800000' }])
+    }
+    w.unmount()
   })
 
   it('adds an accompanying guest found by search', async () => {

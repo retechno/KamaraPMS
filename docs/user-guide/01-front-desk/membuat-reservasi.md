@@ -56,7 +56,7 @@ Reservasi berstatus **Dipesan** dan menahan satu kamar dari tipe yang dipilih un
   - Rombongan terlalu besar untuk tipe kamar itu.
   - Ada malam yang belum punya harga di grid tarif.
   - Menginap itu melanggar pembatasan penjualan, misalnya minimal menginap 2 malam.
-- **Mengubah harga per malam** hanya bisa dilakukan pengguna yang perannya punya izin mengubah tarif secara manual. Tombolnya **Ubah tarif** di formulir pemesanan. Kalau perannya tidak bisa menyetujui sendiri, akan diminta persetujuan. Lihat [Meminta persetujuan](../00-memulai/meminta-persetujuan.md).
+- **Mengubah harga per malam** hanya bisa dilakukan pengguna yang perannya punya izin mengubah tarif secara manual. Tombolnya **Ubah tarif** di formulir pemesanan. Kotak persetujuan selalu muncul. Kalau peran Anda boleh menyetujui perubahan tarif dan aturan properti membolehkan Anda menyetujuinya sendiri, kotak itu tanpa email dan kata sandi: cukup klik **Setujui**. Kalau tidak, penyetuju lain mengisi email dan kata sandinya. Lihat [Meminta persetujuan](../00-memulai/meminta-persetujuan.md).
 - **Kamar gratis** (paket komplimen atau pemakaian hotel) hanya muncul bagi yang berwenang, dan wajib diisi **Alasan**.
 - **Konfirmasi lewat email** dikirim otomatis kalau server email hotel sudah diatur dan pemesan punya alamat email. Kalau belum, kartu **E-mail** di halaman reservasi memberi tahu bahwa email belum diatur. Untuk mencetak konfirmasi, klik **Konfirmasi (PDF)**.
 - Pita **Kamar tersisa dalam … malam sejak kedatangan** di bawah formulir pencarian hanya saran. Yang menentukan adalah hasil pencarian.

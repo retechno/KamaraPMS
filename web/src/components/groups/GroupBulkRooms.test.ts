@@ -203,7 +203,10 @@ describe('GroupBulkRooms', () => {
     expect(saves[0]?.[1].body.rate_override_approval).toEqual({ email: 'boss@hotel.test', password: 'secret' })
   })
 
-  it('does not ask a person who can approve for credentials', async () => {
+  // _laporan.md 408: the rates of the batch are Own on the server for a holder of reservation.override_rate_approve (reservations/groupbatch.go:437-438, :452 create ->
+  // service.go:493 approveOverrides -> approvals.go approveRun), so the dialog decides: no credentials under a free rule, someone else's under DISTINCT.
+  it.each(['FREE', 'DISTINCT'] as const)('asks a person who can approve through the dialog under a %s rule', async (rule) => {
+    GET = vi.fn(async (path: string) => (path.endsWith('/approval-rules/in-force') ? { data: { data: [{ kind: 'RATE_OVERRIDE', rule, threshold: null }] } } : path.endsWith('/room-types') ? typesPage : plansPage))
     const w = mountForm()
     await settle()
     POST = vi.fn(async (path: string) => (path.endsWith('/preview') ? { data: previewOf({}, { override: true }) } : { data: { reservations: [], rooms: 2, nights: 4, replayed: false } }))
@@ -212,8 +215,16 @@ describe('GroupBulkRooms', () => {
     await w.get('[name=rate_override_reason]').setValue('Contract')
     await w.get('[data-testid=bulk-save]').trigger('click')
     await flushPromises()
-    expect(document.body.querySelector('[data-testid=approval-dialog]')).toBeNull()
-    expect(POST.mock.calls.some((c) => String(c[0]).endsWith('/room-batches'))).toBe(true)
+    expect(POST.mock.calls.some((c) => String(c[0]).endsWith('/room-batches'))).toBe(false)
+    expect(document.body.querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]') !== null).toBe(rule === 'DISTINCT')
+    if (rule === 'FREE') {
+      ;(document.body.querySelector('[data-testid=approval-dialog]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }))
+      await flushPromises()
+      const saves = POST.mock.calls.filter((c) => String(c[0]).endsWith('/room-batches'))
+      expect(saves).toHaveLength(1)
+      expect(saves[0]?.[1].body.rate_override_approval).toBeUndefined()
+    }
   })
 
   it('adds, copies and removes rows, and refuses more than the limits', async () => {

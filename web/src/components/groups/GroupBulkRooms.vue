@@ -206,7 +206,9 @@ const rowsEl = ref<HTMLElement | null>(null)
 
 function onSave(event: Event): void {
   if (!canSave.value || !guardForm(event, rowsEl.value)) return
-  if (anyOverride.value && !canApprove.value) {
+  // A price change goes through the approval dialog, for everyone: the person's own (`own`) when they hold reservation.override_rate_approve, which the server approves as theirs while
+  // the rule allows it (internal/reservations/approvals.go approveRun); the dialog asks for credentials only when the rule asks for someone else.
+  if (anyOverride.value) {
     dialogError.value = null
     approving.value = true
     return
@@ -234,7 +236,7 @@ async function submit(approval?: Approval): Promise<void> {
     preview.value = null
     emit('saved')
   } catch (e) {
-    if (approval) dialogError.value = e instanceof ApiError ? e : null
+    if (approving.value) dialogError.value = e instanceof ApiError ? e : null
     else error.value = e instanceof ApiError ? e : null
     // the server has answered: a new attempt is a new request
     if (e instanceof ApiError) idempotencyKey = newIdempotencyKey()
@@ -387,7 +389,7 @@ const failedAt = computed(() => {
   </Card>
 
   <ApprovalDialog kind="RATE_OVERRIDE"
-    v-if="approving" :title="t('rateOverride.approvalTitle')" :message="t('rateOverride.approvalMessage')" :busy="busy" :error="dialogError"
-    @approve="(a) => submit(a)" @cancel="approving = false"
+    v-if="approving" :own="canApprove" :title="t('rateOverride.approvalTitle')" :message="t('rateOverride.approvalMessage')" :busy="busy" :error="dialogError"
+    @approve="(a) => submit(a)" @approve-own="submit()" @cancel="approving = false"
   />
 </template>

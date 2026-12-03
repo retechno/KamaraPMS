@@ -23,7 +23,7 @@ import { usePropertyStore } from '@/stores/property'
 import { addDays } from '@/utils/dates'
 import { formatDate } from '@/utils/format'
 import { guestLabel } from '@/utils/reservations'
-import { refusalOf, type RestrictionOverrideInput, type RestrictionRefusal } from '@/utils/restrictions'
+import { refusalOf, restrictionApprovalRequired, type RestrictionOverrideInput, type RestrictionRefusal } from '@/utils/restrictions'
 import { guardForm } from '@/utils/forms'
 
 /** `initial` opens a dialog as the panel appears: the in-house list links to a stay with the action the clerk chose. */
@@ -182,9 +182,13 @@ async function loadExtraNights(): Promise<void> {
 
 watch(departure, () => void loadExtraNights())
 
-/** The button: a price change that the person cannot approve asks for an approver first. */
+// A price change of the extra nights goes through the approval dialog, for everyone: the person's own (`own`) when they hold reservation.override_rate_approve, which the server approves as
+// theirs while the rule allows it (internal/reservations/approvals.go approveRun); the dialog asks for credentials only when the rule asks for someone else.
+const needsApproval = computed(() => extending.value && rate.value.overrides.length > 0)
+
+/** The button: a price change asks for its approval first. */
 function onSubmitDeparture(): void {
-  if (extending.value && rate.value.overrides.length && !canApprove.value) {
+  if (needsApproval.value) {
     dialogError.value = null
     approving.value = true
     return
@@ -192,9 +196,9 @@ function onSubmitDeparture(): void {
   void submitDeparture()
 }
 
-/** The extension again with the override of the restriction. A price change that the person cannot approve needs its approver once more: the credentials are never kept. */
+/** The extension again with the override of the restriction. A price change needs its approval once more: the credentials are never kept. */
 function retryWithOverride(o: RestrictionOverrideInput): void {
-  if (extending.value && rate.value.overrides.length && !canApprove.value) {
+  if (needsApproval.value) {
     overriding.value = o
     dialogError.value = null
     approving.value = true
@@ -228,8 +232,10 @@ async function submitDeparture(approval?: Approval, restrictionOverride?: Restri
     if (refused) {
       refusal.value = refused
       approving.value = false
+    } else if (restrictionOverride && restrictionApprovalRequired(e instanceof ApiError ? e : null)) {
+      approving.value = false // the override went as the person's own and the rule asks for someone else: the restriction box asks for the approver
     }
-    if (approval && !refused) dialogError.value = e instanceof ApiError ? e : null
+    if (approving.value) dialogError.value = e instanceof ApiError ? e : null
     else fail(e)
     if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') emit('changed', '')
   } finally {
@@ -356,5 +362,6 @@ async function addGuest(g: Guest): Promise<void> {
       </div>
     </CardContent>
   </Card>
-  <ApprovalDialog kind="RATE_OVERRIDE" v-if="approving" :title="t('rateOverride.approvalTitle')" :message="t('rateOverride.approvalMessage')" :busy="busy" :error="dialogError" @approve="(a) => submitDeparture(a, overriding)" @cancel="approving = false" />
+  <ApprovalDialog kind="RATE_OVERRIDE" v-if="approving" :own="canApprove" :title="t('rateOverride.approvalTitle')" :message="t('rateOverride.approvalMessage')" :busy="busy" :error="dialogError"
+    @approve="(a) => submitDeparture(a, overriding)" @approve-own="submitDeparture(undefined, overriding)" @cancel="approving = false" />
 </template>

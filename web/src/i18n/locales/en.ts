@@ -8839,7 +8839,7 @@ export const en = {
   rateOverride: {
     change: 'Change the rate',
     cancel: 'Keep the standard rate',
-    selfApprove: 'You may approve a rate change yourself.',
+    selfApprove: 'You may approve a rate change yourself, unless the rule of the property asks for someone else.',
     needsApproval: 'A rate change needs the approval of someone who may approve it: you will be asked for their email and password.',
     allNights: 'Price for every night',
     apply: 'Apply',

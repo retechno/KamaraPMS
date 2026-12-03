@@ -32,6 +32,13 @@ const types = [{ id: 10, code: 'DLX', is_active: true }, { id: 11, code: 'STD', 
 
 const ALL = ['payment.post', 'reservation.read', 'reservation.create', 'reservation.update', 'reservation.cancel', 'reservation.reinstate', 'nightaudit.no_show']
 
+// The rule in force for the kinds this page asks approvals for (GET /approval-rules/in-force).
+let RULE: 'FREE' | 'DISTINCT' = 'FREE'
+const submitDialog = async () => {
+  ;(document.body.querySelector('[data-testid=approval-dialog]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }))
+  await flushPromises()
+}
+
 function mountView(res: object = reservation(), permissions = ALL, answers: Record<string, unknown> = {}) {
   const pinia = createPinia()
   setActivePinia(pinia)
@@ -41,6 +48,7 @@ function mountView(res: object = reservation(), permissions = ALL, answers: Reco
   property.clock = { business_date: '2026-10-01' } as never
   GET = vi.fn(async (path: string) => {
     for (const [suffix, answer] of Object.entries(answers)) if (path.endsWith(suffix)) return { data: answer }
+    if (path.endsWith('/approval-rules/in-force')) return { data: { data: ['RATE_OVERRIDE', 'SALES_RESTRICTION'].map((kind) => ({ kind, rule: RULE, threshold: null })) } }
     if (path.endsWith('/room-types')) return { data: { data: types } }
     if (path.endsWith('/availability/rooms')) return { data: { data: [{ room_id: 21, room_number: '101', housekeeping_status: 'CLEAN' }] } }
     return { data: res }
@@ -56,6 +64,7 @@ describe('ReservationDetailView', () => {
     GET = vi.fn()
     POST = vi.fn()
     PATCH = vi.fn()
+    RULE = 'FREE'
   })
 
   it('names the yield rules that moved a night price', async () => {
@@ -135,6 +144,8 @@ describe('ReservationDetailView', () => {
     await w.get('input[name=restriction_reason]').setValue('the owner asked')
     await w.get('[data-testid=restriction-form]').trigger('submit')
     await flushPromises()
+    expect(document.body.querySelector('input[name=approval_password]')).toBeNull() // the person's own approval under the free rule, through the dialog
+    await submitDialog()
     expect(POST.mock.calls.at(-1)).toEqual(['/api/v1/properties/{propertyId}/reservations/{id}/confirm', { params: { path: { propertyId: 7, id: 1 } }, body: { version: 1, restriction_override: { reason: 'the owner asked' } } }])
     expect(w.find('[data-testid=restriction-refusal]').exists()).toBe(false)
     expect(w.get('[data-testid=status]').text()).toBe('Reserved')
@@ -376,6 +387,33 @@ describe('ReservationDetailView', () => {
       params: { path: { propertyId: 7, id: 1, lineId: 4 } },
       body: { version: 2, nightly_overrides: [{ date: '2026-10-02', amount: '800000' }], rate_override_reason: 'Price match', rate_override_approval: { email: 'boss@hotel.test', password: 'secret' } },
     })
+  })
+
+  // _laporan.md 408: a price change of a line is Own on the server for a holder of reservation.override_rate_approve (reservations/lines.go:126-127, :248 -> service.go:493
+  // approveOverrides -> approvals.go approveRun), so the dialog decides: no credentials under a free rule, someone else's under DISTINCT.
+  it.each(['FREE', 'DISTINCT'] as const)('changes the price of the nights of a rate approver through the dialog under a %s rule', async (rule) => {
+    RULE = rule
+    document.body.innerHTML = ''
+    const w = mountView(reservation(), [...ALL, 'reservation.override_rate', 'reservation.override_rate_approve'])
+    await flushPromises()
+    await w.get('[data-testid=rate-4] [data-testid=override-toggle]').trigger('click')
+    await w.get('input[name=override_amount_2026-10-02]').setValue('800000')
+    await w.get('input[name=rate_override_reason]').setValue('Price match')
+    PATCH.mockResolvedValue({ data: reservation() })
+    await w.get('[data-testid=save-rate-4]').trigger('click')
+    await flushPromises()
+    expect(PATCH).not.toHaveBeenCalled()
+    expect(document.body.querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]') !== null).toBe(rule === 'DISTINCT')
+    if (rule === 'FREE') {
+      await submitDialog()
+      expect(PATCH).toHaveBeenCalledWith('/api/v1/properties/{propertyId}/reservations/{id}/rooms/{lineId}', {
+        params: { path: { propertyId: 7, id: 1, lineId: 4 } },
+        body: { version: 2, nightly_overrides: [{ date: '2026-10-02', amount: '800000' }], rate_override_reason: 'Price match', rate_override_approval: undefined },
+      })
+      expect(document.body.querySelector('[data-testid=approval-dialog]')).toBeNull()
+    }
+    w.unmount()
   })
 
   it('shows no kind or reason form on a paid room', async () => {

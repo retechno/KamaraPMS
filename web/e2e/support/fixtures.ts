@@ -67,8 +67,9 @@ export async function settle(page: Page): Promise<void> {
 /**
  * Signs in through the API from inside the browser context, so the refresh cookie belongs to this test alone.
  * (Refresh tokens rotate with reuse detection: a storageState shared by parallel workers would revoke the sessions.)
+ * `user` is a desk of the seed, or the credentials of a user a test made itself.
  */
-export async function signIn(page: Page, seed: SeedState, user: UserKey): Promise<void> {
+export async function signIn(page: Page, seed: SeedState, user: UserKey | { email: string; password: string }): Promise<void> {
   await page.context().addInitScript(([tenant, propertyId]) => {
     try {
       localStorage.setItem('kamarapms.lastTenantCode', String(tenant))
@@ -76,9 +77,9 @@ export async function signIn(page: Page, seed: SeedState, user: UserKey): Promis
       localStorage.setItem('pms.locale', 'id')
     } catch { /* storage refused: the app falls back to its defaults */ }
   }, [TENANT, seed.propertyId] as const)
-  const { email, password } = seed.users[user]
+  const { email, password } = typeof user === 'string' ? seed.users[user] : user
   const r = await page.request.post('/api/v1/auth/login', { data: { tenant_code: TENANT, email, password } })
-  expect(r.ok(), `login of ${user} (${email}): ${r.status()} ${await r.text()}`).toBeTruthy()
+  expect(r.ok(), `login of ${email}: ${r.status()} ${await r.text()}`).toBeTruthy()
 }
 
 export { expect }

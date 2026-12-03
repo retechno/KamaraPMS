@@ -19,3 +19,11 @@ export function refusalOf(error: ApiError | null): RestrictionRefusal | null {
   const violations = error.context.violations
   return { violations: Array.isArray(violations) ? (violations as Violation[]) : [], overridable: error.context.overridable !== false }
 }
+
+/**
+ * Whether the server asks for the approver of a restriction override (422 APPROVAL_REQUIRED of the kind SALES_RESTRICTION, internal/iam/approval.go Verify): the override was sent as the
+ * person's own and the rule of the property asks for someone else. The screen gives the error to the restriction box, whose dialog asks for credentials; not to the dialog of a price change.
+ */
+export function restrictionApprovalRequired(error: ApiError | null | undefined): boolean {
+  return error?.code === 'APPROVAL_REQUIRED' && error.context.kind === 'SALES_RESTRICTION'
+}

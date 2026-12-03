@@ -18,7 +18,7 @@ import { DateInput } from '@/components/ui/date-input'
 import { Input } from '@/components/ui/input'
 import { Combobox } from '@/components/ui/combobox'
 import { NativeSelect } from '@/components/ui/native-select'
-import { refusalOf, type RestrictionOverrideInput, type RestrictionRefusal } from '@/utils/restrictions'
+import { refusalOf, restrictionApprovalRequired, type RestrictionOverrideInput, type RestrictionRefusal } from '@/utils/restrictions'
 import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -137,9 +137,14 @@ async function loadNights(): Promise<void> {
 const refusal = ref<RestrictionRefusal | null>(null)
 const overriding = ref<RestrictionOverrideInput | undefined>() // the override waiting for the approval of the price change that goes with it
 
-/** The walk-in again with the override. A price change or a free night that the person cannot approve needs its approver once more: the credentials are never kept. */
+// A price change or a free night goes through the approval dialog, for everyone. It is the person's own (`own`) when they hold the approver permission of each: the server then approves it
+// as theirs while the rule allows it (internal/reservations/approvals.go approveRun), and the dialog asks for credentials only when the rule asks for someone else.
+const needsApproval = computed(() => rate.value.overrides.length > 0 || isFree.value)
+const ownApproval = computed(() => (!rate.value.overrides.length || canApprove.value) && (!isFree.value || canApproveFree.value))
+
+/** The walk-in again with the override. A price change or a free night needs its approval once more: the credentials are never kept. */
 function retryWithOverride(o: RestrictionOverrideInput): void {
-  if ((rate.value.overrides.length && !canApprove.value) || (isFree.value && !canApproveFree.value)) {
+  if (needsApproval.value) {
     overriding.value = o
     dialogError.value = null
     approving.value = true
@@ -148,10 +153,10 @@ function retryWithOverride(o: RestrictionOverrideInput): void {
   void submit(undefined, o)
 }
 
-/** The button: a price change that the person cannot approve asks for an approver first. */
+/** The button: a price change or a free night asks for its approval first. */
 function onSubmit(): void {
   overriding.value = undefined
-  if ((rate.value.overrides.length && !canApprove.value) || (isFree.value && !canApproveFree.value)) {
+  if (needsApproval.value) {
     dialogError.value = null
     approving.value = true
     return
@@ -191,7 +196,10 @@ async function submit(approval?: Approval, restrictionOverride?: RestrictionOver
     } else if (e instanceof ApiError && e.code === 'FREE_NIGHT_QUOTA_EXCEEDED') {
       approving.value = false // the page shows the quota and asks whether to go over it
       error.value = e
-    } else if (approval) {
+    } else if (restrictionOverride && restrictionApprovalRequired(e instanceof ApiError ? e : null)) {
+      approving.value = false // the override went as the person's own and the rule asks for someone else: the restriction box asks for the approver
+      error.value = e as ApiError
+    } else if (approving.value) {
       dialogError.value = e instanceof ApiError ? e : null
     } else {
       error.value = e instanceof ApiError ? e : null
@@ -305,5 +313,5 @@ watch(businessDate, (bd) => {
       </CardContent>
     </form>
   </Card>
-  <ApprovalDialog :kind="isFree ? 'FREE_ROOM' : 'RATE_OVERRIDE'" v-if="approving" :title="isFree ? t('freeQuotas.approvalTitle') : t('rateOverride.approvalTitle')" :message="isFree ? t('freeQuotas.approvalMessage') : t('rateOverride.approvalMessage')" :busy="busy" :error="dialogError" @approve="(a) => submit(a, overriding)" @cancel="approving = false" />
+  <ApprovalDialog :kind="isFree ? 'FREE_ROOM' : 'RATE_OVERRIDE'" v-if="approving" :own="ownApproval" :title="isFree ? t('freeQuotas.approvalTitle') : t('rateOverride.approvalTitle')" :message="isFree ? t('freeQuotas.approvalMessage') : t('rateOverride.approvalMessage')" :busy="busy" :error="dialogError" @approve="(a) => submit(a, overriding)" @approve-own="submit(undefined, overriding)" @cancel="approving = false" />
 </template>
