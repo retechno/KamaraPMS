@@ -10460,6 +10460,7 @@ export const en = {
     method_COMPANY: 'To a company',
     method_COMP: 'Complimentary',
     compKind: { PAYMENT_COMP: 'Complimentary payment', DISCOUNT_100: '100% discount' },
+    compProduct: '{kind}: {product}',
     csvColumns: { business_date: 'business_date', bills: 'bills', net: 'net', service: 'service', tax: 'tax', rounding: 'rounding', total: 'total' },
     openBillsTitle: 'Open bills with items sold',
     openBillsHint: 'Bills still open at this moment with items already sent; not part of the sales above until they are paid.',

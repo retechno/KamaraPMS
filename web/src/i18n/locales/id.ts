@@ -10457,6 +10457,7 @@ export const id: Messages = {
     method_COMPANY: 'Ke perusahaan',
     method_COMP: 'Komplimen',
     compKind: { PAYMENT_COMP: 'Pembayaran komplimen', DISCOUNT_100: 'Diskon 100%' },
+    compProduct: '{kind}: {product}',
     csvColumns: { business_date: 'Tanggal bisnis', bills: 'Bill', net: 'Neto', service: 'Biaya layanan', tax: 'Pajak', rounding: 'Pembulatan', total: 'Total' },
     openBillsTitle: 'Bill terbuka dengan item terjual',
     openBillsHint: 'Bill yang masih terbuka saat ini dengan item yang sudah dikirim; belum masuk penjualan di atas sebelum dibayar.',

@@ -568,6 +568,8 @@ export interface paths {
          * Edit a room, change its type or deactivate it (room.manage)
          * @description Changing the type or deactivating is rejected with 409 `ROOM_IN_USE` (with `context.conflicts`)
          *     while a stay occupies the room or a CONFIRMED reservation line is assigned to it from the business date on.
+         *     The conflicts have the same shape as those of `ROOM_BLOCK_CONFLICT` (a reservation line names its
+         *     `reservation_id` and `confirmation_number`).
          */
         patch: operations["updateRoom"];
         trace?: never;
@@ -588,7 +590,9 @@ export interface paths {
          * Take a room out of order (OOO) or out of service (OOS) (room_block.manage)
          * @description Both types make the room unsellable for the half-open range [start_date, end_date).
          *     Rejected with 409 `ROOM_BLOCK_CONFLICT` when an active block overlaps, or (with `context.conflicts`)
-         *     when a stay or a CONFIRMED assigned reservation line holds the room in the range.
+         *     when a stay or a CONFIRMED assigned reservation line holds the room in the range. Each conflict has
+         *     `type` (STAY or RESERVATION), `id` (the stay, or the reservation line), `from`, `to` (exclusive); a stay
+         *     also its `reference` (stay number), a reservation line also its `reservation_id` and `confirmation_number`.
          */
         post: operations["createRoomBlock"];
         delete?: never;
@@ -23367,6 +23371,8 @@ export interface components {
             by?: string;
             approved_by?: string;
             kind?: string;
+            /** @description In the complimentary list, the product a 100% discount (kind DISCOUNT_100) gave away; absent for a comp payment, which covers the bill. */
+            product_name?: string;
         };
         PosReportPerson: {
             name: string;

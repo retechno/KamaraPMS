@@ -95,6 +95,7 @@ describe('the report of an outlet in the language of the page', () => {
     comps: [
       { business_date: '2026-10-15', bill_number: 'R-0004', what: '', amount: '121000', reason: 'birthday', by: 'Wayan', kind: 'PAYMENT_COMP' },
       { business_date: '2026-10-15', bill_number: 'R-0005', what: '', amount: '55000', reason: 'late order', by: 'Wayan', kind: 'DISCOUNT_100' },
+      { business_date: '2026-10-15', bill_number: 'R-0006', what: '', amount: '30000', reason: 'late order', by: 'Wayan', kind: 'DISCOUNT_100', product_name: 'Nasi goreng' },
     ],
   }
 
@@ -117,6 +118,8 @@ describe('the report of an outlet in the language of the page', () => {
     await flushPromises()
     expect(id.get('[data-testid=comps-what-0]').text()).toBe('Pembayaran komplimen')
     expect(id.get('[data-testid=comps-what-1]').text()).toBe('Diskon 100%')
+    // D2b #12 (_laporan 341): a 100% discount names the product it gave away
+    expect(id.get('[data-testid=comps-what-2]').text()).toBe('Diskon 100%: Nasi goreng')
   })
 
   it('names the CSV columns in the language of the page and keeps the cells as they are', async () => {

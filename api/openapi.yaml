@@ -25388,6 +25388,7 @@ components:
         by: { type: string }
         approved_by: { type: string }
         kind: { type: string }
+        product_name: { type: string, description: "In the complimentary list, the product a 100% discount (kind DISCOUNT_100) gave away; absent for a comp payment, which covers the bill." }
     PosReportPerson:
       type: object
       required: [name, cash, other, total]
