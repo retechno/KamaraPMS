@@ -6954,7 +6954,7 @@ export const id: Messages = {
       title: 'Saldo awal aset', intro: 'Masukkan aset yang sudah dimiliki properti, dengan penyusutan yang sudah berjalan sampai tanggal yang dipilih.',
       template: 'Unduh template CSV', addOne: 'Tambah satu aset lama', useFile: 'Pakai berkas', needSetup: 'Hanya yang mengatur aset yang boleh memasukkan saldo awal.',
       asOf: 'Per tanggal (akhir bulan)', asOfHint: 'Akumulasi penyusutan per tanggal ini; register menyusutkan mulai bulan berikutnya.', journalDate: 'Tanggal jurnal', journalDateHint: 'Tidak boleh setelah tanggal bisnis. Kosong: sehari setelah tanggal "per", dimajukan ke awal pembukuan bila lebih awal, dan tidak pernah setelah tanggal bisnis.',
-      mode: 'Mode', withJournal: 'Dengan jurnal', withJournalHint: 'Buku besar belum berisi aset ini: Dr harga, Cr akumulasi, selisihnya ke 3900.',
+      mode: 'Mode', withJournal: 'Dengan jurnal', withJournalHint: 'Buku besar belum berisi aset ini: harga di debit, akumulasi penyusutan di kredit, selisihnya ke 3900 Ekuitas saldo awal.',
       registerOnly: 'Register saja', registerOnlyHint: 'Buku besar sudah berisi saldonya: tanpa jurnal, total per kategori harus sama dengan buku besar.',
       file: 'Berkas', fileHint: 'UTF-8, koma atau titik koma. Baris pertama berisi nama kolom.', paste: 'Atau tempel barisnya',
       accumulated: 'Akumulasi penyusutan', monthsDone: 'Bulan berjalan', moreFields: 'Kolom lain (umur, nilai sisa, buku fiskal)', lifeMonths: 'Umur (bulan)', unitCount: 'Jumlah buah', fiscalMethod: 'Metode fiskal',
