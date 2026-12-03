@@ -8836,7 +8836,7 @@ export const id: Messages = {
   rateOverride: {
     change: 'Ubah tarif',
     cancel: 'Pakai tarif standar',
-    selfApprove: 'Anda boleh menyetujui perubahan tarif sendiri.',
+    selfApprove: 'Anda boleh menyetujui perubahan tarif sendiri, kecuali aturan properti meminta orang lain.',
     needsApproval: 'Perubahan tarif butuh persetujuan orang yang berwenang: Anda akan diminta email dan kata sandinya.',
     allNights: 'Harga untuk semua malam',
     apply: 'Terapkan',

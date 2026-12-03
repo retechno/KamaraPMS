@@ -233,9 +233,14 @@ async function findGuests(): Promise<void> {
   }
 }
 
-/** The button: a price change that the person cannot approve asks for an approver first. */
+// A price change, a free room or a restriction override goes through the approval dialog, for everyone. It is the person's own (`own`) when they hold the approver permission of each:
+// the server then approves it as theirs while the rule allows it (internal/reservations/approvals.go approveRun), and the dialog asks for credentials only when the rule asks for someone else.
+const needsApproval = computed(() => rate.value.overrides.length > 0 || isFree.value || isRestricted.value)
+const ownApproval = computed(() => (!rate.value.overrides.length || canApprove.value) && (!isFree.value || canApproveFree.value) && (!isRestricted.value || canApproveRestriction.value))
+
+/** The button: a price change, a free room or a restriction override asks for its approval first. */
 function submit(): void {
-  if ((rate.value.overrides.length && !canApprove.value) || (isFree.value && !canApproveFree.value) || (isRestricted.value && !canApproveRestriction.value)) {
+  if (needsApproval.value) {
     dialogError.value = null
     approving.value = true
     return
@@ -283,8 +288,8 @@ async function book(approval?: Approval): Promise<void> {
     if (e instanceof ApiError && e.code === 'FREE_NIGHT_QUOTA_EXCEEDED') {
       approving.value = false // the page shows the quota and asks whether to go over it
       error.value = e
-    } else if (approval) {
-      dialogError.value = e instanceof ApiError ? e : null // the dialog shows what the approver got wrong
+    } else if (approving.value) {
+      dialogError.value = e instanceof ApiError ? e : null // the dialog shows what the approver got wrong, or that the server asks for an approver after all
     } else {
       error.value = e instanceof ApiError ? e : null
     }
@@ -447,6 +452,6 @@ async function book(approval?: Approval): Promise<void> {
         </CardContent>
       </form>
     </Card>
-    <ApprovalDialog :kind="isRestricted ? 'SALES_RESTRICTION' : isFree ? 'FREE_ROOM' : 'RATE_OVERRIDE'" v-if="approving" :title="isRestricted ? t('restrictions.approvalTitle') : isFree ? t('freeQuotas.approvalTitle') : t('rateOverride.approvalTitle')" :message="isRestricted ? t('restrictions.approvalMessage') : isFree ? t('freeQuotas.approvalMessage') : t('rateOverride.approvalMessage')" :busy="saving" :error="dialogError" @approve="(a) => book(a)" @cancel="approving = false" />
+    <ApprovalDialog :kind="isRestricted ? 'SALES_RESTRICTION' : isFree ? 'FREE_ROOM' : 'RATE_OVERRIDE'" v-if="approving" :own="ownApproval" :title="isRestricted ? t('restrictions.approvalTitle') : isFree ? t('freeQuotas.approvalTitle') : t('rateOverride.approvalTitle')" :message="isRestricted ? t('restrictions.approvalMessage') : isFree ? t('freeQuotas.approvalMessage') : t('rateOverride.approvalMessage')" :busy="saving" :error="dialogError" @approve="(a) => book(a)" @approve-own="book()" @cancel="approving = false" />
   </template>
 </template>

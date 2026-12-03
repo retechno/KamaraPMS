@@ -13,7 +13,12 @@ vi.mock('@/api/client', () => ({ api: { GET: (...a: unknown[]) => GET(...a), POS
 
 const comp = { id: 4, code: 'COMP', name: 'Complimentary', occupancy_kind: 'COMPLIMENTARY', is_active: true }
 
-function mountView(permissions = ['frontdesk.checkin', 'reservation.create', 'reservation.read']) {
+const submitDialog = async () => {
+  ;(document.body.querySelector('[data-testid=approval-dialog]') as HTMLFormElement).dispatchEvent(new Event('submit', { cancelable: true }))
+  await flushPromises()
+}
+
+function mountView(permissions = ['frontdesk.checkin', 'reservation.create', 'reservation.read'], rule: 'FREE' | 'DISTINCT' = 'FREE') {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
@@ -22,6 +27,7 @@ function mountView(permissions = ['frontdesk.checkin', 'reservation.create', 're
   property.clock = { business_date: '2026-09-30' } as never
   property.current = { require_room_inspection_for_checkin: false } as never
   GET = vi.fn(async (path: string) => {
+    if (path.endsWith('/approval-rules/in-force')) return { data: { data: ['RATE_OVERRIDE', 'FREE_ROOM', 'SALES_RESTRICTION'].map((kind) => ({ kind, rule, threshold: null })) } }
     if (path.endsWith('/room-types')) return { data: { data: [{ id: 10, code: 'DLX', name: 'Deluxe', is_active: true }] } }
     if (path.endsWith('/rate-plans')) return { data: { data: [{ id: 3, code: 'BAR', name: 'Best', occupancy_kind: 'PAID', is_active: true }, comp] } }
     if (path.endsWith('/availability/rooms')) return { data: { data: [{ room_id: 21, room_number: '101', housekeeping_status: 'CLEAN' }] } }
@@ -62,7 +68,10 @@ describe('WalkInView', () => {
     await w2.get('input[name=last_name]').setValue('Walker')
     await w2.get('form[data-testid=walkin-form]').trigger('submit')
     await flushPromises()
+    expect(document.body.querySelector('input[name=approval_password]')).toBeNull() // their own approval under the free rule, through the dialog
+    await submitDialog()
     expect(POST.mock.calls[0]?.[1].body).toMatchObject({ rate_plan_id: 4, occupancy_reason: 'Engineer' })
+    expect(POST.mock.calls[0]?.[1].body.occupancy_approval).toBeUndefined()
   })
 
   it('changes the price of the night with a reason, and the approval of someone who may approve it', async () => {
@@ -89,6 +98,42 @@ describe('WalkInView', () => {
     })
   })
 
+  // _laporan.md 408: the walk-in is Own on the server for a holder of the approver permission (frontdesk/service.go:518 CreateHeld -> reservations/create.go:83-84 ->
+  // service.go:493 approveOverrides, freeroom.go:98, restriction.go:104 -> approvals.go approveRun), so the dialog decides.
+  it.each(['FREE', 'DISTINCT'] as const)('asks a rate approver through the dialog under a %s rule', async (rule) => {
+    const { w } = mountView(['frontdesk.checkin', 'reservation.create', 'reservation.read', 'reservation.override_rate', 'reservation.override_rate_approve'], rule)
+    await flushPromises()
+    await w.get('[data-testid=override-toggle]').trigger('click')
+    await w.get('input[name=override_amount_2026-09-30]').setValue('700000')
+    await w.get('input[name=rate_override_reason]').setValue('Walk-in discount')
+    await w.get('input[name=last_name]').setValue('Walker')
+    await w.get('form[data-testid=walkin-form]').trigger('submit')
+    await flushPromises()
+    expect(POST).not.toHaveBeenCalled()
+    expect(document.body.querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]') !== null).toBe(rule === 'DISTINCT')
+    if (rule === 'FREE') {
+      await submitDialog()
+      expect(POST.mock.calls[0]?.[1].body).toMatchObject({ nightly_overrides: [{ date: '2026-09-30', amount: '700000' }], rate_override_reason: 'Walk-in discount' })
+      expect(POST.mock.calls[0]?.[1].body.rate_override_approval).toBeUndefined()
+    }
+  })
+
+  it('gives an approval the server asks for after an own approval to the dialog, which asks for credentials', async () => {
+    const { w } = mountView(['frontdesk.checkin', 'reservation.create', 'reservation.read', 'reservation.override_rate', 'reservation.override_rate_approve'])
+    await flushPromises()
+    await w.get('[data-testid=override-toggle]').trigger('click')
+    await w.get('input[name=override_amount_2026-09-30]').setValue('700000')
+    await w.get('input[name=rate_override_reason]').setValue('Walk-in discount')
+    await w.get('input[name=last_name]').setValue('Walker')
+    await w.get('form[data-testid=walkin-form]').trigger('submit')
+    await flushPromises()
+    POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'APPROVAL_REQUIRED', detail: 'x', context: { kind: 'RATE_OVERRIDE', rule: 'DISTINCT' } } as never))
+    await submitDialog()
+    expect(document.body.querySelector('[data-testid=approval-refused]')).not.toBeNull()
+    expect(document.body.querySelector('input[name=approval_password]')).not.toBeNull()
+  })
+
   it('offers no rate change without the permission', async () => {
     const { w } = mountView()
     await flushPromises()
@@ -109,6 +154,7 @@ describe('WalkInView', () => {
     await w.get('input[name=restriction_reason]').setValue('arrived at the door')
     await w.get('[data-testid=restriction-form]').trigger('submit')
     await flushPromises()
+    await submitDialog() // the person's own approval under the free rule
     const body = (POST.mock.calls.at(-1) as [string, { body: Record<string, unknown> }])[1].body
     expect(body.restriction_override).toEqual({ reason: 'arrived at the door' })
     expect(push).toHaveBeenCalledWith('/stays/8')

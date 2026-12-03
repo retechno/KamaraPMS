@@ -27,7 +27,7 @@ import { formatMoney } from '@/utils/format'
  * only when that person holds the approver permission. Then, when the rule in force for the kind and the amount does not ask for someone else (FREE, or DISTINCT_ABOVE with the amount at or
  * under the limit; asksForSomeoneElse in internal/iam/approvalrules.go), the server does not look at credentials: the fields are hidden and the button emits `approveOwn`. If the server still
  * answers APPROVAL_REQUIRED (the rule changed meanwhile), the fields come back at once with a short line, the rules are read again, and the person approves again with credentials; the screen
- * keeps everything else it asked for.
+ * keeps everything else it asked for. `ownRefused` opens the dialog in that state at once: a screen that closed it after an own approval and got APPROVAL_REQUIRED back opens it again with it.
  */
 const props = defineProps<{
   title: string
@@ -37,6 +37,7 @@ const props = defineProps<{
   kind?: ApprovalKind
   amount?: string
   own?: boolean
+  ownRefused?: boolean
 }>()
 const emit = defineEmits<{ approve: [approval: Approval]; approveOwn: []; cancel: [] }>()
 
@@ -64,7 +65,7 @@ const line = computed<{ mode: 'none' | 'distinct' | 'above' | 'within' | 'limit'
 const asksOther = computed(() => line.value.mode === 'distinct' || line.value.mode === 'above')
 
 // The server refused an approval without credentials (APPROVAL_REQUIRED): from then on the fields are shown, whatever the rules read here say.
-const refused = ref(false)
+const refused = ref(props.ownRefused === true)
 // No credentials are needed: the use case lets the person approve their own, the rule of the kind is known, and it does not ask for someone else for this amount (an unknown amount under a
 // limit is not enough).
 const selfOnly = computed(() => props.own === true && !refused.value && rule.value !== undefined && (line.value.mode === 'none' || line.value.mode === 'within'))

@@ -19,12 +19,12 @@ const detail = () => ({ stay: { id: 5, version: 3 }, nightly_rates: [night('2026
 let mounted: VueWrapper | null = null
 const body = () => document.body
 
-async function mountDialog(permissions = ['reservation.read', 'frontdesk.rate_change', 'folio.adjust']) {
+async function mountDialog(permissions = ['reservation.read', 'frontdesk.rate_change', 'folio.adjust'], rule?: 'FREE' | 'DISTINCT') {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
   usePropertyStore().currentId = 7
-  GET = vi.fn().mockResolvedValue({ data: detail() })
+  GET = vi.fn(async (path: string) => (path.endsWith('/approval-rules/in-force') ? { data: { data: rule ? [{ kind: 'STAY_RATE', rule, threshold: null }] : [] } } : { data: detail() }))
   POST = vi.fn().mockResolvedValue({ data: { stay: {}, changes: [] } })
   mounted = mount(EditRateDialog, { props: { open: true, row: row as never }, attachTo: document.body, global: { plugins: [pinia] } })
   await flushPromises()
@@ -109,14 +109,42 @@ describe('EditRateDialog', () => {
     expect(POST.mock.calls[0]?.[1]).toMatchObject({ body: { amount: '800000', approval: { email: 'boss@example.com', password: 'secret' } } })
   })
 
-  it('lets a rate approver lower the rate without credentials', async () => {
-    await mountDialog(['reservation.read', 'frontdesk.rate_change', 'reservation.override_rate_approve'])
+  // _laporan.md 408: a lower rate is Own on the server for a holder of reservation.override_rate_approve (internal/frontdesk/stayrates.go:66, :89, :146), so the dialog decides.
+  it('lets a rate approver lower the rate through the dialog without credentials under a free rule', async () => {
+    await mountDialog(['reservation.read', 'frontdesk.rate_change', 'reservation.override_rate_approve'], 'FREE')
     await type('input[name=amount]', '800000')
     await type('input[name=reason]', 'competitor')
     expect(body().querySelector('[data-testid=lowered-note]')).toBeNull()
     await submit()
-    expect(body().querySelector('[data-testid=approval-dialog]')).toBeNull()
+    expect(POST).not.toHaveBeenCalled()
+    expect(body().querySelector('[data-testid=approval-dialog]')).not.toBeNull()
+    expect(body().querySelector('input[name=approval_password]')).toBeNull()
+    body().querySelector('[data-testid=approval-dialog]')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
     expect(POST.mock.calls[0]?.[1]).toMatchObject({ body: { amount: '800000', approval: undefined } })
+  })
+
+  it('asks a rate approver for someone else under DISTINCT, and for credentials again when the server asks', async () => {
+    await mountDialog(['reservation.read', 'frontdesk.rate_change', 'reservation.override_rate_approve'], 'DISTINCT')
+    await type('input[name=amount]', '800000')
+    await type('input[name=reason]', 'competitor')
+    await submit()
+    expect(POST).not.toHaveBeenCalled()
+    expect(body().querySelector('input[name=approval_email]')).not.toBeNull()
+    expect(body().querySelector('input[name=approval_password]')).not.toBeNull()
+    expect(body().querySelector('[data-testid=approval-rule]')?.getAttribute('data-rule')).toBe('distinct')
+  })
+
+  it('shows the fields when the server still asks for an approver after an own approval', async () => {
+    await mountDialog(['reservation.read', 'frontdesk.rate_change', 'reservation.override_rate_approve'], 'FREE')
+    POST = vi.fn().mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'APPROVAL_REQUIRED', detail: 'x', context: { kind: 'STAY_RATE', rule: 'DISTINCT' } } as never))
+    await type('input[name=amount]', '800000')
+    await type('input[name=reason]', 'competitor')
+    await submit()
+    body().querySelector('[data-testid=approval-dialog]')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
+    expect(body().querySelector('[data-testid=approval-refused]')).not.toBeNull()
+    expect(body().querySelector('input[name=approval_password]')).not.toBeNull()
   })
 
   it('applies to the remaining nights that are not charged, from the selected night', async () => {

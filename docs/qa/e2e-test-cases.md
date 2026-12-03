@@ -106,6 +106,7 @@ Aturan menulis test baru:
 | FD-07 | Tamu in-house | Admin: Stay → Batalkan check-in → alasan | Stay tidak OPEN; line reservasi kembali CONFIRMED |
 | FD-08 | Tamu in-house (tiba hari ini) dengan charge minibar 150.000 | Stay → Check-out → bayar kartu di langkah folio → Check-out | Wizard tidak meminta konfirmasi pulang lebih awal (keberangkatan = kedatangan + 1, tanggal pesanannya); wizard menampilkan biaya kamar malam ini dan meminta saldo + biaya itu; check-out selesai; stay CHECKED_OUT; saldo folio 0 |
 | FD-09 | Tamu pulang besok | /departures → tanggal besok | Baris `departure-<stay>` tampil |
+| FD-10 | Tamu in-house; pengguna non-admin dengan izin resepsionis + `reservation.override_rate_approve`; aturan persetujuan `STAY_RATE` = DISTINCT (dikembalikan ke FREE di akhir) | Halaman reservasi → Ubah tarif → malam yang belum diposting, tarif 80% dari tarif sekarang, alasan → Terapkan → jendela persetujuan: email dan kata sandi admin → Setujui | Jendela persetujuan tampil dengan aturan "orang lain" dan email kosong (bukan email pengguna sendiri); POST tarif 200; tarif malam itu berubah |
 
 ### 05 Folio dan kasir (`05-folio-cashier.spec.ts`)
 

@@ -1,7 +1,28 @@
-import { test, expect } from '../support/fixtures'
+import type { ApiClient } from '../support/api'
+import { ApiCallError } from '../support/api'
+import { USER_PASSWORD } from '../support/env'
+import { settle, signIn, test, expect } from '../support/fixtures'
 import { addDays } from '../support/factories'
+import { ROLES, type SeedState } from '../support/state'
 import { tx } from '../support/i18n'
 import { chooseRoomType, pickFirstReadyRoom, setDate } from '../support/ui'
+
+/**
+ * A receptionist who may also approve rate changes (reservation.override_rate_approve) and is not a tenant administrator. Made here, not in the seed: no other test signs in as them, and the
+ * role list of the guide pictures stays as it is.
+ */
+const RATE_APPROVER = { role: 'E2E Resepsionis Penyetuju Tarif', email: 'rateapprover@e2e.example', fullName: 'Rani Penyetuju' }
+async function rateApprover(admin: ApiClient, seed: SeedState): Promise<{ email: string; password: string }> {
+  const roles = (await admin.get<{ data: { id: number; name: string }[] }>('/roles')).data
+  const role = roles.find((r) => r.name === RATE_APPROVER.role)
+    ?? (await admin.post<{ id: number }>('/roles', { name: RATE_APPROVER.role, description: 'E2E', permissions: [...ROLES.frontdesk.permissions, 'reservation.override_rate_approve'] }))
+  try {
+    await admin.post('/users', { email: RATE_APPROVER.email, full_name: RATE_APPROVER.fullName, password: USER_PASSWORD, grants: [{ property_id: seed.propertyId, role_id: role.id }] })
+  } catch (e) {
+    if (!(e instanceof ApiCallError && e.code === 'EMAIL_TAKEN')) throw e
+  }
+  return { email: RATE_APPROVER.email, password: USER_PASSWORD }
+}
 
 /** The front desk: today's arrivals, walk-in, in house, room move, extension, reverse check-in, and the check-out with its payment step. */
 test.describe('Front office', () => {
@@ -157,6 +178,44 @@ test.describe('Front office', () => {
     await expect(wizard).toHaveCount(0)
     expect((await data.stay(ih.stay.id)).stay.status).toBe('CHECKED_OUT')
     expect(Number((await data.folio(ih.folio.id)).balance)).toBe(0)
+  })
+
+  // _laporan.md 408: a lower rate is Own on the server for a holder of reservation.override_rate_approve (internal/frontdesk/stayrates.go:66, :146). Under DISTINCT the approval dialog asks
+  // them for someone else, and the change goes through with the credentials of that person; before, the screen skipped the dialog and the server refused with APPROVAL_REQUIRED.
+  test('FD-10 ubah tarif lebih rendah oleh pemegang izin penyetuju: aturan DISTINCT meminta orang lain', async ({ page, seed, admin, data }) => {
+    const approver = await rateApprover(admin, seed)
+    const ih = await data.inHouse({ nights: 2 })
+    const night = (await admin.get<{ nightly_rates: { date: string; amount: string; status: string }[] }>(`${data.P}/stays/${ih.stay.id}`)).nightly_rates.find((n) => n.status === 'OPEN')!
+    const lower = String(Math.floor(Number(night.amount) * 0.8))
+    await admin.put(`${data.P}/approval-rules`, { rules: [{ kind: 'STAY_RATE', rule: 'DISTINCT' }] }) // no other module test asks a STAY_RATE approval
+    try {
+      await signIn(page, seed, approver)
+      await page.goto(`/reservations/${ih.reservation.id}`)
+      await expect(page.getByTestId('topbar')).toBeVisible()
+      await settle(page)
+      await page.getByTestId('edit-rate').click()
+      const dialog = page.getByTestId('edit-rate-dialog')
+      await expect(dialog.getByTestId('rate-nights')).toBeVisible()
+      await dialog.locator(`[data-testid="night-${night.date}"] input[name=night]`).check()
+      await dialog.locator('input[name=amount]').fill(lower)
+      await dialog.locator('input[name=reason], textarea[name=reason]').first().fill('Harga khusus (E2E)')
+      await dialog.getByTestId('rate-apply').click()
+      const approval = page.getByTestId('approval-dialog')
+      await expect(approval).toBeVisible()
+      await expect(approval.getByTestId('approval-rule')).toHaveAttribute('data-rule', 'distinct')
+      await expect(approval.locator('input[name=approval_email]')).toHaveValue('') // someone else: the person's own e-mail is not offered
+      await approval.locator('input[name=approval_email]').fill(seed.users.admin.email)
+      await approval.locator('input[name=approval_password]').fill(seed.users.admin.password)
+      const answer = page.waitForResponse((r) => r.url().endsWith(`/stays/${ih.stay.id}/rates`) && r.request().method() === 'POST')
+      await approval.getByTestId('approval-submit').click()
+      const r = await answer
+      expect(r.status(), `the rate change was refused: ${await r.text()}`).toBe(200)
+      await expect(approval).toHaveCount(0)
+      const after = (await admin.get<{ nightly_rates: { date: string; amount: string }[] }>(`${data.P}/stays/${ih.stay.id}`)).nightly_rates.find((n) => n.date === night.date)!
+      expect(Number(after.amount)).toBe(Number(lower))
+    } finally {
+      await admin.put(`${data.P}/approval-rules`, { rules: [{ kind: 'STAY_RATE', rule: 'FREE' }] })
+    }
   })
 
   test('FD-09 daftar keberangkatan menampilkan tamu yang pulang hari ini', async ({ page, loginAs, data }) => {

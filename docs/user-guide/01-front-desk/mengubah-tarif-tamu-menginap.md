@@ -36,7 +36,7 @@ Muncul pesan "Tarif diubah.". Kolom **Tarif / malam** di daftar **Menginap** men
 
 ## Perlu diperhatikan
 
-- **Menaikkan tarif** pada malam yang belum ditagih tidak butuh persetujuan. **Menurunkan tarif** butuh persetujuan pengguna yang boleh menyetujui perubahan tarif, kecuali peran Anda sendiri boleh menyetujuinya. Layar memberi tahu: "Tarif baru lebih rendah dari tarif saat ini. Perlu persetujuan penyetuju tarif."
+- **Menaikkan tarif** pada malam yang belum ditagih tidak butuh persetujuan. **Menurunkan tarif** butuh persetujuan pengguna yang boleh menyetujui perubahan tarif, dan kotak persetujuan selalu muncul. Kalau peran Anda sendiri boleh menyetujuinya dan aturan properti membolehkannya, kotak itu tanpa email dan kata sandi: klik **Setujui**. Kalau aturannya meminta orang lain, penyetuju lain mengisi email dan kata sandinya. Bagi yang tidak memegang izin itu, layar memberi tahu: "Tarif baru lebih rendah dari tarif saat ini. Perlu persetujuan penyetuju tarif."
 - **Malam yang sudah ditagih** hanya bisa dipilih pengguna yang berwenang memposting penyesuaian. Tagihannya tidak diubah: selisihnya diposting sebagai penyesuaian (adjustment) di folio hari ini, dan selalu butuh persetujuan.
 - **Sisa malam** tidak mengubah malam yang sudah ditagih.
 - **"Tidak ada malam yang berubah."** berarti tarif baru sama dengan tarif lama.

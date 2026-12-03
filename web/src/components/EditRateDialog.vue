@@ -55,10 +55,13 @@ const targets = computed(() => {
 const validAmount = computed(() => /^\d+(\.\d+)?$/.test(amount.value.trim()))
 const changing = computed(() => validAmount.value && targets.value.some((n) => Number(n.amount) !== Number(amount.value)))
 const charged = computed(() => targets.value.some((n) => !isOpen(n)))
-// A rate that goes down needs a rate approver: the person's own right when they have it, else the credentials of one.
+// A rate that goes down needs a rate approver, through the approval dialog for everyone: the person's own (`own`) when they hold reservation.override_rate_approve and no charged night is
+// corrected (internal/frontdesk/stayrates.go ChangeRates sends Own: callerApproves for the lower rate, never for the correction of a charged night), which the server approves as theirs
+// while the rule allows it; the dialog asks for credentials only when the rule asks for someone else.
 const lowering = computed(() => validAmount.value && targets.value.some((n) => Number(amount.value) < Number(n.amount)))
 const canApproveRate = computed(() => auth.can('reservation.override_rate_approve', property.currentId))
-const needsApproval = computed(() => charged.value || (lowering.value && !canApproveRate.value))
+const needsApproval = computed(() => charged.value || lowering.value)
+const ownApproval = computed(() => !charged.value && canApproveRate.value)
 const isTarget = (n: Night) => targets.value.some((x) => x.date === n.date)
 const canSubmit = computed(() => !!detail.value && !busy.value && changing.value && reason.value.trim() !== '')
 
@@ -105,7 +108,7 @@ async function send(approval?: Approval): Promise<void> {
     emit('saved')
   } catch (e) {
     const err = e instanceof ApiError ? e : null
-    if (approval) approvalError.value = err
+    if (approving.value) approvalError.value = err
     else error.value = err
     if (err?.code === 'VERSION_CONFLICT') {
       approving.value = false
@@ -185,5 +188,5 @@ watch(() => [open.value, props.row?.id], () => { if (open.value) void load() }, 
       </form>
     </DialogContent>
   </Dialog>
-  <ApprovalDialog kind="STAY_RATE" v-if="approving" :title="t('frontDesk.rateEdit.approvalTitle')" :message="charged ? t('frontDesk.rateEdit.approvalMessage') : t('frontDesk.rateEdit.approvalMessageLowered')" :busy="busy" :error="approvalError" @approve="(a) => send(a)" @cancel="approving = false" />
+  <ApprovalDialog kind="STAY_RATE" v-if="approving" :own="ownApproval" :title="t('frontDesk.rateEdit.approvalTitle')" :message="charged ? t('frontDesk.rateEdit.approvalMessage') : t('frontDesk.rateEdit.approvalMessageLowered')" :busy="busy" :error="approvalError" @approve="(a) => send(a)" @approve-own="send()" @cancel="approving = false" />
 </template>
