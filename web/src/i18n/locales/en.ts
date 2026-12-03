@@ -6957,7 +6957,7 @@ export const en = {
       title: 'Opening balances of the assets', intro: 'Bring in the assets the property already owns, with the depreciation they have had until the date you choose.',
       template: 'Download the CSV template', addOne: 'Add one old asset', useFile: 'Use a file', needSetup: 'Only who sets up the assets can bring in opening balances.',
       asOf: 'As of (end of a month)', asOfHint: 'The accumulated depreciation is as at this date; the register depreciates from the month after.', journalDate: 'Date of the journal', journalDateHint: 'Not after the business date. Blank: the day after the as-of date, moved to the start of the books when that is earlier, and never after the business date.',
-      mode: 'Mode', withJournal: 'With a journal', withJournalHint: 'The ledger does not hold these assets yet: Dr cost, Cr accumulated depreciation, the difference to 3900.',
+      mode: 'Mode', withJournal: 'With a journal', withJournalHint: 'The ledger does not hold these assets yet: the cost as a debit, the accumulated depreciation as a credit, the difference to 3900 Opening balance equity.',
       registerOnly: 'Register only', registerOnlyHint: 'The ledger already holds the balances: no journal, and the totals by category must equal the ledger.',
       file: 'File', fileHint: 'UTF-8, comma or semicolon. The first line names the columns.', paste: 'Or paste the rows',
       accumulated: 'Accumulated depreciation', monthsDone: 'Months done', moreFields: 'More fields (life, residual value, fiscal book)', lifeMonths: 'Life (months)', unitCount: 'Pieces', fiscalMethod: 'Fiscal method',

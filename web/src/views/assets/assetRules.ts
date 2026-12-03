@@ -4,7 +4,7 @@ import { t, te } from '@/i18n'
 
 /**
  * Whether the details of an asset can be changed (Ubah data): the same rule as the server, an active asset whose disposal does not wait for an
- * approver (internal/assets/register.go UpdateAsset: ASSET_STATUS_INVALID, DISPOSAL_PENDING).
+ * approver (internal/assets/register.go UpdateAsset: ASSET_STATUS_INVALID :190-191, DISPOSAL_PENDING :193-194).
  */
 export function assetEditable(a: Pick<AssetDetail, 'status' | 'disposal_pending'>): boolean {
   return a.status === 'ACTIVE' && !a.disposal_pending
@@ -12,7 +12,7 @@ export function assetEditable(a: Pick<AssetDetail, 'status' | 'disposal_pending'
 
 /**
  * Whether the register ever depreciated, revalued, disposed of or reclassified the asset: a row of its ledger other than OPEN, ACQUIRE and
- * REVERSAL that no reversal undoes (the query AssetHasRegisterEvents of internal/assets/queries.sql, read from the ledger the page has).
+ * REVERSAL that no reversal undoes (the query AssetHasRegisterEvents of internal/assets/queries.sql:286-290, read from the ledger the page has: GetAsset answers every row, register.go:123).
  */
 export function hasRegisterEvents(ledger: AssetDetail['ledger']): boolean {
   const reversed = new Set(ledger.map((e) => e.reverses_id).filter((id): id is number => id !== null && id !== undefined))
@@ -21,7 +21,8 @@ export function hasRegisterEvents(ledger: AssetDetail['ledger']): boolean {
 
 /**
  * Whether an asset can be cancelled (Batalkan aset): the same rule as the server, an active asset whose disposal does not wait and that the
- * register has not depreciated or changed (internal/assets/register.go CancelAsset: ASSET_STATUS_INVALID, DISPOSAL_PENDING, ASSET_HAS_DEPRECIATION).
+ * register has not depreciated or changed (internal/assets/register.go CancelAsset: ASSET_STATUS_INVALID :312-314, DISPOSAL_PENDING :315-317, ASSET_HAS_DEPRECIATION
+ * :318-322). Each case has a test in assetRules.test.ts.
  */
 export function assetCancellable(a: Pick<AssetDetail, 'status' | 'disposal_pending' | 'ledger'>): boolean {
   return assetEditable(a) && !hasRegisterEvents(a.ledger)
