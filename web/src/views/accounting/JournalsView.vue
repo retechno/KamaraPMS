@@ -5,7 +5,7 @@ import { localizeDates } from '@/utils/format'
 import { computed, reactive, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
-import type { Approval, GlAccount, GlAccountMapEntry, Journal } from '@/api/types'
+import type { Approval, GlAccount, Journal } from '@/api/types'
 import ApprovalDialog from '@/components/ApprovalDialog.vue'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
@@ -34,7 +34,6 @@ const property = usePropertyStore()
 
 const journals = ref<Journal[]>([])
 const accounts = ref<GlAccount[]>([])
-const accountMap = ref<GlAccountMapEntry[]>([])
 const opened = ref<Journal | null>(null)
 const loaded = ref(false)
 const error = ref<ApiError | null>(null)
@@ -51,12 +50,10 @@ const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
 /**
- * The system accounts that only the day close and the payables post to (internal/accounting/journals.go:549, controlKeys): a manual journal to one is refused
- * with CONTROL_ACCOUNT (journals.go:653-688), so they are not offered. The stock and fixed asset control accounts are refused too, but the page cannot see them.
+ * The accounts a manual journal is refused on with CONTROL_ACCOUNT are not offered: the server says which (is_control, internal/accounting/journals.go manualControlAccounts, the
+ * function PostManual refuses with): the control accounts of the system map, the stock accounts and the accumulated depreciation accounts of the register.
  */
-const CONTROL_KEYS = ['GUEST_LEDGER', 'CITY_LEDGER', 'ADVANCE_DEPOSITS', 'ACCOUNTS_PAYABLE']
-const controlIds = computed(() => new Set(accountMap.value.filter((e) => CONTROL_KEYS.includes(e.map_key)).map((e) => e.account_id)))
-const postable = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active && !controlIds.value.has(a.id)))
+const postable = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active && !a.is_control))
 const sums = computed(() => totals(form.lines))
 const balanced = computed(() => sums.value.valid && sums.value.debit === sums.value.credit && sums.value.debit > 0n)
 /** The ledger of an account for the month of the journal, so the line can be seen among its neighbours. */
@@ -97,10 +94,6 @@ async function load(): Promise<void> {
     journals.value = data?.data ?? []
     if (!accounts.value.length) {
       accounts.value = await listAccounts(propertyId, { active: true })
-      if (can('accounting.post')) {
-        const map = await api.GET('/api/v1/properties/{propertyId}/accounting/account-map', { params: { path: { propertyId } } }).catch(() => null)
-        accountMap.value = map?.data?.data ?? []
-      }
     }
   } catch (e) {
     error.value = e instanceof ApiError ? e : null
@@ -198,7 +191,6 @@ async function postPending(): Promise<void> {
 watch(() => pid.value, () => {
   journals.value = []
   accounts.value = []
-  accountMap.value = []
   opened.value = null
   loaded.value = false
   void load()

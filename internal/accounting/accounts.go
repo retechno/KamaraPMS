@@ -286,10 +286,15 @@ func (s *Service) list(ctx context.Context, tenantID, propertyID int64, f Accoun
 	if err != nil {
 		return nil, err
 	}
+	control, err := s.manualControlAccounts(ctx, tenantID, propertyID)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]Account, len(rows))
 	for i, r := range rows {
 		out[i] = toAccount(r)
 		out[i].HasEntries = withLines[r.ID]
+		out[i].IsControl = control[r.ID] != ""
 	}
 	return out, nil
 }

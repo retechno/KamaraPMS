@@ -20559,6 +20559,8 @@ export interface components {
             in_use: boolean;
             /** @description The account has journal lines, so it is not deleted or made a header (409 `ACCOUNT_HAS_ENTRIES`). The same function answers it and refuses those. */
             has_entries?: boolean;
+            /** @description A manual journal is refused on the account (field code `CONTROL_ACCOUNT`): a control account of the system map, a stock account from the first stock movement or an accumulated depreciation account of the register. The same function answers it and refuses the line. */
+            is_control?: boolean;
             /** Format: date-time */
             created_at: string;
             /**

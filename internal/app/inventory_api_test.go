@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"strconv"
 	"testing"
@@ -263,6 +264,13 @@ func TestInventoryDayCloseJournalControlAccountsAndReconciliationAPI(t *testing.
 		{"account_id": w.acct["1310"], "debit": "1000", "credit": "0"}, {"account_id": w.acct["3900"], "debit": "0", "credit": "1000"}}}
 	if r := abc.doWith(http.MethodPost, w.prefix+"/accounting/journals", manual, map[string]string{"Idempotency-Key": "m1"}); r.status != 422 || fieldsOf(r)["lines[0].account_id"] != "CONTROL_ACCOUNT" {
 		t.Fatalf("a manual journal on the inventory account: %d %v", r.status, r.body)
+	}
+	// and the chart says so (is_control), with the function that refused it
+	if r := w.must(t, abc.do(http.MethodGet, fmt.Sprintf("%s/accounting/accounts/%v", w.prefix, w.acct["1310"]), nil), 200); r.body["is_control"] != true {
+		t.Fatalf("is_control of the inventory account: %v", r.body)
+	}
+	if r := w.must(t, abc.do(http.MethodGet, fmt.Sprintf("%s/accounting/accounts/%v", w.prefix, w.acct["3900"]), nil), 200); r.body["is_control"] != false {
+		t.Fatalf("is_control of an open account: %v", r.body)
 	}
 	sup := w.must(t, abc.do(http.MethodPost, w.prefix+"/payables/suppliers", map[string]any{"code": "PLN", "name": "PLN"}), 201)
 	bill := map[string]any{"supplier_id": sup.body["id"], "supplier_invoice_number": "INV-1", "bill_date": "2026-10-01", "lines": []map[string]any{{"account_id": w.acct["1310"], "amount": "1000", "description": "Rice"}}}

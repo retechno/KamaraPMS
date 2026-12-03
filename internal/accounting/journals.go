@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -548,6 +549,37 @@ func (s *Service) requireOpenPeriod(ctx context.Context, tenantID, propertyID in
 // controlKeys are the accounts that only the day close writes, so that they always agree with the folios.
 var controlKeys = []string{"GUEST_LEDGER", "CITY_LEDGER", "ADVANCE_DEPOSITS", KeyAccountsPayable}
 
+// manualControlAccounts is the accounts a manual journal does not post to, each with whose it is: the control accounts of the system map (controlKeys, named by their key), the stock accounts
+// from the first stock movement ("INVENTORY") and the accumulated depreciation accounts of the register ("FIXED_ASSETS"). PostManual refuses a line on one of them (CONTROL_ACCOUNT) and the chart
+// answers is_control with it, so the screen and the refusal never disagree.
+func (s *Service) manualControlAccounts(ctx context.Context, tenantID, propertyID int64) (map[int64]string, error) {
+	entries, err := s.accountMap(ctx, tenantID, propertyID)
+	if err != nil {
+		return nil, err
+	}
+	control := map[int64]string{}
+	for _, e := range entries {
+		if slices.Contains(controlKeys, e.Key) {
+			control[e.AccountID] = e.Key
+		}
+	}
+	stockControl, err := s.stockControlAccounts(ctx, tenantID, propertyID)
+	if err != nil {
+		return nil, err
+	}
+	for id := range stockControl {
+		control[id] = "INVENTORY"
+	}
+	assetControl, err := s.assetControlAccounts(ctx, tenantID, propertyID)
+	if err != nil {
+		return nil, err
+	}
+	for id := range assetControl {
+		control[id] = "FIXED_ASSETS"
+	}
+	return control, nil
+}
+
 // PostManual posts a manual journal (accounting.post). The Idempotency-Key makes a retry return the first journal.
 func (s *Service) PostManual(ctx context.Context, propertyID int64, in ManualInput, key string) (Journal, error) {
 	p, err := s.need(ctx, propertyID, auth.PermAccountingPost)
@@ -649,25 +681,9 @@ func (s *Service) postManual(ctx context.Context, p auth.Principal, propertyID i
 		for _, a := range res.byCode {
 			byID[a.ID] = a
 		}
-		control := map[int64]string{}
-		for _, k := range controlKeys {
-			if e, ok := res.byKey[k]; ok {
-				control[e.AccountID] = k
-			}
-		}
-		stockControl, err := s.stockControlAccounts(ctx, p.TenantID, propertyID)
+		control, err := s.manualControlAccounts(ctx, p.TenantID, propertyID)
 		if err != nil {
 			return err
-		}
-		for id := range stockControl {
-			control[id] = "INVENTORY"
-		}
-		assetControl, err := s.assetControlAccounts(ctx, p.TenantID, propertyID)
-		if err != nil {
-			return err
-		}
-		for id := range assetControl {
-			control[id] = "FIXED_ASSETS"
 		}
 		var lineErrs []apperr.FieldError
 		for i, l := range in.Lines {

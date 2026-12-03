@@ -117,8 +117,11 @@ type Account struct {
 	Description    string `json:"description,omitempty"`
 	InUse          bool   `json:"in_use"`
 	// HasEntries is whether the account has journal lines (Service.accountsWithLines): the very function with which DeleteAccount and the change to a header refuse it (ACCOUNT_HAS_ENTRIES).
-	HasEntries bool      `json:"has_entries"`
-	CreatedAt  time.Time `json:"created_at"`
+	HasEntries bool `json:"has_entries"`
+	// IsControl is whether a manual journal is refused on the account (CONTROL_ACCOUNT): a control account of the system map, a stock account from the first stock movement or an accumulated
+	// depreciation account of the register. It is Service.manualControlAccounts, the very function with which PostManual refuses the line.
+	IsControl bool      `json:"is_control"`
+	CreatedAt time.Time `json:"created_at"`
 	// DepartmentRequirement is NONE, OPTIONAL or REQUIRED: what a line of the account does with the department; DefaultDepartment* is the department it gets when none is named.
 	DepartmentRequirement string `json:"department_requirement"`
 	DefaultDepartmentID   *int64 `json:"default_department_id"`

@@ -22822,6 +22822,7 @@ components:
         description: { type: string }
         in_use: { type: boolean, description: "Something refers to the account: children, the system map, a charge code, tax or service charge." }
         has_entries: { type: boolean, description: "The account has journal lines, so it is not deleted or made a header (409 `ACCOUNT_HAS_ENTRIES`). The same function answers it and refuses those." }
+        is_control: { type: boolean, description: "A manual journal is refused on the account (field code `CONTROL_ACCOUNT`): a control account of the system map, a stock account from the first stock movement or an accumulated depreciation account of the register. The same function answers it and refuses the line." }
         created_at: { type: string, format: date-time }
         department_requirement: { type: string, enum: [NONE, OPTIONAL, REQUIRED], description: "What a journal line of the account does with the department. NONE: no department (a department named is 422 `DEPARTMENT_NOT_ALLOWED`). OPTIONAL: it may have one (the default). REQUIRED: every new line has one, the one named or the default of the account, or the posting is refused (422 `DEPARTMENT_REQUIRED`). A line keeps what it was posted with." }
         default_department_id: { type: [integer, "null"], format: int64, description: "The department a line gets when none is named (an automatic posting, or a form that leaves it empty). Not on an account that takes none. A department that is the default of an account cannot be switched off." }

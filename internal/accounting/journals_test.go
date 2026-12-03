@@ -450,6 +450,12 @@ func TestManualJournalRules(t *testing.T) {
 	bad("unknown", func(in *accounting.ManualInput) { in.Lines[0].AccountID = 999999 }, "lines[0].account_id")
 	bad("control", func(in *accounting.ManualInput) { in.Lines[0].AccountID = h.byCode(t, "1210").ID }, "lines[0].account_id")
 	bad("deposits", func(in *accounting.ManualInput) { in.Lines[0].AccountID = h.byCode(t, "2310").ID }, "lines[0].account_id")
+	// the chart says which accounts the manual journal refuses (is_control): the control accounts of the system map, never the accounts it posts to
+	for code, want := range map[string]bool{"1210": true, "2310": true, "1220": true, "2110": true, "1140": false, "7110": false} {
+		if got := h.byCode(t, code).IsControl; got != want {
+			t.Fatalf("is_control of %s: %v, want %v", code, got, want)
+		}
+	}
 	off := h.byCode(t, "7110")
 	_, err = h.Accounting.UpdateAccount(h.admin, h.propID, off.ID, accounting.AccountPatch{IsActive: ptr(false)})
 	must(t, err)

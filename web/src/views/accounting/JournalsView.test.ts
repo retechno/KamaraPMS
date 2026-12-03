@@ -30,12 +30,10 @@ const accounts = [
   { id: 1, code: '1110', name: 'Cash on hand', account_type: 'ASSET', is_postable: true, is_active: true },
   { id: 2, code: '4110', name: 'Room revenue', account_type: 'REVENUE', is_postable: true, is_active: true },
   { id: 3, code: '1100', name: 'Cash header', account_type: 'ASSET', is_postable: false, is_active: true },
-  { id: 4, code: '1210', name: 'Guest ledger', account_type: 'ASSET', is_postable: true, is_active: true },
-]
-// The system accounts: the guest ledger is a control account that only the day close posts to; cash is not.
-const accountMap = [
-  { map_key: 'CASH', meaning: 'Cash payments', account_id: 1, account_code: '1110', account_name: 'Cash on hand', account_type: 'ASSET' },
-  { map_key: 'GUEST_LEDGER', meaning: 'What in-house guests owe', account_id: 4, account_code: '1210', account_name: 'Guest ledger', account_type: 'ASSET' },
+  // the server says which accounts a manual journal is refused on (is_control): the guest ledger of the system map, a stock account, an accumulated depreciation account
+  { id: 4, code: '1210', name: 'Guest ledger', account_type: 'ASSET', is_postable: true, is_active: true, is_control: true },
+  { id: 5, code: '1310', name: 'Food inventory', account_type: 'ASSET', is_postable: true, is_active: true, is_control: true },
+  { id: 6, code: '1592', name: 'Accumulated depreciation', account_type: 'ASSET', is_postable: true, is_active: true, is_control: true },
 ]
 
 function mountView(permissions = ['accounting.view', 'accounting.post', 'accounting.close']) {
@@ -46,7 +44,6 @@ function mountView(permissions = ['accounting.view', 'accounting.post', 'account
   GET = vi.fn(async (path: string) => {
     if (path.endsWith('/journals/{id}')) return { data: journal({ lines }) }
     if (path.endsWith('/journals')) return { data: { data: list } }
-    if (path.endsWith('/account-map')) return { data: { data: accountMap } }
     return { data: { data: accounts } }
   })
   POST = vi.fn().mockResolvedValue({ data: journal({ id: 4, journal_number: 'JV000004' }) })
@@ -131,18 +128,19 @@ describe('JournalsView', () => {
     }
   })
 
-  it('does not offer the control accounts of the system in a manual journal', async () => {
+  // D2b #7 (_laporan 382): the server answers is_control with the function that refuses the line (CONTROL_ACCOUNT), the stock and fixed asset accounts too
+  it('does not offer the accounts a manual journal is refused on', async () => {
     const w = mountView()
     await flushPromises()
     await w.get('[data-testid=new-journal]').trigger('click')
     const offered = w.findAll('select[name=account_0] option').map((o) => o.text())
     expect(offered).toContain('1110 · Cash on hand') // a system account, but not a control account
     expect(offered).not.toContain('1210 · Guest ledger')
-    expect(GET.mock.calls.some((c) => String(c[0]).endsWith('/account-map'))).toBe(true)
+    expect(offered).not.toContain('1310 · Food inventory')
+    expect(offered).not.toContain('1592 · Accumulated depreciation')
     const viewer = mountView(['accounting.view'])
     await flushPromises()
     expect(viewer.find('[data-testid=new-journal]').exists()).toBe(false)
-    expect(GET.mock.calls.some((c) => String(c[0]).endsWith('/account-map'))).toBe(false) // nothing to post, no map to read
   })
 
   it('filters on the server', async () => {
