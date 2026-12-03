@@ -25155,8 +25155,20 @@ export interface components {
             held: components["schemas"]["InventoryHeldDocument"] | null;
             held_by_count: string | null;
             invalid: string[];
+            /** @description Each sentence of `invalid` as a code, in the same order. */
+            causes?: components["schemas"]["InventoryAmenityCause"][];
             types: components["schemas"]["InventoryAmenityRunType"][];
             lines: components["schemas"]["InventoryAmenityRunLine"][];
+        };
+        InventoryAmenityCause: {
+            /** @enum {string} */
+            code: "NO_WAREHOUSE_OR_ACCOUNT" | "WAREHOUSE_INACTIVE" | "ACCOUNT_RULE" | "ITEM_INACTIVE";
+            /** @description The code of the item */
+            item?: string;
+            /** @description For ACCOUNT_RULE, the code the account and department rule refused with: ACCOUNT_NOT_FOUND, WRONG_ACCOUNT_TYPE, DEPARTMENT_NOT_ALLOWED or DEPARTMENT_REQUIRED. */
+            rule?: string;
+            /** @description The sentence of the server */
+            message: string;
         };
         InventoryAmenityRunBrief: {
             business_date: components["schemas"]["Date"];

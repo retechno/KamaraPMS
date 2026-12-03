@@ -2,6 +2,7 @@ package inventory_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -119,8 +120,8 @@ func TestTheCloseMakesOneDocumentForTheRoomsThatWereSleptInAndAShortageDoesNotSt
 			if pv.Rooms != 4 || pv.Guests != 8 || len(pv.Short) != 1 || pv.Short[0].ItemCode != "SOAP" || !pv.Short[0].Short.Equal(dec("1")) {
 				t.Fatalf("preview: rooms %d guests %d short %+v", pv.Rooms, pv.Guests, pv.Short)
 			}
-			if pv.Invalid == nil || pv.Types == nil || pv.Lines == nil {
-				t.Fatalf("the lists of the preview are lists in the JSON, never null: invalid %v types %v lines %v", pv.Invalid, pv.Types, pv.Lines)
+			if pv.Invalid == nil || pv.Causes == nil || pv.Types == nil || pv.Lines == nil {
+				t.Fatalf("the lists of the preview are lists in the JSON, never null: invalid %v causes %v types %v lines %v", pv.Invalid, pv.Causes, pv.Types, pv.Lines)
 			}
 			day, _ := a.Tenancy.CurrentBusinessDay(a.admin, a.propID)
 			b, w, err := a.svc.NightAuditStock(a.admin, a.tenantID, a.propID, day.BusinessDate)
@@ -313,6 +314,24 @@ func TestAPlanThatCannotRunIsRefusedWhenSavedAndABlockerWhenItBecomesInvalid(t *
 	must(t, err)
 	if !hasFinding(b, "AMENITY_PLAN_INVALID") {
 		t.Fatalf("blockers: %v", b)
+	}
+	// the preview sends each cause with its code (causes), beside its sentence (invalid), in the same order, so the screen says it in its language
+	pv, err := a.svc.AmenityPreview(a.admin, a.propID)
+	must(t, err)
+	js, err := json.Marshal(pv)
+	must(t, err)
+	var sent struct {
+		Invalid []string `json:"invalid"`
+		Causes  []struct {
+			Code    string `json:"code"`
+			Item    string `json:"item"`
+			Rule    string `json:"rule"`
+			Message string `json:"message"`
+		} `json:"causes"`
+	}
+	must(t, json.Unmarshal(js, &sent))
+	if len(sent.Causes) != 1 || len(sent.Invalid) != 1 || sent.Causes[0].Code != "WAREHOUSE_INACTIVE" || sent.Causes[0].Message != sent.Invalid[0] {
+		t.Fatalf("causes: %s", js)
 	}
 	wantCode(t, a.closeDay(), "AMENITY_PLAN_INVALID")
 	if a.Count(t, `SELECT count(*) FROM inv_amenity_runs`) != 0 {

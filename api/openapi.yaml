@@ -27049,8 +27049,20 @@ components:
         held: { oneOf: [{ $ref: "#/components/schemas/InventoryHeldDocument" }, { type: "null" }] }
         held_by_count: { type: [string, "null"] }
         invalid: { type: array, items: { type: string } }
+        causes:
+          type: array
+          items: { $ref: "#/components/schemas/InventoryAmenityCause" }
+          description: Each sentence of `invalid` as a code, in the same order.
         types: { type: array, items: { $ref: "#/components/schemas/InventoryAmenityRunType" } }
         lines: { type: array, items: { $ref: "#/components/schemas/InventoryAmenityRunLine" } }
+    InventoryAmenityCause:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, enum: [NO_WAREHOUSE_OR_ACCOUNT, WAREHOUSE_INACTIVE, ACCOUNT_RULE, ITEM_INACTIVE] }
+        item: { type: string, description: The code of the item, for ITEM_INACTIVE. }
+        rule: { type: string, description: "For ACCOUNT_RULE, the code the account and department rule refused with: ACCOUNT_NOT_FOUND, WRONG_ACCOUNT_TYPE, DEPARTMENT_NOT_ALLOWED or DEPARTMENT_REQUIRED." }
+        message: { type: string, description: The sentence of the server, the same as in `invalid`. }
     InventoryAmenityRunBrief:
       type: object
       required: [business_date, iss_number, rooms, guests, comp_rooms, house_use_rooms, total_value, status, plan_version, held_lines]

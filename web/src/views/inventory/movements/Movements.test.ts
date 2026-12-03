@@ -312,6 +312,33 @@ describe('the amenities', () => {
       { room_type_id: 12, item_id: 2, unit_id: 20, qty: '2', basis: 'PER_GUEST' },
     ])
   })
+
+  // D2b #8 (_laporan 185): each cause of a plan that cannot run comes with its code (causes), so the box Tonight says it in the language of the page
+  it('says why the plan cannot run tonight in the language of the page', async () => {
+    await setLocale('id')
+    try {
+      GET = vi.fn(async (path: string) => {
+        if (path.endsWith('/amenities/plan')) return { data: null }
+        if (path.endsWith('/amenities/preview')) {
+          return { data: { business_date: '2026-09-30', enabled: true, rooms: 4, guests: 8, comp_rooms: 0, house_use_rooms: 0, value: '0', short: [], held: null, held_by_count: null, types: [], lines: [],
+            invalid: ['the warehouse of the plan is switched off', 'the department is required', 'the item SOAP is switched off', 'a new cause'],
+            causes: [{ code: 'WAREHOUSE_INACTIVE', message: 'the warehouse of the plan is switched off' }, { code: 'ACCOUNT_RULE', rule: 'DEPARTMENT_REQUIRED', message: 'the department is required' },
+              { code: 'ITEM_INACTIVE', item: 'SOAP', message: 'the item SOAP is switched off' }, { code: 'NEW_CAUSE', message: 'a new cause' }] } }
+        }
+        if (path.endsWith('/amenities/runs')) return { data: { data: [] } }
+        return reply(path)
+      })
+      await setup(AmenitiesPlanView, ['inventory.view', 'inventory.manage'], '/inventory/amenities')
+      const text = body('[data-testid=preview-invalid]').text()
+      expect(text).toContain('Gudang paket dinonaktifkan.')
+      expect(text).toContain('Akun biaya paket membutuhkan departemen: pilih departemennya.')
+      expect(text).toContain('Barang SOAP dinonaktifkan.')
+      expect(text).toContain('a new cause') // a code without a text keeps the sentence of the server
+      expect(text).not.toContain('switched off')
+    } finally {
+      await setLocale('en')
+    }
+  })
 })
 
 describe('the texts of the movements', () => {
