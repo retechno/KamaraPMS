@@ -30,6 +30,12 @@ const accounts = [
   { id: 1, code: '1110', name: 'Cash on hand', account_type: 'ASSET', is_postable: true, is_active: true },
   { id: 2, code: '4110', name: 'Room revenue', account_type: 'REVENUE', is_postable: true, is_active: true },
   { id: 3, code: '1100', name: 'Cash header', account_type: 'ASSET', is_postable: false, is_active: true },
+  { id: 4, code: '1210', name: 'Guest ledger', account_type: 'ASSET', is_postable: true, is_active: true },
+]
+// The system accounts: the guest ledger is a control account that only the day close posts to; cash is not.
+const accountMap = [
+  { map_key: 'CASH', meaning: 'Cash payments', account_id: 1, account_code: '1110', account_name: 'Cash on hand', account_type: 'ASSET' },
+  { map_key: 'GUEST_LEDGER', meaning: 'What in-house guests owe', account_id: 4, account_code: '1210', account_name: 'Guest ledger', account_type: 'ASSET' },
 ]
 
 function mountView(permissions = ['accounting.view', 'accounting.post', 'accounting.close']) {
@@ -40,6 +46,7 @@ function mountView(permissions = ['accounting.view', 'accounting.post', 'account
   GET = vi.fn(async (path: string) => {
     if (path.endsWith('/journals/{id}')) return { data: journal({ lines }) }
     if (path.endsWith('/journals')) return { data: { data: list } }
+    if (path.endsWith('/account-map')) return { data: { data: accountMap } }
     return { data: { data: accounts } }
   })
   POST = vi.fn().mockResolvedValue({ data: journal({ id: 4, journal_number: 'JV000004' }) })
@@ -92,6 +99,50 @@ describe('JournalsView', () => {
     expect(w.get('[data-testid=ledger-link-2]').attributes('href')).toBe('/accounting/ledger?account=2&from=2026-09-01&to=2026-09-30')
     await w.get('[data-testid=journal-JV000001]').trigger('click')
     expect(w.find('[data-testid=journal-detail]').exists()).toBe(false)
+  })
+
+  it('shows the amounts of an opened journal with the separators of the language, and the dates in its text as dates', async () => {
+    const w = mountView()
+    GET = vi.fn(async (path: string) => {
+      if (path.endsWith('/journals/{id}')) return { data: journal({ lines: [{ ...lines[0], debit: '500000', description: 'Charges 2026-09-30' }, { ...lines[1], credit: '500000' }] }) }
+      if (path.endsWith('/journals')) return { data: { data: list } }
+      return { data: { data: accounts } }
+    })
+    await flushPromises()
+    await w.get('[data-testid=journal-JV000001]').trigger('click')
+    await flushPromises()
+    const detail = w.get('[data-testid=journal-detail]').text()
+    expect(detail).toContain('500,000')
+    expect(detail).not.toContain('500000')
+    expect(detail).toContain('Charges 30 Sep 2026')
+  })
+
+  it('names every journal type the server writes, in English and Indonesian', async () => {
+    const w = mountView()
+    await flushPromises()
+    const types = () => w.findAll('select[name=type] option').map((o) => o.text())
+    expect(types()).toEqual(['All', 'Day close', 'Manual', 'Reversal', 'Year-end closing', 'Payables', 'Bank', 'Tax', 'Receivables', 'Cashier', 'Fixed assets'])
+    try {
+      await setLocale('id')
+      expect(types().slice(-3)).toEqual(['Piutang perusahaan', 'Kasir', 'Aset tetap'])
+      expect(types().join(' ')).not.toContain('journals.')
+    } finally {
+      await setLocale('en')
+    }
+  })
+
+  it('does not offer the control accounts of the system in a manual journal', async () => {
+    const w = mountView()
+    await flushPromises()
+    await w.get('[data-testid=new-journal]').trigger('click')
+    const offered = w.findAll('select[name=account_0] option').map((o) => o.text())
+    expect(offered).toContain('1110 · Cash on hand') // a system account, but not a control account
+    expect(offered).not.toContain('1210 · Guest ledger')
+    expect(GET.mock.calls.some((c) => String(c[0]).endsWith('/account-map'))).toBe(true)
+    const viewer = mountView(['accounting.view'])
+    await flushPromises()
+    expect(viewer.find('[data-testid=new-journal]').exists()).toBe(false)
+    expect(GET.mock.calls.some((c) => String(c[0]).endsWith('/account-map'))).toBe(false) // nothing to post, no map to read
   })
 
   it('filters on the server', async () => {

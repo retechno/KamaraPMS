@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import GuestDetailView from './GuestDetailView.vue'
 
 let GET = vi.fn()
@@ -10,7 +11,7 @@ vi.mock('@/api/client', () => ({ api: { GET: (...a: unknown[]) => GET(...a), PAT
 
 const guest = { id: 4, code: 'GST000004', first_name: 'Siti', last_name: 'Nurhaliza', email: 'siti@mail.com', city: 'Ubud', can_edit: true }
 const item = {
-  type: 'STAY', id: 1, number: 'STY000001', role: 'primary', status: 'CHECKED_OUT', property_id: 7, property_code: 'BALI',
+  type: 'STAY', id: 1, number: 'STY000001', role: 'PRIMARY', status: 'CHECKED_OUT', property_id: 7, property_code: 'BALI',
   property_name: 'Bali', arrival_date: '2026-09-28', departure_date: '2026-10-01',
 }
 
@@ -59,6 +60,29 @@ describe('GuestDetailView', () => {
     expect(w.find('[data-testid=read-only]').exists()).toBe(true)
     expect(w.get('input[name=last_name]').attributes('disabled')).toBeDefined()
     expect(w.find('button[type=submit]').exists()).toBe(false)
+    // the permission is named in words, not as its code
+    expect(w.get('[data-testid=read-only]').text()).toContain('"Create and edit guest profiles"')
+    expect(w.get('[data-testid=read-only]').text()).not.toContain('guest.write')
+  })
+
+  it('shows the role and the status of each entry in words, in Indonesian too', async () => {
+    setLocale('id')
+    try {
+      const reservation = { ...item, type: 'RESERVATION', id: 2, number: 'RES000002', role: 'BOOKER', status: 'CONFIRMED' }
+      const open = { ...item, id: 3, number: 'STY000003', role: 'ACCOMPANYING', status: 'OPEN' }
+      const w = mountView({ history: { data: [item, reservation, open] } })
+      await flushPromises()
+      const rows = w.get('tbody').findAll('tr').map((r) => r.text())
+      expect(rows[0]).toContain('Tamu utama')
+      expect(rows[0]).toContain('Sudah check-out')
+      expect(rows[1]).toContain('Pemesan')
+      expect(rows[1]).toContain('Terkonfirmasi')
+      expect(rows[2]).toContain('Tamu pendamping')
+      expect(rows[2]).toContain('Menginap') // an open stay is a guest in the house, not "Terbuka"
+      expect(rows.join(' ')).not.toMatch(/CHECKED_OUT|CONFIRMED|BOOKER|primary/)
+    } finally {
+      setLocale('en')
+    }
   })
 
   it('reports an invisible guest as not found', async () => {

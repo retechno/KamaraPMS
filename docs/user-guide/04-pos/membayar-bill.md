@@ -45,6 +45,7 @@
 - **Menggabung bill:** klik **Gabung**, pilih bill tujuan di outlet yang sama, lalu klik **Gabung**. Bill yang lama berstatus **Digabung**. Bill yang sudah dibayar sebagian tidak bisa digabung.
 - **Ditagihkan ke kamar** dan **ke perusahaan** juga dilakukan di jendela ini. Lihat [Bebankan ke kamar](bebankan-ke-kamar.md). **+ Perusahaan** hanya muncul kalau outlet boleh menagih perusahaan dan perusahaannya mengizinkan.
 - **Cetak ulang struk** membutuhkan alasan. Salinannya bertanda COPY, dan alasannya tercatat di jejak audit.
+- **Cetak ke printer struk** hanya untuk peran yang boleh menerima pembayaran di outlet. Pelayan tanpa izin itu tidak melihat **Cetak** di outlet yang punya printer struk, tetapi tetap bisa memakai **Cetak lewat browser**.
 - **Membuka laci tanpa penjualan:** di denah meja, klik **Buka laci** dan isi **Alasan**. Kejadian ini tercatat di laporan outlet.
 - **Bill yang sudah lunas** hanya bisa dikoreksi dengan **Buka kembali**, yang butuh persetujuan. Lihat [Void, diskon, dan komplimen](void-diskon-komplimen.md).
 

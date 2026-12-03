@@ -56,7 +56,7 @@
 - **"Transfer sudah masuk invoice: buat nota kredit terhadap invoicenya."**: pemindahan itu sudah diinvoice.
 - **"Invoice ini punya faktur pajak: void dulu; …"**: batalkan faktur pajaknya dulu, buat nota kredit, lalu terbitkan faktur pengganti.
 - **Klik Batal di jendela persetujuan** membuang seluruh formulir. Anda harus mengisinya lagi.
-- **Kesalahan per baris** (akun atau nilai) hanya tampil sebagai satu pesan di bawah tabel, dan sebagian dalam bahasa Inggris.
+- **Kesalahan per baris** (akun, departemen, atau nilai) tampil di bawah isian baris itu, misalnya "Pilih akun pendapatan: nota kredit mengurangi pendapatan.". Akun **Dibebankan ke** penghapusan piutang harus akun beban atau akun penyisihan piutang (1240).
 - **Penghapusan piutang** tidak punya PDF.
 - **Akun potongan** dan **Dibebankan ke** hanya tampil sebagai pilihan akun untuk peran yang boleh melihat akuntansi. Peran lain melihat kotak angka.
 

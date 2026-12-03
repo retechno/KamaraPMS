@@ -52,12 +52,11 @@
 
 ## Perlu diperhatikan
 
-- **Aset yang salah dibuat** bisa dibatalkan selama belum pernah disusutkan atau diubah. Buka asetnya, klik **Batalkan aset**, isi alasan, lalu klik **Batalkan aset**. Barisnya kembali ke daftar tunggu. Pembatalan tidak bisa diurungkan.
+- **Aset yang salah dibuat** bisa dibatalkan selama belum pernah disusutkan atau diubah dan pelepasannya tidak sedang menunggu persetujuan. Tombol **Batalkan aset** hanya tampil pada aset seperti itu. Buka asetnya, klik **Batalkan aset**, isi alasan, lalu klik **Batalkan aset**. Barisnya kembali ke daftar tunggu. Pembatalan tidak bisa diurungkan.
 - **Biaya di bawah batas kapitalisasi** hanya diberi peringatan, tidak diblokir. Batasnya diatur di **Aset tetap → Pengaturan aset**. Lihat [Pengaturan aset](pengaturan-aset.md).
 - **Ekspor CSV** mengunduh register yang tampil. **Cetak label QR** mencetak label aset yang dicentang. Lihat [Opname aset dan label QR](opname-aset-dan-label-qr.md).
 - **Pilihan Mulai disusutkan** mengikuti **Mulai penyusutan (bawaan)** di [Pengaturan aset](pengaturan-aset.md). Mengubahnya di jendela **Jadikan aset** hanya berlaku untuk aset yang sedang dibuat. Selama aset belum disusutkan, pilihan ini masih bisa diubah lewat **Ubah data**.
-- **Catatan di bawah daftar tunggu** masih berbunyi "Menambah nilai pada aset yang sudah ada menyusul di rilis berikutnya.". Tombol **Tambah ke aset** sebenarnya sudah bisa dipakai.
-- **Riwayat register** di halaman aset menulis setiap perubahan dengan nilai lama dan barunya, misalnya "Umur diubah: 96 bulan → 120 bulan", "Metode diubah: Garis lurus → Saldo menurun ×2", atau "Kategori diganti: FFE → BLDG". Penambahan nilai menulis jumlah yang ditambahkan. Siapa yang mengubahnya dan kapan tercatat juga di [Jejak audit](../12-laporan/jejak-audit.md).
+- **Riwayat register** di halaman aset menulis setiap perubahan dengan nilai lama dan barunya, misalnya "Umur diubah: 96 bulan → 120 bulan", "Metode diubah: Garis lurus → Saldo menurun ×2", atau "Kategori diganti: Aset dalam pembangunan → Bangunan" (nama kategorinya, bukan kodenya). Penambahan nilai menulis jumlah yang ditambahkan. Siapa yang mengubahnya dan kapan tercatat juga di [Jejak audit](../12-laporan/jejak-audit.md).
 
 ## Terkait
 

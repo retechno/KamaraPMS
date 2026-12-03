@@ -44,7 +44,8 @@ describe('ShiftRequiredNotice', () => {
   it('warns before posting when the cash has no shift to go on, and offers to open one in place', async () => {
     const w = await mountNotice('CASH')
     expect(w.get('[data-testid=shift-required]').text()).toContain('Cash needs an open shift.')
-    expect((w.get('input[name=shift_float]').element as HTMLInputElement).value).toBe('200000')
+    expect((w.get('input[name=shift_float]').element as HTMLInputElement).value).toBe('200,000') // grouped, as money
+    expect(w.get('input[name=shift_drawer]').attributes('placeholder')).toBe('Main drawer')
     expect(w.find('[data-testid=shift-open]').exists()).toBe(true)
   })
 
@@ -75,7 +76,7 @@ describe('ShiftRequiredNotice', () => {
     await flushPromises()
     expect(w.get('[data-testid=shift-drawer-busy]').text()).toBe('Drawer MAIN is held by Admin Demo (shift SH000007). Ask them to close it, or open MAIN-2 instead.')
     expect((w.get('input[name=shift_drawer]').element as HTMLInputElement).value).toBe('MAIN-2')
-    expect((w.get('input[name=shift_float]').element as HTMLInputElement).value).toBe('75000')
+    expect((w.get('input[name=shift_float]').element as HTMLInputElement).value).toBe('75,000')
     expect(w.emitted('opened')).toBeUndefined()
   })
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '@/api/client'
@@ -19,6 +20,7 @@ import { t } from '@/i18n'
 import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { listAccounts } from '@/views/accounting/accountApi'
 import { fromMilli, toMilli } from '@/views/accounting/accountMeta'
 
@@ -70,6 +72,18 @@ const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const sid = computed(() => Number(props.id))
 const isOpen = computed(() => statement.value?.status === 'OPEN')
+const journalLine = (i: number) => t('fieldPath.journalLine', { n: i + 1 })
+const fieldLabels = computed(() => ({
+  allocations: journalLine, journal_line_ids: journalLine, statement_line_id: t('reconcile.statementLines'), amount: t('reconcile.amount'),
+  account_id: t('reconcile.account'), department_id: t('departments.field'), description: t('reconcile.description'), fee_account_id: t('reconcile.commissionAccount'),
+  vat_amount: t('reconcile.finalVat'), account_key: t('reconcile.paymentsOf'), reason: t('reconcile.reopenReason'),
+}))
+/**
+ * The latest reconciled statement of the bank account (the list is newest first): only that one can be reopened
+ * (internal/bankrec/matching.go:330-336, STATEMENT_NOT_LATEST). Undefined while unknown: the button stays.
+ */
+const latestReconciled = ref<number | undefined>(undefined)
+const reopenable = computed(() => statement.value?.status === 'RECONCILED' && (latestReconciled.value === undefined || latestReconciled.value === statement.value.id))
 const editable = computed(() => isOpen.value && can('bank.reconcile'))
 const pickedTotal = computed(() => {
   let sum = 0n
@@ -103,6 +117,7 @@ async function load(): Promise<void> {
   try {
     const { data } = await api.GET('/api/v1/properties/{propertyId}/bank/statements/{id}', { params: base() })
     statement.value = data ?? null
+    void loadLatest(propertyId)
     const res = await api.GET('/api/v1/properties/{propertyId}/bank/statements/{id}/uncleared', { params: base() })
     uncleared.value = res.data?.data ?? []
     picked.value = picked.value.filter((p) => uncleared.value.some((u) => u.journal_line_id === p))
@@ -112,6 +127,19 @@ async function load(): Promise<void> {
     error.value = e instanceof ApiError ? e : null
   } finally {
     loaded.value = true
+  }
+}
+
+/** Which statement of the account is the latest reconciled one, for Reopen. */
+async function loadLatest(propertyId: number): Promise<void> {
+  const st = statement.value
+  latestReconciled.value = undefined
+  if (!st || st.status !== 'RECONCILED' || !can('bank.reconcile')) return
+  try {
+    const { data } = await api.GET('/api/v1/properties/{propertyId}/bank/statements', { params: { path: { propertyId }, query: { bank_account_id: st.bank_account_id, status: 'RECONCILED' } } })
+    latestReconciled.value = data?.data?.[0]?.id
+  } catch {
+    latestReconciled.value = undefined // unknown: the server still answers STATEMENT_NOT_LATEST
   }
 }
 
@@ -302,15 +330,15 @@ watch([() => pid.value, sid], () => {
 </script>
 
 <template>
-  <PageHeader :title="t('reconcile.title', { statement: statement ? `${statement.bank_name}: ${statement.period_from} – ${statement.period_to}` : t('reconcile.aStatement') })">
+  <PageHeader :title="t('reconcile.title', { statement: statement ? `${statement.bank_name}: ${$date(statement.period_from)} – ${$date(statement.period_to)}` : t('reconcile.aStatement') })">
     <template #actions><Button as-child variant="outline" size="sm"><RouterLink to="/bank/statements">{{ t('reconcile.all') }}</RouterLink></Button></template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="reconcile-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 4)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('reconcile.noAccess', { permission: 'bank.view' }) }}</p>
+  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('reconcile.noAccess', { permission: permissionName('bank.view') }) }}</p>
   <template v-else-if="statement">
     <Card class="mb-4" data-testid="summary">
       <CardContent class="pt-4">
@@ -322,7 +350,7 @@ watch([() => pid.value, sid], () => {
           <div><dt class="text-xs text-muted-foreground">{{ t('reconcile.book') }}</dt><dd class="m-0 font-semibold" data-testid="book">{{ $money(statement.summary.book_balance) }}</dd></div>
           <div><dt class="text-xs text-muted-foreground">{{ t('reconcile.difference') }}</dt><dd :class="['m-0 font-semibold', Number(statement.summary.difference) !== 0 && 'text-destructive']" data-testid="difference">{{ $money(statement.summary.difference) }}</dd></div>
         </dl>
-        <p v-if="statement.status === 'RECONCILED'" class="notice mt-3" data-testid="reconciled">{{ statement.reconciled_at ? t('reconcile.reconciledOn', { date: statement.reconciled_at.slice(0, 10) }) : t('reconcile.reconciledNoDate') }}</p>
+        <p v-if="statement.status === 'RECONCILED'" class="notice mt-3" data-testid="reconciled">{{ statement.reconciled_at ? t('reconcile.reconciledOn', { date: $dateTime(statement.reconciled_at) }) : t('reconcile.reconciledNoDate') }}</p>
         <ul v-else-if="statement.summary.blockers.length" class="mb-0 mt-3 text-destructive" data-testid="blockers">
           <li v-for="b in statement.summary.blockers" :key="b">{{ b }}</li>
         </ul>
@@ -330,7 +358,8 @@ watch([() => pid.value, sid], () => {
         <div class="mt-4 flex flex-wrap justify-end gap-2">
           <Button v-if="editable" type="button" variant="outline" :disabled="busy" data-testid="auto-match" @click="autoMatch">{{ t('reconcile.autoMatch') }}</Button>
           <Button v-if="editable" type="button" :disabled="busy || !statement.summary.can_reconcile" data-testid="reconcile" @click="reconcile">{{ t('reconcile.reconcile') }}</Button>
-          <Button v-if="statement.status === 'RECONCILED' && can('bank.reconcile')" type="button" variant="outline" data-testid="reopen" @click="reopening = { reason: '', asking: false }">{{ t('reconcile.reopen') }}</Button>
+          <Button v-if="reopenable && can('bank.reconcile')" type="button" variant="outline" data-testid="reopen" @click="reopening = { reason: '', asking: false }">{{ t('reconcile.reopen') }}</Button>
+          <small v-else-if="statement.status === 'RECONCILED' && can('bank.reconcile')" class="self-center text-xs text-muted-foreground" data-testid="reopen-not-latest">{{ t('reconcile.reopenNotLatest') }}</small>
         </div>
       </CardContent>
     </Card>
@@ -445,7 +474,7 @@ watch([() => pid.value, sid], () => {
       <Card>
         <CardHeader><CardTitle>{{ t('reconcile.unclearedTitle') }}</CardTitle></CardHeader>
         <CardContent>
-          <p v-if="!uncleared.length" class="m-0 text-sm text-muted-foreground" data-testid="no-uncleared">{{ t('reconcile.allCleared', { date: statement.period_to }) }}</p>
+          <p v-if="!uncleared.length" class="m-0 text-sm text-muted-foreground" data-testid="no-uncleared">{{ t('reconcile.allCleared', { date: $date(statement.period_to) }) }}</p>
           <DataTable v-else :columns="unclearedColumns" :rows="uncleared" row-key="journal_line_id" :row-test-id="(u) => `uncleared-${u.journal_line_id}`" :caption="t('reconcile.unclearedTitle')" data-testid="uncleared">
             <template #cell-pick="{ row }"><Checkbox v-model="picked" :value="row.journal_line_id" :aria-label="t('reconcile.pickRow')" /></template>
             <template #cell-remaining="{ row }">{{ $money(row.remaining) }}<small v-if="row.cleared !== '0'" class="text-muted-foreground">{{ ` ${t('reconcile.ofAmount', { amount: $money(row.amount) })}` }}</small></template>

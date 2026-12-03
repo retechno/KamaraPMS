@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import RateGridView from './RateGridView.vue'
@@ -44,7 +45,8 @@ function mountGrid(permissions: string[] = ['rate.manage']) {
 }
 
 describe('RateGridView', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn()
     PUT = vi.fn()
   })
@@ -123,6 +125,17 @@ describe('RateGridView', () => {
     await w.find('[data-testid=week-next]').trigger('click') // Week →
     await flushPromises()
     expect(GET.mock.calls.at(-1)?.[1]).toMatchObject({ params: { query: { from: '2026-10-08', to: '2026-10-22' } } })
+  })
+
+  it('heads the columns with the date in the language of the page, and names the move "7 hari"', async () => {
+    await setLocale('id')
+    const w = mountGrid()
+    await flushPromises()
+    const heads = w.findAll('[data-testid=grid] thead th').map((th) => th.text())
+    expect(heads.join(' ')).toContain('1 Okt')
+    expect(heads.join(' ')).not.toContain('01/10')
+    expect(w.get('[data-testid=week-next]').text()).toContain('7 hari')
+    expect(w.get('[data-testid=week-prev]').text()).toContain('7 hari')
   })
 
   it('is read-only without rate.manage and explains when there are no plans', async () => {

@@ -18,8 +18,9 @@ import { guardForm } from '@/utils/forms'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useAssetAccess } from '@/composables/useAssetAccess'
 import { toast } from '@/composables/useToast'
-import { t } from '@/i18n'
+import { i18n, t } from '@/i18n'
 import { formatDate, formatMoney } from '@/utils/format'
+import { trimDecimal } from './fiscalGroup'
 
 /**
  * Categories with their accounts, the settings of the property, the locations, the fiscal rates and the check of the register (docs/architecture/37-fixed-assets.md 4.1, 9; mockup 58).
@@ -230,10 +231,13 @@ async function ensureLocation(): Promise<void> {
   }
 }
 
+/** The name of a month of the year (1 is January) in the language of the page. */
+const monthName = (m: number): string => new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString(i18n.global.locale.value, { month: 'long', timeZone: 'UTC' })
+
 // fiscal rates
 const rates = reactive<Record<string, { life_years: string; sl_rate: string; db_rate: string }>>({})
 watch(fiscal, (list) => {
-  for (const g of list) rates[g.code] = { life_years: String(g.life_years), sl_rate: g.sl_rate, db_rate: g.db_rate ?? '' }
+  for (const g of list) rates[g.code] = { life_years: String(g.life_years), sl_rate: trimDecimal(g.sl_rate), db_rate: trimDecimal(g.db_rate) }
 }, { immediate: true })
 async function saveRate(g: AssetFiscalGroup): Promise<void> {
   const propertyId = pid.value
@@ -308,7 +312,7 @@ watch([ensureKind, canSetup], loadEnsure, { immediate: true })
             <template #default="{ id }">
               <NativeSelect :id="id" v-model.number="sForm.tax_year_start_month" name="tax_year_start_month" :disabled="!canSetup">
                 <option :value="0">{{ t('assets.settings.taxYearBooks') }}</option>
-                <option v-for="m in 12" :key="m" :value="m">{{ m }}</option>
+                <option v-for="m in 12" :key="m" :value="m">{{ monthName(m) }}</option>
               </NativeSelect>
             </template>
           </FormField>
@@ -340,8 +344,8 @@ watch([ensureKind, canSetup], loadEnsure, { immediate: true })
       <div v-for="g in fiscal" :key="g.code" class="flex flex-wrap items-end gap-2" :data-testid="`fiscal-${g.code}`">
         <b class="w-44 pb-2 text-sm font-medium">{{ t(`assets.fiscalGroup.${g.code}`) }}</b>
         <FormField :label="t('assets.settings.lifeYears')"><template #default="{ id }"><Input :id="id" v-model="rates[g.code]!.life_years" class="w-24" :disabled="!canSetup" /></template></FormField>
-        <FormField :label="t('assets.settings.slRate')"><template #default="{ id }"><Input :id="id" v-model="rates[g.code]!.sl_rate" class="w-24" :disabled="!canSetup" /></template></FormField>
-        <FormField :label="t('assets.settings.dbRate')"><template #default="{ id }"><Input :id="id" v-model="rates[g.code]!.db_rate" class="w-24" :disabled="!canSetup" /></template></FormField>
+        <FormField :label="t('assets.settings.slRate')"><template #default="{ id }"><Input :id="id" v-model="rates[g.code]!.sl_rate" class="w-24" inputmode="decimal" :disabled="!canSetup" /></template></FormField>
+        <FormField :label="t('assets.settings.dbRate')"><template #default="{ id }"><Input :id="id" v-model="rates[g.code]!.db_rate" class="w-24" inputmode="decimal" :disabled="!canSetup" /></template></FormField>
         <Button v-if="canSetup" size="sm" variant="outline" :disabled="busy" :data-testid="`fiscal-save-${g.code}`" @click="saveRate(g)">{{ t('common.save') }}</Button>
       </div>
     </Card>

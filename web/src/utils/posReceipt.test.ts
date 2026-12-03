@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { setLocale, t } from '@/i18n'
 import { receiptHtml } from './posReceipt'
 
 const tr = (key: string, params?: Record<string, unknown>): string => (params ? `${key} ${JSON.stringify(params)}` : key)
@@ -35,5 +36,14 @@ describe('the receipt', () => {
 
   it('asks for a signature when the bill is charged to a room', () => {
     expect(receiptHtml(bill({ room_charges: [{ id: 1, amount: '1', returned_at: null }] }) as never, tr)).toContain('posBill.signRoom')
+  })
+
+  it('names a complimentary payment in the language of the page, never by its key', async () => {
+    const comp = bill({ status: 'CLOSED', payments: [{ method: 'COMP', amount: '121000', status: 'POSTED' }] }) as never
+    await setLocale('id')
+    expect(receiptHtml(comp, t)).toContain('<td>Komplimen</td>')
+    await setLocale('en')
+    expect(receiptHtml(comp, t)).toContain('<td>Complimentary</td>')
+    expect(receiptHtml(comp, t)).not.toContain('posPay.method_COMP')
   })
 })

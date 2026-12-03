@@ -54,8 +54,8 @@
 
   Klik **Lihat langganan** untuk membuka halaman ini. Banner masa percobaan bisa disembunyikan sampai besok dengan **Jangan hari ini**; banner lainnya tetap tampil.
 - **"Batas paket tercapai: paket mengizinkan {limit}, dan {used} sedang dipakai."** muncul saat menambah atau mengaktifkan kembali properti, kamar, atau pengguna di atas batas. Nonaktifkan yang tidak dipakai lagi, atau minta paket yang lebih besar.
-- **Kalau Sistem menunjukkan masalah**, kalimat merah di bawahnya memuat kode dan nomor permintaan. Catat atau foto kalimat itu, lalu hubungi tim dukungan KamaraPMS (lihat [Bantuan dan kontak](../README.md#bantuan-dan-kontak)).
-- **Jam "Terakhir diperiksa"** mengikuti format bahasa browser, bukan bahasa KamaraPMS.
+- **Kalau Sistem menunjukkan masalah**, kalimat merah di bawahnya menjelaskannya, misalnya "Database tidak dapat dijangkau.". Kode dan nomor permintaannya ada di bawah **Rincian teknis** (klik untuk membuka). Catat atau foto keduanya, lalu hubungi tim dukungan KamaraPMS (lihat [Bantuan dan kontak](../README.md#bantuan-dan-kontak)).
+- **Jam "Terakhir diperiksa"** ditulis seperti jam lain di KamaraPMS, misalnya `14:05`, menurut zona waktu properti.
 
 ## Terkait
 

@@ -17,6 +17,7 @@ import { toast } from '@/composables/useToast'
 import { t } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
 import { formatDate, formatMoney, formatMonth } from '@/utils/format'
+import { notEligibleText } from './assetRules'
 import { monthlyStraightLine, splitCost } from './split'
 
 /** Make one or more assets of a journal line (docs/architecture/37-fixed-assets.md 4.2.2 to 4.2.4, mockup 54): no journal is posted, the line already debits the cost account. */
@@ -94,7 +95,7 @@ async function submit(): Promise<void> {
         <DialogDescription data-testid="make-source">
           {{ t(`assets.waiting.source.${line.source}`) }} {{ line.bill_number ?? line.document_number }}<template v-if="line.supplier_name"> · {{ line.supplier_name }}</template> · {{ formatDate(line.journal_date) }} · {{ t('assets.make.account', { account: line.account_code }) }} · {{ t('assets.make.cost', { cost: formatMoney(line.cost) }) }}
         </DialogDescription>
-        <ErrorNotice v-if="error" :error="error" inline />
+        <ErrorNotice v-if="error" :error="error" inline><p v-if="notEligibleText(error)" class="m-0 mt-1 text-sm" data-testid="not-eligible">{{ notEligibleText(error) }}</p></ErrorNotice>
         <div class="grid gap-3 sm:grid-cols-[1fr_8rem]">
           <FormField :label="t('assets.asset.name')" required :error="error?.fieldMessage('name')"><template #default="{ id }"><Input :id="id" v-model="form.name" name="name" maxlength="150" /></template></FormField>
           <FormField :label="t('assets.make.units')" :error="error?.fieldMessage('units')"><template #default="{ id }"><Input :id="id" v-model.number="form.units" name="units" type="number" min="1" max="200" inputmode="numeric" /></template></FormField>

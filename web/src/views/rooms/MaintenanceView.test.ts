@@ -176,6 +176,8 @@ describe('MaintenanceView', () => {
     const none = await mountView([])
     await flushPromises()
     expect(none.find('[data-testid=no-access]').exists()).toBe(true)
+    expect(none.get('[data-testid=no-access]').text()).toContain('"Report maintenance problems and see the requests"') // the permission in words, not maintenance.report
+    expect(none.get('[data-testid=no-access]').text()).not.toContain('maintenance.report')
   })
 
   it('shows priority and status as badges and the category in words', async () => {

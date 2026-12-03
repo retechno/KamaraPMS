@@ -10,8 +10,10 @@ import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
 import { formatBusinessDate } from '@/utils/dates'
+import { permissionName } from '@/utils/permissions'
+import { statusText } from '@/utils/status'
 
 const props = defineProps<{ id: string }>()
 
@@ -33,6 +35,9 @@ const columns = computed<Column<GuestHistoryItem>[]>(() => [
   { key: 'dates', label: t('guest.dates') },
   { key: 'status', label: t('setup.status') },
 ])
+
+// A role has its words; one the server adds later is shown as it comes until it gets them.
+const roleText = (role: string): string => (te(`guest.roles.${role}`) ? t(`guest.roles.${role}` as never) : role)
 
 const guestId = computed(() => Number(props.id))
 const title = computed(() => (guest.value ? [guest.value.first_name, guest.value.last_name].filter(Boolean).join(' ') : t('guest.fallback')))
@@ -99,7 +104,7 @@ onMounted(load)
         <CardHeader><CardTitle>{{ t('guest.profile') }}</CardTitle></CardHeader>
         <CardContent>
           <GuestFields v-model="form" :error="error" :disabled="!guest.can_edit" />
-          <p v-if="!guest.can_edit" class="mb-0 mt-3 text-sm text-muted-foreground" data-testid="read-only">{{ t('guest.readOnly') }}</p>
+          <p v-if="!guest.can_edit" class="mb-0 mt-3 text-sm text-muted-foreground" data-testid="read-only">{{ t('guest.readOnly', { permission: permissionName('guest.write') }) }}</p>
           <div v-else class="mt-4 flex justify-end">
             <Button type="submit" :disabled="saving">{{ t('common.save') }}</Button>
           </div>
@@ -113,7 +118,8 @@ onMounted(load)
         <p v-if="!history.length" class="m-0 text-sm text-muted-foreground" data-testid="no-history">{{ t('guest.noHistory') }}</p>
         <DataTable v-else :columns="columns" :rows="history" :row-key="(h) => `${h.type}-${h.id}`" :caption="t('guest.history')">
           <template #cell-type="{ row }">{{ row.type === 'STAY' ? t('guest.stay') : t('guest.reservation') }}</template>
-          <template #cell-role="{ row }">{{ row.role.toLowerCase() }}</template>
+          <template #cell-role="{ row }">{{ roleText(row.role) }}</template>
+          <template #cell-status="{ row }">{{ statusText(row.type === 'STAY' && row.status === 'OPEN' ? 'IN_HOUSE' : row.status) }}</template>
           <template #cell-dates="{ row }">{{ t('guest.dateRange', { from: formatBusinessDate(row.arrival_date), to: formatBusinessDate(row.departure_date) }) }}</template>
         </DataTable>
         <p v-if="hidden" class="mb-0 mt-3 text-sm text-muted-foreground" data-testid="hidden">

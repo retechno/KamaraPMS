@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { windowDates } from '@/utils/blocks'
 import { addDays } from '@/utils/dates'
+import { formatDateShort } from '@/utils/format'
 
 interface Night {
   date: string
@@ -65,7 +66,7 @@ const metrics = ref<Metric[]>(readMetrics())
 const canRead = computed(() => auth.can('reservation.read', property.currentId))
 const businessDate = computed(() => property.clock?.business_date ?? '')
 const dates = computed(() => (start.value ? windowDates(start.value, days.value) : []))
-const dayLabel = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`
+const dayLabel = (d: string) => formatDateShort(d)
 // A calendar date has one weekday whatever the time zone: read it in UTC, in the language of the page.
 const weekday = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(i18n.global.locale.value, { weekday: 'short', timeZone: 'UTC' })
 const isWeekend = (d: string) => [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay())

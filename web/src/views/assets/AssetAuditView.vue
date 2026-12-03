@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
-import type { AssetAuditDetail, AssetAuditExpected, AssetAuditLine } from '@/api/types'
+import type { AssetAuditDetail, AssetAuditExpected, AssetAuditLine, AssetLocation } from '@/api/types'
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
 import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
@@ -57,11 +57,31 @@ const place = ref('')
 const manual = ref('')
 const scanning = ref(false)
 
-async function scan(code: string, extra: { asset_id?: number; damaged?: boolean; note?: string } = {}): Promise<void> {
+// the places of the property, to name the one whose QR was read (the QR holds FL: and the code of its label)
+const locations = ref<AssetLocation[]>([])
+async function loadLocations(): Promise<void> {
   const propertyId = pid.value
-  if (propertyId === null || !open.value || busy.value) return
+  locations.value = []
+  if (propertyId === null || !canRead.value) return
+  try {
+    const { data } = await api.GET('/api/v1/properties/{propertyId}/assets/locations', { params: { path: { propertyId } } })
+    locations.value = data?.data ?? []
+  } catch {
+    // the place is then shown as it was read
+  }
+}
+watch(pid, loadLocations, { immediate: true })
+/** The name of the place read last; what was read when no place of the property has that label (the server compares the label without case). */
+const placeName = computed(() => {
+  const label = place.value.replace(/^FL:/i, '').trim().toUpperCase()
+  return locations.value.find((l) => l.label_code.toUpperCase() === label)?.name ?? place.value
+})
+
+/** Sends one scan; the error, if any, is returned for the place that asked (the page, or the dialog of a damaged asset). */
+async function send(code: string, extra: { asset_id?: number; damaged?: boolean; note?: string } = {}): Promise<ApiError | null> {
+  const propertyId = pid.value
+  if (propertyId === null || !open.value || busy.value) return null
   busy.value = true
-  error.value = null
   try {
     const { data } = await api.PUT('/api/v1/properties/{propertyId}/assets/audits/{id}/lines', {
       params: { path: { propertyId, id: auditId.value } },
@@ -69,11 +89,16 @@ async function scan(code: string, extra: { asset_id?: number; damaged?: boolean;
     })
     last.value = data?.line ?? null
     await load()
+    return null
   } catch (e) {
-    error.value = e instanceof ApiError ? e : null
+    return e instanceof ApiError ? e : null
   } finally {
     busy.value = false
   }
+}
+async function scan(code: string): Promise<void> {
+  error.value = null
+  error.value = await send(code)
 }
 
 /** What the camera read: the QR of a place sets the place, any other code is an asset. */
@@ -99,17 +124,26 @@ async function typed(): Promise<void> {
   if (!error.value) manual.value = ''
 }
 
-// an asset that is here but broken
+// an asset that is here but broken: the server wants a note that says what is wrong (internal/assets/audit.go ScanAsset, note REQUIRED when damaged)
 const breaking = ref<AssetAuditExpected | null>(null)
 const note = ref('')
+const damageError = ref<ApiError | null>(null)
+function openDamaged(u: AssetAuditExpected): void {
+  breaking.value = u
+  note.value = ''
+  damageError.value = null
+}
 async function markDamaged(): Promise<void> {
   const a = breaking.value
-  if (!a) return
-  await scan('', { asset_id: a.asset_id, damaged: true, note: note.value.trim() || undefined })
-  if (!error.value) {
-    breaking.value = null
-    note.value = ''
+  if (!a || !note.value.trim()) return
+  damageError.value = null
+  const e = await send('', { asset_id: a.asset_id, damaged: true, note: note.value.trim() })
+  if (e) {
+    damageError.value = e
+    return
   }
+  breaking.value = null
+  note.value = ''
 }
 
 // closing
@@ -159,7 +193,7 @@ const progress = computed(() => {
       <template v-if="open && canManage">
         <Card v-if="wholeProperty" class="flex flex-col gap-1 p-3 text-sm" data-testid="audit-place">
           <span class="text-xs text-muted-foreground">{{ t('assets.audit.placeLabel') }}</span>
-          <b>{{ place || t('assets.audit.placeNone') }}</b>
+          <b data-testid="audit-place-name">{{ place ? placeName : t('assets.audit.placeNone') }}</b>
           <span class="text-xs text-muted-foreground">{{ t('assets.audit.placeHint') }}</span>
         </Card>
         <Button class="min-h-11" :variant="scanning ? 'outline' : 'default'" data-testid="audit-camera" @click="scanning = !scanning">{{ scanning ? t('assets.audit.cameraOff') : t('assets.audit.cameraOn') }}</Button>
@@ -191,7 +225,7 @@ const progress = computed(() => {
         <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm">
           <li v-for="u in audit.unscanned" :key="u.asset_id" class="flex flex-wrap items-center gap-2 border-b border-border py-1" :data-testid="`audit-unscanned-${u.number}`">
             <span class="flex-1"><b>{{ u.number }}</b> · {{ u.name }}<span v-if="u.disposal_pending" class="block text-xs text-muted-foreground">{{ t('assets.audit.disposalPending') }}</span></span>
-            <Button v-if="canManage" size="sm" variant="outline" class="min-h-9" :disabled="busy" :data-testid="`audit-damaged-${u.number}`" @click="breaking = u">{{ t('assets.audit.markDamaged') }}</Button>
+            <Button v-if="canManage" size="sm" variant="outline" class="min-h-9" :disabled="busy" :data-testid="`audit-damaged-${u.number}`" @click="openDamaged(u)">{{ t('assets.audit.markDamaged') }}</Button>
           </li>
         </ul>
       </Card>
@@ -209,10 +243,11 @@ const progress = computed(() => {
       <DialogContent>
         <DialogTitle>{{ t('assets.audit.damagedTitle') }}</DialogTitle>
         <DialogDescription>{{ breaking ? `${breaking.number} · ${breaking.name}` : '' }}</DialogDescription>
-        <FormField :label="t('assets.audit.damagedNote')"><template #default="{ id }"><Input :id="id" v-model="note" name="note" maxlength="500" data-testid="audit-damaged-note" /></template></FormField>
+        <ErrorNotice v-if="damageError" :error="damageError" inline data-testid="audit-damaged-error" />
+        <FormField :label="t('assets.audit.damagedNote')" required :error="damageError?.fieldMessage('note')"><template #default="{ id }"><Input :id="id" v-model="note" name="note" maxlength="500" data-testid="audit-damaged-note" /></template></FormField>
         <div class="flex justify-end gap-2">
           <Button variant="outline" @click="breaking = null">{{ t('common.cancel') }}</Button>
-          <Button :disabled="busy" data-testid="audit-damaged-confirm" @click="markDamaged">{{ t('assets.audit.markDamaged') }}</Button>
+          <Button :disabled="busy || !note.trim()" data-testid="audit-damaged-confirm" @click="markDamaged">{{ t('assets.audit.markDamaged') }}</Button>
         </div>
       </DialogContent>
     </Dialog>

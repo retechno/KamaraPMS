@@ -62,7 +62,7 @@ Aturan menulis test baru:
 | AUTH-03 | Belum login | Buka /reservations, lalu login | Diarahkan ke /login?redirect=…; setelah login kembali ke /reservations |
 | AUTH-04 | Resepsionis login | Menu user → Keluar, lalu buka /in-house | Kembali ke /login; sesi tidak berlaku |
 | AUTH-05 | Resepsionis login di /arrivals | Muat ulang halaman | Tetap di /arrivals (sesi dipulihkan lewat refresh cookie) |
-| AUTH-06 | Housekeeping login | Lihat menu, lalu ketik /accounting/journals dan /setup/users | Tidak ada menu Akuntansi atau Setup; halaman jurnal menyatakan butuh `accounting.view`; /setup/users dikembalikan ke / |
+| AUTH-06 | Housekeeping login | Lihat menu, lalu ketik /accounting/journals dan /setup/users | Tidak ada menu Akuntansi atau Setup; halaman jurnal menyatakan butuh izin `accounting.view`, disebut dengan namanya ("Melihat bagan akun, jurnal, buku besar dan laporan keuangan"); /setup/users dikembalikan ke / |
 | AUTH-07 | Token resepsionis | POST night-audit/run lewat API | 403 `PERMISSION_DENIED` |
 | AUTH-08 | Resepsionis login | Lihat menu | Ada Front Office; tidak ada Setup atau Akuntansi |
 | AUTH-09 | Resepsionis login | Menu user → English | `<html lang="en">` |
@@ -148,7 +148,7 @@ Aturan menulis test baru:
 | POS-02 | Tamu in-house, folio dibuka untuk outlet (limit 2 juta) | Takeaway → produk → Kirim → Bayar → Kamar → cari nomor kamar → pilih → pas → Bayar | Bill CLOSED; saldo folio tamu naik |
 | POS-03 | Tamu in-house, folio belum dibuka untuk outlet | Bayar → Kamar → cari | Kamar ditandai terkunci (`open=false`); bill lalu dibayar kartu supaya tidak menahan night audit |
 | POS-04 | — | /pos/report | Total atau keadaan kosong tampil |
-| POS-05 | Tamu in-house dengan folio dibuka untuk outlet (batas 2.000.000); shift kasir admin di laci outlet (KD-01, KD-02) | Bill dibebankan ke kamar → **Buka kembali** + persetujuan → **Kembalikan beban kamar** + alasan + persetujuan → Bayar tunai | Saldo folio tamu kembali seperti semula; batas terpakai 0; bill CLOSED dengan pembayaran CASH |
+| POS-05 | Tamu in-house dengan folio dibuka untuk outlet (batas 2.000.000); shift kasir admin di laci outlet (KD-01, KD-02) | Bill dibebankan ke kamar → **Buka kembali** + persetujuan sendiri (admin memegang `pos.approve`: jendela persetujuan tanpa email dan kata sandi) → **Kembalikan beban kamar** + alasan + persetujuan → Bayar tunai | Saldo folio tamu kembali seperti semula; batas terpakai 0; bill CLOSED dengan pembayaran CASH |
 | POS-RET-01 | Dua tamu in-house dengan folio dibuka untuk outlet; shift kasir admin di laci outlet (KD-26) | Bill dibebankan ke kamar yang salah → tamu itu membayar kartu dan check-out (API) → muat ulang bill: baris **Sudah check-out**, tanpa **Kembalikan beban kamar** → **Kembalikan setelah check-out** (pratinjau REFUND, pembayaran terisi) + alasan + persetujuan → Bayar → Kamar yang benar | Bill OPEN dengan jumlah beban, lalu CLOSED; folio tamu pertama tetap CLOSED dengan saldo 0; saldo folio tamu yang benar naik sebesar beban |
 
 ### 09 Banquet (`09-banquet.spec.ts`)

@@ -20,6 +20,8 @@ import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { listAccounts } from './accountApi'
 import { documentPath, openPdf } from '@/utils/documents'
+import { localizeDates } from '@/utils/format'
+import { permissionName } from '@/utils/permissions'
 import { downloadCsv, money } from './reportApi'
 
 const auth = useAuthStore()
@@ -114,7 +116,7 @@ watch(() => pid.value, () => {
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="report-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accountingBooks.glNoAccess', { permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accountingBooks.glNoAccess', { permission: permissionName('accounting.view') }) }}</p>
   <template v-else>
     <Card class="mb-4">
       <form class="flex flex-wrap items-end gap-x-4 gap-y-6 px-4 pb-8 pt-4" novalidate @submit.prevent="guardForm($event) && load()">
@@ -136,6 +138,7 @@ watch(() => pid.value, () => {
         <p v-if="report.truncated" class="alert" data-testid="truncated">{{ t('accountingBooks.glTruncated') }}</p>
         <p class="mb-2 mt-0 text-sm" data-testid="opening"><span class="text-muted-foreground">{{ t('accountingBooks.opening') }}:</span> <b class="tabular-nums">{{ $money(report.opening_balance) }}</b></p>
         <DataTable :columns="columns" :rows="entries" row-key="idx" :row-test-id="(l) => `entry-${l.idx}`" :caption="t('accountingBooks.glTitle')" data-testid="ledger">
+          <template #cell-description="{ row }">{{ localizeDates(row.description) }}</template>
           <template #cell-debit="{ row }">{{ money(row.debit) }}</template>
           <template #cell-credit="{ row }">{{ money(row.credit) }}</template>
           <template #footer>

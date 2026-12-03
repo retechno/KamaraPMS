@@ -31,7 +31,7 @@
    | Field | Wajib? | Keterangan |
    |---|---|---|
    | Pemesan | Ya, untuk reservasi yang dikonfirmasi | Tamu yang memesan. Tanpa pemesan, reservasi hanya bisa disimpan sebagai draf. |
-   | Sumber | Ya | Dari mana pesanan datang. Pilihan tampil sebagai kode bahasa Inggris: `PHONE` (telepon), `EMAIL` (email), `WALK_IN` (datang langsung), `WEBSITE` (situs web), `OTA` (agen perjalanan online), `AGENT` (agen), `OTHER` (lainnya). |
+   | Sumber | Ya | Dari mana pesanan datang: **Telepon**, **E-mail**, **Walk-in** (datang langsung), **Situs web**, **OTA** (agen perjalanan online), **Agen**, atau **Lainnya**. |
    | Tempat tidur diminta | Tidak | Muncul kalau tipe kamar punya beberapa jenis tempat tidur, misalnya twin atau king. |
    | Catatan | Tidak | Catatan untuk staf, misalnya `Tiba sekitar pukul 20.00, minta kamar tenang`. |
    | Grup / Perusahaan yang ditagih | Tidak | Muncul kalau hotel punya grup atau perusahaan. Lihat bagian Perusahaan dan grup. |

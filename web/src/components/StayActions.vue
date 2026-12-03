@@ -21,6 +21,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { addDays } from '@/utils/dates'
+import { formatDate } from '@/utils/format'
 import { guestLabel } from '@/utils/reservations'
 import { refusalOf, type RestrictionOverrideInput, type RestrictionRefusal } from '@/utils/restrictions'
 import { guardForm } from '@/utils/forms'
@@ -70,6 +71,9 @@ const move = reactive({ typeId: 0, roomId: null as number | null, reason: '', ov
 const selected = computed(() => rooms.value.find((r) => r.room_id === move.roomId))
 const isReady = (s: string) => (requiresInspection.value ? s === 'INSPECTED' : s === 'CLEAN' || s === 'INSPECTED')
 const notReady = computed(() => !!selected.value && !isReady(selected.value.housekeeping_status))
+// A room that is not ready is refused unless the move overrides it, which needs frontdesk.checkin_unready_room (frontdesk/service.go requireReady):
+// without that right the button stays off, as the server would answer ROOM_NOT_READY.
+const moveBlocked = computed(() => notReady.value && !(canOverride.value && move.override))
 
 async function loadTypes(): Promise<void> {
   const propertyId = pid.value
@@ -99,7 +103,7 @@ async function loadRooms(): Promise<void> {
 
 async function submitMove(): Promise<void> {
   const propertyId = pid.value
-  if (propertyId === null || move.roomId === null) return
+  if (propertyId === null || move.roomId === null || moveBlocked.value) return
   busy.value = true
   error.value = null
   try {
@@ -218,7 +222,7 @@ async function submitDeparture(approval?: Approval, restrictionOverride?: Restri
     open.value = ''
     approving.value = false
     refusal.value = null
-    emit('changed', t('stayActions.departureNow', { date: departure.value }))
+    emit('changed', t('stayActions.departureNow', { date: formatDate(departure.value) }))
   } catch (e) {
     const refused = refusalOf(e instanceof ApiError ? e : null)
     if (refused) {
@@ -317,7 +321,7 @@ async function addGuest(g: Guest): Promise<void> {
         </div>
         <div class="mt-4 flex justify-end gap-2">
           <Button type="button" variant="outline" @click="open = ''">{{ t('common.cancel') }}</Button>
-          <Button type="submit" :disabled="busy || move.roomId === null || !move.reason.trim()">{{ t('stayActions.move') }}</Button>
+          <Button type="submit" :disabled="busy || move.roomId === null || !move.reason.trim() || moveBlocked" data-testid="move-submit">{{ t('stayActions.move') }}</Button>
         </div>
       </form>
 

@@ -13,7 +13,7 @@ import PageHeader from '@/components/app/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { newIdempotencyKey } from '@/utils/reservations'
@@ -46,6 +46,8 @@ const allowed = computed(() => auth.can('nightaudit.run', pid.value) || auth.can
 const ready = computed(() => preview.value?.items.filter((i) => i.status === 'READY') ?? [])
 const problems = computed(() => preview.value?.items.filter((i) => i.status === 'ERROR') ?? [])
 const isMissing = (i: RoomChargeItem) => i.status === 'READY' && i.service_date < businessDate.value
+/** Why a night is not charged (the reasons of internal/expected/model.go), in words; a code without a text stays as it is. */
+const chargeReason = (code: string): string => (te(`nightAudit.chargeReason.${code}`) ? t(`nightAudit.chargeReason.${code}` as never) : code)
 
 async function load(): Promise<void> {
   const propertyId = pid.value
@@ -141,7 +143,7 @@ watch([pid, businessDate], () => {
           <template #cell-service_charge="{ row }">{{ row.status === 'READY' ? $money(row.service_charge) : '' }}</template>
           <template #cell-tax="{ row }">{{ row.status === 'READY' ? $money(row.tax) : '' }}</template>
           <template #cell-total="{ row }">{{ row.status === 'READY' ? $money(row.total) : '' }}</template>
-          <template #cell-status="{ row }"><Badge :variant="row.status === 'READY' ? 'success' : row.status === 'ERROR' ? 'destructive' : 'outline'">{{ labelOf('roomChargeStatus', row.status) }}</Badge><small v-if="row.reason" class="text-muted-foreground"> {{ row.reason }}</small></template>
+          <template #cell-status="{ row }"><Badge :variant="row.status === 'READY' ? 'success' : row.status === 'ERROR' ? 'destructive' : 'outline'">{{ labelOf('roomChargeStatus', row.status) }}</Badge><small v-if="row.reason" class="text-muted-foreground" :data-testid="`reason-${row.stay_id}-${row.service_date}`"> {{ chargeReason(row.reason) }}</small></template>
         </DataTable>
         <p v-if="problems.length" class="alert mb-0 mt-3" data-testid="problems">{{ t('roomCharges.problems', { n: problems.length }) }}</p>
         <p v-if="ready.length === 0 && preview.items.length" class="mb-0 mt-3 text-sm text-muted-foreground">{{ t('roomCharges.nothingDue') }}</p>

@@ -18,6 +18,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatMoney } from '@/utils/format'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -117,7 +118,7 @@ watch(() => property.currentId, load, { immediate: true })
 </ErrorNotice>
   <p v-if="property.currentId === null" class="muted">{{ t('setup.selectProperty') }}</p>
   <p v-else-if="!canRead" class="muted" data-testid="no-access">{{ t('companies.noAccess') }}</p>
-  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('companies.readOnly', { permission: 'company.manage' }) }}</p>
+  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('companies.readOnly', { permission: permissionName('company.manage') }) }}</p>
 
   <Card v-if="editing" class="mb-4">
     <form v-autofocus="editing" novalidate data-testid="company-form" @submit.prevent="save">

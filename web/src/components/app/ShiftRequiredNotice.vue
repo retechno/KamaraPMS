@@ -9,9 +9,11 @@ import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
 import FormField from '@/components/app/FormField.vue'
+import MoneyInput from '@/components/app/MoneyInput.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { t } from '@/i18n'
+import { drawerName } from '@/i18n/labels'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 
@@ -21,6 +23,7 @@ const emit = defineEmits<{ opened: [] }>()
 const auth = useAuthStore()
 const property = usePropertyStore()
 const pid = computed(() => property.currentId)
+const decimals = computed(() => property.current?.currency_decimals ?? 0)
 
 const required = ref(false)
 const hasShift = ref(false)
@@ -101,10 +104,10 @@ watch(() => [props.method, pid.value], () => void check(), { immediate: true })
     </p>
     <div v-if="canOpen" class="mt-2 flex flex-wrap items-end gap-3">
       <FormField class="w-36" :label="t('shifts.drawer')">
-        <template #default="{ id }"><Input :id="id" v-model="form.drawer" name="shift_drawer" placeholder="MAIN" maxlength="20" @keydown.enter.prevent="open" /></template>
+        <template #default="{ id }"><Input :id="id" v-model="form.drawer" name="shift_drawer" :placeholder="drawerName('MAIN')" maxlength="20" @keydown.enter.prevent="open" /></template>
       </FormField>
       <FormField class="w-44" :label="t('shifts.float')">
-        <template #default="{ id }"><Input :id="id" v-model="form.float" name="shift_float" inputmode="decimal" @keydown.enter.prevent="open" /></template>
+        <template #default="{ id }"><MoneyInput :id="id" v-model="form.float" name="shift_float" :decimals="decimals" @keydown.enter.prevent="open" /></template>
       </FormField>
       <Button type="button" :disabled="busy" data-testid="shift-open" @click="open">{{ t('shifts.open') }}</Button>
     </div>

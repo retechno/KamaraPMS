@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 
 type Kind = 'COMPLIMENTARY' | 'HOUSE_USE'
 const KINDS: Kind[] = ['COMPLIMENTARY', 'HOUSE_USE']
@@ -74,7 +75,7 @@ watch(() => property.currentId, load, { immediate: true })
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="property.currentId === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('freeQuotas.readOnly', { permission: 'rate.manage' }) }}</p>
+  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('freeQuotas.readOnly', { permission: permissionName('rate.manage') }) }}</p>
 
   <div v-if="property.currentId !== null && loaded" class="grid gap-4 sm:grid-cols-2">
     <Card v-for="k in KINDS" :key="k" :data-testid="`quota-${k}`">

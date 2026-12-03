@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
@@ -113,6 +114,43 @@ describe('ApprovalRulesView', () => {
     expect(text).toContain('The approver needs the permission')
     expect(text).toContain('Approve corrections')
     expect(text).not.toContain('correction.approve')
+  })
+
+  it('names the permission of every approver in words, the banquet and the asset ones too', async () => {
+    await setLocale('id')
+    const list = [...rules(), { kind: 'BANQUET_DISCOUNT', rule: 'FREE', threshold: null, has_amount: true, permission: 'banquet.confirm', approvers: 3, updated_at: null }, { kind: 'ASSET_DISPOSAL', rule: 'FREE', threshold: null, has_amount: true, permission: 'asset.dispose', approvers: 3, updated_at: null }, { kind: 'INV_COUNT', rule: 'FREE', threshold: null, has_amount: true, permission: 'inventory.approve', approvers: 3, updated_at: null }]
+    const w = mountView(['property.manage'], list)
+    await flushPromises()
+    expect(w.get('[data-testid=permission-BANQUET_DISCOUNT]').text()).toContain('Mengonfirmasi acara (Definit)')
+    expect(w.get('[data-testid=permission-ASSET_DISPOSAL]').text()).toContain('Menjual atau menghapus aset')
+    expect(w.get('[data-testid=permission-INV_COUNT]').text()).toContain('Menyetujui selisih tagihan pemasok')
+    for (const code of ['banquet.confirm', 'asset.dispose', 'inventory.approve']) expect(w.text()).not.toContain(code)
+  })
+
+  it('shows a refused rule under its own row: the place in the list sent names the kind', async () => {
+    await setLocale('id')
+    const w = mountView()
+    await flushPromises()
+    PUT = vi.fn().mockRejectedValue(new ApiError({ type: 't', title: 'T', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [
+      { field: 'rules[1].threshold', code: 'INVALID_AMOUNT', message: 'a limit of zero or more' },
+      { field: 'rules[0].rule', code: 'INVALID_VALUE', message: 'FREE, DISTINCT or DISTINCT_ABOVE' },
+    ] }))
+    await w.get('select[name=rule_BANK]').setValue('DISTINCT') // sent first
+    await w.get('select[name=rule_REFUND]').setValue('DISTINCT_ABOVE')
+    await w.get('input[name=limit_REFUND]').setValue('5')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    // the body lists the rows in their order on the page: REFUND (index 0), then BANK (index 1)
+    expect(w.get('[data-testid=rule-error-REFUND]').text()).toBe('Nilai tidak valid.')
+    expect(w.get('[data-testid=limit-error-BANK]').text()).toBe('Jumlah tidak valid.')
+    expect(w.find('[data-testid=rule-error-BANK]').exists()).toBe(false)
+  })
+
+  it('names the permission of the read-only note in words', async () => {
+    const w = mountView(['reservation.read'])
+    await flushPromises()
+    expect(w.get('[data-testid=read-only]').text()).toContain('Edit property settings')
+    expect(w.get('[data-testid=read-only]').text()).not.toContain('property.manage')
   })
 
   it('speaks Indonesian', async () => {

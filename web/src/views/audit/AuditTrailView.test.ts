@@ -216,6 +216,7 @@ describe('AuditTrailView', () => {
     const denied = mountView(['guest.read'])
     await flushPromises()
     expect(denied.find('[data-testid=no-access]').exists()).toBe(true)
+    expect(denied.get('[data-testid=no-access]').text()).toContain('"Read the audit trail"') // the permission by its name, not audit.read
     expect(GET).not.toHaveBeenCalled()
   })
 
@@ -250,6 +251,9 @@ describe('AuditTrailView', () => {
     await flushPromises()
     expect(w.get('[data-testid=entry-3]').text()).toContain('Stay STY000035') // its own number, not the id
     expect(w.get('[data-testid=entry-3]').text()).toContain('Payment posted')
+    // the tooltip of the action says its name too, never the code
+    expect(w.get('[data-testid=entry-3] [title]').attributes('title')).toBe('Payment posted')
+    expect(w.html()).not.toContain('title="payment.posted"')
     expect(w.get('[data-testid=entry-4]').text()).toContain('Thing did something new')
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('auditAction.thing_did_something_new'))
     warn.mockRestore()

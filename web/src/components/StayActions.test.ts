@@ -53,6 +53,41 @@ describe('StayActions', () => {
     expect(w.emitted('changed')?.[0]?.[0]).toContain('102')
   })
 
+  describe('a room that is not ready (frontdesk/service.go requireReady: ROOM_NOT_READY unless overridden with frontdesk.checkin_unready_room)', () => {
+    async function openMove(permissions: string[]) {
+      const w = mountActions(permissions)
+      GET = vi.fn((path: string) => {
+        if (path.endsWith('/room-types')) return Promise.resolve({ data: { data: [{ id: 1, code: 'DLX', name: 'Deluxe', is_active: true }] } })
+        return Promise.resolve({ data: { data: [{ room_id: 23, room_number: '103', housekeeping_status: 'DIRTY' }] } })
+      })
+      await w.get('[data-testid=open-move]').trigger('click')
+      await flushPromises()
+      await w.get('input[name=reason]').setValue('noisy')
+      return w
+    }
+
+    it('keeps the move off for a role that may not override', async () => {
+      const w = await openMove(all)
+      expect(w.find('[data-testid=not-ready]').exists()).toBe(true)
+      expect(w.find('input[name=override]').exists()).toBe(false)
+      expect(w.get('[data-testid=move-submit]').attributes('disabled')).toBeDefined()
+      await w.get('form[data-testid=move-form]').trigger('submit')
+      await flushPromises()
+      expect(POST).not.toHaveBeenCalled()
+    })
+
+    it('lets a role that may override move once the override is ticked', async () => {
+      const w = await openMove([...all, 'frontdesk.checkin_unready_room'])
+      expect(w.get('[data-testid=move-submit]').attributes('disabled')).toBeDefined()
+      await w.get('input[name=override]').setValue(true)
+      await w.get('input[name=override_reason]').setValue('guest waits')
+      expect(w.get('[data-testid=move-submit]').attributes('disabled')).toBeUndefined()
+      await w.get('form[data-testid=move-form]').trigger('submit')
+      await flushPromises()
+      expect(POST.mock.calls[0]?.[1]).toMatchObject({ body: { room_id: 23, override_room_not_ready: true, override_reason: 'guest waits' } })
+    })
+  })
+
   it('shows the rules an extension breaks and sends it again with the override', async () => {
     const w = mountActions([...all, 'reservation.override_restriction', 'reservation.restriction_approve'])
     await w.get('[data-testid=open-departure]').trigger('click')
@@ -83,7 +118,7 @@ describe('StayActions', () => {
     await w.get('form[data-testid=departure-form]').trigger('submit')
     await flushPromises()
     expect(POST.mock.calls[1]).toEqual(['/api/v1/properties/{propertyId}/stays/{id}/change-departure', { params: { path: { propertyId: 7, id: 5 } }, body: { version: 3, departure_date: '2026-10-05' } }])
-    expect(w.emitted('changed')?.[0]?.[0]).toContain('2026-10-05')
+    expect(w.emitted('changed')?.[0]?.[0]).toBe('Departure is now 5 Oct 2026.') // the date in the format of the page, not 2026-10-05
   })
 
   it('prices the extra nights of an extension, with a reason and the approval of someone who may approve it', async () => {

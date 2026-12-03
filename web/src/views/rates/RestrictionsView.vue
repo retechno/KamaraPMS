@@ -19,7 +19,9 @@ import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { windowDates } from '@/utils/blocks'
 import { addDays, weekdayLabels } from '@/utils/dates'
+import { formatDateShort } from '@/utils/format'
 import { guardForm } from '@/utils/forms'
+import { permissionName } from '@/utils/permissions'
 
 // The sales restriction grid: what each night is under for a room type and a rate plan (the effective view, resolved by the server), and a fill that sets or clears
 // stop sell, closed to arrival, closed to departure, and the minimum and maximum stay. The precedence between rows is the server's; this screen never resolves it.
@@ -52,7 +54,7 @@ const businessDate = computed(() => property.clock?.business_date ?? '')
 const activeTypes = computed(() => [...types.value].filter((x) => x.is_active).sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code)))
 const dates = computed(() => (windowStart.value ? windowDates(windowStart.value, days.value) : []))
 const fieldError = (field: string) => error.value?.fieldMessage(field)
-const dayLabel = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`
+const dayLabel = (d: string) => formatDateShort(d)
 const weekdayOf = (d: string) => WEEKDAYS.value[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7]?.label ?? ''
 
 const day = (typeId: number, date: string): EffectiveRestriction | undefined => effective.value[typeId]?.get(date)
@@ -215,7 +217,7 @@ watch(planId, () => void loadGrid())
   <p v-else-if="!plans.length" class="muted" data-testid="no-plans">{{ t('restrictions.noPlans') }}</p>
 
   <template v-else>
-    <p v-if="!canManage" class="muted" data-testid="read-only">{{ t('restrictions.readOnly', { permission: 'rate.manage' }) }}</p>
+    <p v-if="!canManage" class="muted" data-testid="read-only">{{ t('restrictions.readOnly', { permission: permissionName('rate.manage') }) }}</p>
     <FormField class="mb-4 max-w-md" :label="t('restrictions.ratePlan')">
       <template #default="{ id }">
         <NativeSelect :id="id" v-model.number="planId" name="rate_plan">
@@ -351,7 +353,8 @@ watch(planId, () => void loadGrid())
               </template>
             </FormField>
           </div>
-          <small v-if="fieldError('set')" role="alert" class="mt-2 block text-xs text-destructive">{{ fieldError('set') }}</small>
+          <small v-if="fieldError('set')" role="alert" class="mt-2 block text-xs text-destructive" data-testid="set-error">{{ fieldError('set') }}</small>
+          <small v-if="fieldError('clear')" role="alert" class="mt-2 block text-xs text-destructive" data-testid="clear-error">{{ fieldError('clear') }}</small>
           <div class="mt-4 flex justify-end"><Button type="submit" :disabled="saving" data-testid="apply">{{ t('restrictions.apply') }}</Button></div>
         </CardContent>
       </form>

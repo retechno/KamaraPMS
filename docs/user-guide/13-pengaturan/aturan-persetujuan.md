@@ -64,23 +64,24 @@ Koreksi yang ditandai "Tanpa jumlah" hanya punya pilihan **Siapa pun yang boleh 
 | **Bill komplimen outlet** | Total yang dikomplimenkan, termasuk pajak dan servis | sama seperti di atas |
 | **Membuka kembali bill outlet yang sudah ditutup** | Total penjualan pada bill | sama seperti di atas |
 | **Pengembalian beban kamar setelah tamu check-out (dengan refund)** | Jumlah beban yang dikembalikan | Menyetujui koreksi (…) |
-| **Selisih harga pada tagihan pemasok di atas toleransi** | Selisih harga tagihan, tanpa PPN | tampil `inventory.approve` (izin menyetujui selisih harga tagihan pemasok) |
-| **Hasil opname stok** | Total selisih opname, menurut harga pokok | tampil `inventory.approve` (izin yang sama) |
-| **Diskon pada baris banquet di atas batas tanpa persetujuan** | Dasar baris sebelum diskon | tampil `banquet.confirm` (izin mengonfirmasi acara) |
-| **Pelepasan aset tetap (penjualan atau penghapusan) dan pembaliknya** | Yang lebih besar antara nilai buku yang dihapus dan harga jual | tampil `asset.dispose` (izin melepas aset tetap) |
+| **Selisih harga pada tagihan pemasok di atas toleransi** | Selisih harga tagihan, tanpa PPN | Menyetujui selisih tagihan pemasok di atas toleransi dan hasil opname, sebagai orang kedua |
+| **Hasil opname stok** | Total selisih opname, menurut harga pokok | sama seperti di atas |
+| **Diskon pada baris banquet di atas batas tanpa persetujuan** | Dasar baris sebelum diskon | Mengonfirmasi acara (Definit) dan membatalkan acara Definit |
+| **Pelepasan aset tetap (penjualan atau penghapusan) dan pembaliknya** | Yang lebih besar antara nilai buku yang dihapus dan harga jual | Menjual atau menghapus aset dan membalik pelepasan; menyetujui pelepasan sebagai orang kedua |
 
 "Menyetujui koreksi (…)" lengkapnya "Menyetujui koreksi (penyesuaian, pembalikan, void, dan refund) dengan kredensial sendiri".
 
 ## Hasilnya
 
 - Kotak persetujuan menuliskan aturan yang berlaku, misalnya "Aturan properti ini: penyetuju harus orang lain, bukan Anda." atau "Di atas {jumlah} penyetuju harus orang lain, bukan Anda.".
+- Untuk **Balik pelepasan** aset tetap, serta void, komplimen, dan buka kembali bill POS, orang yang sendiri memegang izin penyetuju tidak mengetik kata sandi selama aturannya tidak meminta orang lain: kotak persetujuan tampil tanpa kolom email dan kata sandi. Lihat [Meminta persetujuan](../00-memulai/meminta-persetujuan.md).
 - Aturan berlaku untuk properti yang sedang dipilih saja. Ulangi di properti lain kalau perlu.
 
 ## Perlu diperhatikan
 
 - **Administrator tenant dikecualikan.** Administrator boleh menyetujui koreksinya sendiri walaupun aturannya meminta orang lain, dan hal itu ditandai di jejak audit.
 - **Peringatan kuning** bukan larangan menyimpan. Tetapi kalau hanya satu orang yang memegang izin penyetujunya, koreksi orang itu sendiri hanya bisa disetujui administrator. Tambahkan izin penyetuju ke peran orang kedua, lihat [Peran](peran.md).
-- **Kesalahan dari server**, misalnya batas yang tidak valid, tidak tampil di bawah barisnya, tetapi di kotak merah di atas daftar. Hanya "Isi batasnya." yang tampil di bawah kotak **Batas**.
+- **Kesalahan dari server**, misalnya batas yang tidak valid, tampil di bawah baris jenis koreksi itu: di bawah **Batas** atau di bawah pilihan aturannya. Kotak merah di atas daftar hanya memberi tahu bahwa ada isian yang ditolak.
 - **Persetujuan berjenjang permintaan pembelian** (kepala departemen, cost control, persetujuan akhir) diatur di modul Persediaan, bukan di sini. Lihat [Rantai persetujuan](../09-inventory/rantai-persetujuan.md).
 
 ## Terkait

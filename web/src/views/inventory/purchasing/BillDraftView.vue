@@ -6,6 +6,7 @@ import { ApiError } from '@/api/problem'
 import type { Approval, InventoryBillDraft, InventoryBillPreview, InventoryConfirmResult, InventoryMatch } from '@/api/types'
 import ApprovalDialog from '@/components/ApprovalDialog.vue'
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
@@ -76,6 +77,14 @@ const approver = reactive({ email: '', password: '' })
 const preview = ref<InventoryBillPreview | null>(null)
 const previewError = ref<ApiError | null>(null)
 const keys = new Map<string, string>()
+/** How a refusal names the parts of the invoice: a line by the item and receipt of the row it was sent from (all rows are sent, in order), a line that is not stock by its description. */
+const fieldLabels = computed(() => ({
+  lines: (i: number) => (rows.value[i] ? `${rows.value[i]!.item} (${rows.value[i]!.receipt_number})` : t('fieldPath.line', { n: i + 1 })),
+  extra_lines: (i: number) => extras.value[i]?.description.trim() || t('fieldPath.line', { n: rows.value.length + i + 1 }),
+  receipt_id: t('inventory.bill.sourceReceipt'), receipt_line_no: t('inventory.bill.item'), qty: t('inventory.bill.invoiceQty'), unit_price: t('inventory.bill.invoicePrice'), vat_amount: t('inventory.bill.vat'),
+  account_id: t('inventory.bill.extraAccount'), amount: t('inventory.bill.extraAmount'), description: t('inventory.bill.extraDescription'),
+  supplier_invoice_number: t('inventory.bill.invoiceNumber'), bill_date: t('inventory.bill.billDate'), due_date: t('inventory.bill.dueDate'),
+}))
 
 const supplierId = computed(() => drafts.value[0]?.supplier_id ?? 0)
 const supplierName = computed(() => drafts.value[0]?.supplier_name ?? '')
@@ -260,7 +269,7 @@ const billsOfMatches = computed(() => {
 
   <div v-else-if="loaded && drafts.length" class="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_22rem]">
     <section class="flex min-w-0 flex-col gap-4">
-      <ErrorNotice v-if="formError" :error="formError" inline data-testid="bill-error" />
+      <ErrorNotice v-if="formError" :error="formError" inline data-testid="bill-error"><FieldErrorList :error="formError" :labels="fieldLabels" /></ErrorNotice>
 
       <template v-if="!billed && canBill">
         <div ref="dateRow" class="grid gap-3 sm:grid-cols-3">
@@ -304,7 +313,7 @@ const billsOfMatches = computed(() => {
           </table>
         </div>
         <div v-if="accounts.length"><Button type="button" variant="outline" size="sm" data-testid="extra-add" @click="addExtra">{{ t('inventory.bill.addExtra') }}</Button></div>
-        <p v-if="previewError" class="alert warning" data-testid="preview-error">{{ previewError.message }}</p>
+        <p v-if="previewError" class="alert warning" data-testid="preview-error">{{ previewError.message }}<FieldErrorList :error="previewError" :labels="fieldLabels" /></p>
 
         <section v-if="needsApproval && preview" class="rounded-xl border border-border bg-card p-4" data-testid="approval-box">
           <h3 class="m-0 text-sm font-semibold">{{ t('inventory.bill.approvalTitle') }}</h3>

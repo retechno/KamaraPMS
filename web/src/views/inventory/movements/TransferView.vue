@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
 import type { InventoryItem, InventoryRequisition, InventoryTransfer, InventoryWarehouse } from '@/api/types'
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import QuantityInput from '@/components/app/QuantityInput.vue'
@@ -51,7 +52,16 @@ const busy = ref(false)
 const error = ref<ApiError | null>(null)
 const formError = ref<ApiError | null>(null)
 const notice = ref('')
-const lineError = (i: number, f: string): string | undefined => formError.value?.fieldMessage(`lines[${i}].${f}`)
+/** The lines last sent: the server names a line by its place among them (`lines[0]`), and empty lines are not sent. */
+const sent = ref<Line[]>([])
+const lineError = (l: Line, f: string): string | undefined => {
+  const i = sent.value.indexOf(l)
+  return i < 0 ? undefined : formError.value?.fieldMessage(`lines[${i}].${f}`)
+}
+const fieldLabels = computed(() => ({
+  lines: (i: number) => itemOf(sent.value[i]?.item_id ?? 0)?.name ?? t('fieldPath.line', { n: i + 1 }),
+  item_id: t('inventory.request.item'), qty: t('inventory.transfer.send'), from_warehouse_id: t('inventory.transfer.from'), to_warehouse_id: t('inventory.transfer.to'), note: t('inventory.request.note'),
+}))
 
 const form = reactive({ from_warehouse_id: 0, to_warehouse_id: 0, note: '' })
 const lines = ref<Line[]>([])
@@ -129,6 +139,7 @@ async function post(): Promise<void> {
   if (propertyId === null) return
   busy.value = true
   formError.value = null
+  sent.value = sending.value
   try {
     const { data } = await api.POST('/api/v1/properties/{propertyId}/inventory/transfers', {
       params: { path: { propertyId } },
@@ -138,7 +149,7 @@ async function post(): Promise<void> {
         from_warehouse_id: form.from_warehouse_id,
         to_warehouse_id: form.to_warehouse_id,
         note: form.note.trim() || null,
-        lines: sending.value.map((l) => ({ item_id: l.item_id, qty: l.qty.trim() })),
+        lines: sent.value.map((l) => ({ item_id: l.item_id, qty: l.qty.trim() })),
       },
     })
     if (data) await router.replace(`/inventory/transfers/${data.id}`)
@@ -183,10 +194,10 @@ async function reverse(): Promise<void> {
 
   <!-- a new transfer: the requisition it answers, or a free one -->
   <form v-else-if="loaded && isNew" novalidate class="flex flex-col gap-4" data-testid="transfer-form" @submit.prevent="post">
-    <ErrorNotice v-if="formError" :error="formError" inline data-testid="transfer-error" />
+    <ErrorNotice v-if="formError" :error="formError" inline data-testid="transfer-error"><FieldErrorList :error="formError" :labels="fieldLabels" :shown="['lines[].qty']" /></ErrorNotice>
     <p v-if="srQuery && !sr" class="alert warning" data-testid="sr-missing">{{ t('inventory.transfer.srMissing') }}</p>
     <div class="grid gap-3 sm:grid-cols-3">
-      <FormField :label="t('inventory.transfer.businessDate')"><template #default="{ id }"><Input :id="id" :model-value="property.clock?.business_date ?? ''" readonly name="business_date" /></template></FormField>
+      <FormField :label="t('inventory.transfer.businessDate')"><template #default="{ id }"><Input :id="id" :model-value="formatDate(property.clock?.business_date)" readonly name="business_date" /></template></FormField>
       <FormField :label="t('inventory.transfer.from')" required>
         <template #default="{ id }">
           <Input v-if="sr" :id="id" :model-value="sr.from_warehouse_name" readonly name="from" />
@@ -221,12 +232,12 @@ async function reverse(): Promise<void> {
               </NativeSelect>
             </td>
             <td v-if="sr" class="py-2 pr-2 text-right">{{ formatQty(l.left ?? '') }} {{ itemOf(l.item_id)?.stock_unit_code }}</td>
-            <td class="py-2 pr-2 text-right" :class="Number(stockOf(l.item_id, form.to_warehouse_id)) < 0 ? 'text-destructive' : 'text-muted-foreground'" :data-testid="`to-stock-${i}`">{{ formatQty(stockOf(l.item_id, form.to_warehouse_id)) }}</td>
+            <td class="py-2 pr-2 text-right" :class="Number(stockOf(l.item_id, form.to_warehouse_id)) < 0 ? 'text-destructive' : 'text-muted-foreground'" :data-testid="`to-stock-${i}`">{{ formatQty(stockOf(l.item_id, form.to_warehouse_id)) }} {{ itemOf(l.item_id)?.stock_unit_code }}</td>
             <td class="py-2 pr-2 text-right" :data-testid="`from-stock-${i}`">{{ formatQty(stockOf(l.item_id, form.from_warehouse_id)) }} {{ itemOf(l.item_id)?.stock_unit_code }}</td>
             <td class="py-2 pr-2">
-              <QuantityInput v-model="l.qty" :name="`qty_${i}`" class="w-24" :aria-label="t('inventory.transfer.send')" :aria-invalid="tooMuch(l) || !!lineError(i, 'qty')" />
+              <QuantityInput v-model="l.qty" :name="`qty_${i}`" class="w-24" :aria-label="t('inventory.transfer.send')" :aria-invalid="tooMuch(l) || !!lineError(l, 'qty')" />
               <p v-if="tooMuch(l)" class="m-0 mt-1 text-xs text-destructive" :data-testid="`too-much-${i}`">{{ t('inventory.transfer.tooMuch') }}</p>
-              <p v-else-if="lineError(i, 'qty')" class="m-0 mt-1 text-xs text-destructive">{{ lineError(i, 'qty') }}</p>
+              <p v-else-if="lineError(l, 'qty')" class="m-0 mt-1 text-xs text-destructive">{{ lineError(l, 'qty') }}</p>
               <p v-else-if="shortAtSource(l)" class="m-0 mt-1 text-xs text-muted-foreground">{{ t('inventory.transfer.partial') }}</p>
             </td>
             <td v-if="sr" class="py-2 pr-2 text-right">{{ formatQty(String(Math.max(Number(l.left ?? 0) - (isDecimal(l.qty, 6) ? Number(l.qty) : 0), 0))) }}</td>

@@ -298,6 +298,7 @@ describe('items below the minimum, and the purchase request made from them', () 
   it('creates a draft request for the chosen items of one warehouse and opens it', async () => {
     await setup(LowStockView, ['inventory.view', 'inventory.request'], get)
     expect(body('[data-testid=low-KIT-BEEF]').text()).toContain('28')
+    expect(has('[data-testid=low-request]')).toBe(false) // one way to start a request here: Buat PR with the chosen items
     await click('[data-testid=low-check-KIT-BEEF]')
     await click('[data-testid=low-check-KIT-RICE]')
     await click('[data-testid=low-make-pr]')

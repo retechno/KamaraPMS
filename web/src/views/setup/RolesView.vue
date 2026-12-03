@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
 import type { components } from '@/api/schema'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
+import ErrorNotice from '@/components/app/ErrorNotice.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,7 @@ onMounted(async () => {
       </RouterLink>
     </template>
   </PageHeader>
-  <p v-if="error" class="alert" role="alert">{{ error.message }}</p>
+  <ErrorNotice v-if="error" :error="error" inline />
   <Card>
     <EmptyState v-if="!roles.length" :action-label="t('roles.new')" action-to="/setup/roles/new" :title="t('roles.empty')" :description="t('roles.emptyHint')" />
     <DataTable v-else :columns="columns" :rows="roles" row-key="id" :caption="t('roles.title')">

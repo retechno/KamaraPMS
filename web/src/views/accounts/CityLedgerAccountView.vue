@@ -28,6 +28,7 @@ import { newIdempotencyKey } from '@/utils/reservations'
 import { listAccounts } from '@/views/accounting/accountApi'
 import { fromMilli, toMilli } from '@/views/accounting/accountMeta'
 import { guardForm } from '@/utils/forms'
+import { statementDescription } from '@/utils/statementDescription'
 import { sumAmounts } from '@/views/budget/budgetMath'
 
 const props = defineProps<{ id: string }>()
@@ -544,6 +545,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
             </FormField>
           </div>
           <AllocationTable :key="allocKey" v-model="allocs" class="mt-4" :amount="receipt.amount" :invoices="openInvoices" />
+          <small v-if="fieldError('allocations')" role="alert" class="block text-xs text-destructive" data-testid="receipt-allocations-error">{{ fieldError('allocations') }}</small>
           <ShiftRequiredNotice class="mt-4" :method="receipt.method" />
           <div class="mt-4 flex justify-end"><Button type="submit" :disabled="busy || !!allocProblem" data-testid="receipt-submit">{{ t('clAccount.recordReceipt') }}</Button></div>
         </CardContent>
@@ -569,7 +571,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
           <template #cell-select="{ row }">
             <Checkbox v-model="picked" :value="row.payment_id" :disabled="!row.invoiceable" :aria-label="t('clAccount.invoiceRow', { number: row.payment_number })" />
           </template>
-          <template #cell-checked_out_at="{ row }">{{ row.checked_out_at ? row.checked_out_at.slice(0, 10) : '' }}<small v-if="!row.invoiceable && row.stay_status !== 'CHECKED_OUT'" class="ml-1 text-muted-foreground">{{ t('clAccount.inHouse') }}</small></template>
+          <template #cell-checked_out_at="{ row }">{{ row.checked_out_at ? $dateTime(row.checked_out_at) : '' }}<small v-if="!row.invoiceable && row.stay_status !== 'CHECKED_OUT'" class="ml-1 text-muted-foreground">{{ t('clAccount.inHouse') }}</small></template>
           <template #cell-amount="{ row }">{{ $money(row.amount) }}<small v-if="Number(row.credited)" class="block text-muted-foreground" :data-testid="`credited-${row.payment_number}`">{{ t('clAccount.creditedOf', { amount: $money(row.credited), net: $money(row.net) }) }}</small></template>
           <template #cell-actions="{ row }"><Button v-if="can('cityledger.credit_note') && Number(row.net) > 0" type="button" variant="outline" size="sm" :data-testid="`credit-transfer-${row.payment_number}`" @click="startAdjust('credit', null, row)">{{ t('clAccount.creditNoteEllipsis') }}</Button></template>
         </DataTable>
@@ -589,6 +591,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
           <p class="m-0 text-sm text-muted-foreground">{{ adjusting.mode === 'credit' ? t(adjusting.invoice ? 'clAccount.creditNoteHintInvoice' : 'clAccount.creditNoteHintTransfer', { amount: $money(adjustLimit) }) : t('clAccount.writeOffHint', { amount: $money(adjustLimit) }) }}</p>
         </CardHeader>
         <CardContent>
+          <p v-if="fieldError('invoice_id')" role="alert" class="mb-3 text-sm text-destructive" data-testid="adjust-target-error">{{ fieldError('invoice_id') }}</p>
           <template v-if="adjusting.mode === 'credit'">
             <table class="w-full border-collapse text-sm">
               <thead><tr class="border-b border-border text-left text-xs text-muted-foreground"><th class="py-1 pr-3 font-medium">{{ t('clAccount.lineDescription') }}</th><th class="px-3 font-medium">{{ t('clAccount.lineAccount') }}</th><th class="px-3 text-right font-medium">{{ t('clAccount.lineNet') }}</th><th class="px-3 font-medium">{{ t('clAccount.lineTax') }}</th><th /></tr></thead>
@@ -598,9 +601,14 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
                   <td>
                     <Combobox v-if="revenue.length" v-model="l.account_id" :name="`line_account_${i}`" :options="[{ value: 0, label: t('clAccount.chooseAccount') }, ...revenue.map((a) => ({ value: a.id, label: `${a.code} · ${a.name}` }))]" />
                     <Input v-else :model-value="l.account_id || ''" :name="`line_account_${i}`" inputmode="numeric" @update:model-value="(v) => (l.account_id = Number(v) || 0)" />
+                    <small v-if="fieldError(`lines[${i}].account_id`)" role="alert" class="block text-xs text-destructive" :data-testid="`line-account-error-${i}`">{{ fieldError(`lines[${i}].account_id`) }}</small>
                     <DepartmentSelect v-model="l.department_id" class="mt-1" :name="`line_department_${i}`" :aria-invalid="!!fieldError(`lines[${i}].department_id`)" />
+                    <small v-if="fieldError(`lines[${i}].department_id`)" role="alert" class="block text-xs text-destructive">{{ fieldError(`lines[${i}].department_id`) }}</small>
                   </td>
-                  <td><Input v-model="l.net_amount" class="text-right" :name="`line_net_${i}`" inputmode="decimal" :aria-invalid="!!fieldError(`lines[${i}].net_amount`)" /></td>
+                  <td>
+                    <Input v-model="l.net_amount" class="text-right" :name="`line_net_${i}`" inputmode="decimal" :aria-invalid="!!fieldError(`lines[${i}].net_amount`)" />
+                    <small v-if="fieldError(`lines[${i}].net_amount`)" role="alert" class="block text-xs text-destructive">{{ fieldError(`lines[${i}].net_amount`) }}</small>
+                  </td>
                   <td>
                     <Combobox v-model="l.tax_id" :name="`line_tax_${i}`" :options="[{ value: 0, label: t('clAccount.noTax') }, ...taxes.map((x) => ({ value: x.id, label: `${x.code} · ${Number(x.rate)}%` }))]" />
                   </td>
@@ -749,12 +757,12 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
                   <td>{{ $date(l.date) }}</td>
                   <td>{{ l.number }}</td>
                   <td>
-                    {{ l.description }}<template v-if="l.guest_name"> · {{ l.guest_name }}</template><small v-if="l.status === 'VOIDED'"> {{ t('clAccount.voidedNote') }}</small>
+                    {{ statementDescription(l) }}<template v-if="l.guest_name"> · {{ l.guest_name }}</template><small v-if="l.status === 'VOIDED'"> {{ t('clAccount.voidedNote') }}</small>
                     <small v-if="l.kind === 'RECEIPT' && leftOf(l.number)" class="text-muted-foreground" :data-testid="`left-${l.number}`"> · {{ t('clAccount.receiptLeft', { amount: $money(leftOf(l.number)) }) }}</small>
                   </td>
                   <td>{{ l.reference }}</td>
-                  <td class="text-right tabular-nums">{{ l.debit === '0' ? '' : l.debit }}</td>
-                  <td class="text-right tabular-nums">{{ l.credit === '0' ? '' : l.credit }}</td>
+                  <td class="text-right tabular-nums">{{ positive(l.debit) ? $money(l.debit) : '' }}</td>
+                  <td class="text-right tabular-nums">{{ positive(l.credit) ? $money(l.credit) : '' }}</td>
                   <td class="text-right tabular-nums">{{ $money(l.balance) }}</td>
                   <td>
                     <div class="flex justify-end gap-2">
@@ -794,6 +802,7 @@ watch(() => [pid.value, props.id], () => void load(), { immediate: true })
       <CardContent>
         <ErrorNotice v-if="allocateError" class="mb-4" :error="allocateError" inline data-testid="allocate-error" />
         <AllocationTable v-model="allocating.model" :amount="allocating.receipt.unallocated" :invoices="openInvoices" />
+        <small v-if="allocateError?.fieldMessage('allocations')" role="alert" class="block text-xs text-destructive" data-testid="allocate-allocations-error">{{ allocateError.fieldMessage('allocations') }}</small>
         <div class="mt-4 flex justify-end gap-2">
           <Button type="button" variant="outline" @click="allocating = null">{{ t('clAccount.keep') }}</Button>
           <Button type="submit" :disabled="busy || !allocateCheck?.payload.length || !!allocateCheck?.problem" data-testid="allocate-submit">{{ t('clAccount.allocateSubmit') }}</Button>

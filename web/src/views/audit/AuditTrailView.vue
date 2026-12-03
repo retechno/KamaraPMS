@@ -19,6 +19,7 @@ import { usePagedList } from '@/composables/usePagedList'
 import { useServerSort } from '@/composables/useServerSort'
 import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
+import { permissionName } from '@/utils/permissions'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { AUDIT_ACTIONS, AUDIT_ENTITIES } from '@/utils/audit'
@@ -171,7 +172,7 @@ watch([pid, scope], () => {
     </FormField>
   </div>
   <p v-if="pid === null && scope === 'property'" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!allowed" class="muted" data-testid="no-access">{{ t('audit.noAccess', { permission: 'audit.read' }) }}</p>
+  <p v-else-if="!allowed" class="muted" data-testid="no-access">{{ t('audit.noAccess', { permission: permissionName('audit.read') }) }}</p>
 
   <template v-else>
     <Card class="mb-4">
@@ -246,7 +247,7 @@ watch([pid, scope], () => {
         <template #cell-created_at="{ row }">{{ $dateTime(row.created_at) }}</template>
         <template #cell-business_date="{ row }">{{ $date(row.business_date) || '—' }}</template>
         <template #cell-user="{ row }">{{ row.actor_kind === 'operator' ? t('audit.operator') : (row.user?.name ?? t('audit.system')) }}</template>
-        <template #cell-action="{ row }"><span :title="row.action">{{ labelOf('auditAction', row.action) }}</span></template>
+        <template #cell-action="{ row }"><span :title="labelOf('auditAction', row.action)">{{ labelOf('auditAction', row.action) }}</span></template>
         <template #cell-entity="{ row }">{{ entityName(row) }}</template>
         <template #cell-toggle="{ row }">
           <Button type="button" variant="outline" size="sm" :data-testid="`toggle-${row.id}`" :aria-expanded="open === row.id" @click="open = open === row.id ? null : row.id">{{ open === row.id ? t('audit.hide') : t('audit.details') }}</Button>

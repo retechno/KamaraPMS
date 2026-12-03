@@ -54,7 +54,7 @@
 - **"Penyusutan bulan pelepasan sudah dijalankan. …"**: lepas aset pada tanggal di bulan berikutnya, atau balik dulu penyusutan bulan itu.
 - **Penyetuju menyetujui dengan akunnya sendiri** di layar Pelepasan aset, tanpa mengetik kata sandi. Aturan "penyetuju harus orang lain" diatur di [Aturan persetujuan](../13-pengaturan/aturan-persetujuan.md).
 - **Administrator hotel** selalu langsung memposting pelepasannya, walaupun jendela menampilkan **Ajukan pelepasan** dan catatan persetujuan.
-- **Jendela persetujuan Balik pelepasan** selalu meminta email dan kata sandi penyetuju, juga saat aturan tidak memintanya.
+- **Jendela persetujuan Balik pelepasan** hanya meminta email dan kata sandi penyetuju kalau aturannya meminta orang lain. Dengan aturan "Siapa pun yang boleh menyetujui", atau "Orang lain di atas batas" selama jumlahnya tidak melewati batas, kolom itu tidak ada: jendela menulis "Aturan properti ini membolehkan Anda menyetujuinya sendiri: email dan kata sandi penyetuju tidak diperlukan.", dan Anda cukup mengklik **Setujui**. Jumlah yang dibandingkan dengan batas adalah yang lebih besar antara nilai buku yang dihapus dan harga jual.
 
 ## Terkait
 

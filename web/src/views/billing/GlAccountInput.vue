@@ -38,7 +38,7 @@ const hint = computed(() => {
   const named = { code: a.code, name: a.name, ...f }
   if (!a.is_active) return { ok: false, text: t('glAccount.inactive', named) }
   if (!a.is_postable) return { ok: false, text: t('glAccount.header', named) }
-  if (!fits(a)) return { ok: false, text: t('glAccount.misfit', { ...named, type: a.account_type.toLowerCase() }) }
+  if (!fits(a)) return { ok: false, text: t('glAccount.misfit', { ...named, type: t(`accountingBooks.type_${a.account_type}` as 'accountingBooks.type_ASSET') }) }
   return { ok: true, text: `${a.code} - ${a.name}` }
 })
 

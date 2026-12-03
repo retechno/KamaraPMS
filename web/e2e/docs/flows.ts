@@ -695,6 +695,16 @@ async function approve(page: Page, email: string, password: string, file?: strin
   await expect(dialog).toHaveCount(0)
 }
 
+/** The approval dialog of a void, a complimentary or a reopening on a POS bill by a holder of pos.approve (Own, internal/pos/bill_ops.go:245, :620, :686):
+ *  the rule of the property (FREE) lets her approve her own, so the dialog asks no credentials and Setujui is enough. */
+async function approveOwn(page: Page): Promise<void> {
+  const dialog = page.getByTestId('approval-dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('input[name=approval_email]')).toHaveCount(0)
+  await dialog.getByTestId('approval-submit').click()
+  await expect(dialog).toHaveCount(0)
+}
+
 /** The balance of the folio on screen as a whole number (negative when the folio holds a credit). */
 async function folioBalance(page: Page): Promise<number> {
   const text = await page.getByTestId('balance').first().innerText()
@@ -1126,7 +1136,7 @@ export async function flowKembalikanBebanKamar(page: Page, loginAs: LoginAs, w: 
   await page.getByTestId('reopen').click()
   await page.getByTestId('reason-dialog').getByTestId('reason').fill('Salah kamar: tamu restoran, bukan tamu kamar')
   await page.getByTestId('reason-dialog').getByTestId('reason-submit').click()
-  await approve(page, admin.email, admin.password)
+  await approveOwn(page)
   await expect(page.getByTestId('actions')).toBeVisible()
   // STEP 2: the charge to the room with Kembalikan beban kamar
   const charges = page.getByTestId('room-charges')
@@ -1151,8 +1161,7 @@ export async function flowKembalikanBebanKamar(page: Page, loginAs: LoginAs, w: 
 }
 
 /** 04-pos/void-diskon-komplimen.md */
-export async function flowVoidPos(page: Page, loginAs: LoginAs, seed: SeedState): Promise<void> {
-  const admin = seed.users.admin
+export async function flowVoidPos(page: Page, loginAs: LoginAs): Promise<void> {
   // (a table of the restaurant with a satay and an avocado juice sent to the kitchen; the duty manager holds void and approval)
   await loginAs('admin', '/pos/floor')
   await chooseOutlet(page.getByTestId('outlet-select'), RESTO)
@@ -1173,7 +1182,7 @@ export async function flowVoidPos(page: Page, loginAs: LoginAs, seed: SeedState)
   await shot(sheet, 'pos-void-02')
   await sheet.getByTestId('reason-submit').click()
   // STEP 3: the approval, then the voided line on the bill
-  await approve(page, admin.email, admin.password)
+  await approveOwn(page)
   await expect(page.getByTestId('void-lines')).toContainText('Jus Alpukat')
   await shot(page.getByTestId('bill-panel'), 'pos-void-03')
   // the table is paid by card, so no open bill is left
@@ -1785,7 +1794,7 @@ export async function flowAnggaran(page: Page, loginAs: LoginAs, seed: SeedState
   await loginAs('accounting', '/budget')
   await page.getByTestId('new-budget').click()
   const form = page.getByTestId('new-form')
-  await selectContaining(form.locator('select[name=year_start]'), '2026-01-01')
+  await form.locator('select[name=year_start]').selectOption('2026-01-01') // the option reads "2026 (1 Jan 2026)": its value is the first day of the year
   await form.locator('input[name=name]').fill('Anggaran 2026')
   await form.locator('input[name=description]').fill('Rencana pendapatan kamar dan biaya utama')
   await shot(form, 'anggaran-baru-02')

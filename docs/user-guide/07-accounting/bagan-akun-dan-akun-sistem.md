@@ -42,7 +42,7 @@
 ### Mengatur akun sistem
 
 7. Buka **Akuntansi → Akun sistem**. Tabel menunjukkan untuk **Apa** setiap akun dipakai, misalnya **Pembayaran tunai** atau **Piutang perusahaan**, dan **Akun** yang dipakai sekarang.
-8. Untuk mengganti, pilih akun lain di kolom **Akun**, lalu klik **Simpan perubahan**. Muncul pesan "Tersimpan.".
+8. Untuk mengganti, pilih akun lain di kolom **Akun**, lalu klik **Simpan perubahan**. Muncul pesan "Tersimpan.". Pilihannya hanya akun aktif yang menerima posting dan berjenis yang sesuai, misalnya aset untuk pembayaran, kewajiban untuk barang diterima belum ditagih, dan beban untuk bahan terbuang. Hanya akun penampung (suspense) yang boleh berjenis apa pun.
 
    ![Halaman Akun sistem](../screenshots/akuntansi-sistem-07.png)
 
@@ -58,10 +58,9 @@
 - **Hapus** hanya untuk akun yang belum pernah dipakai. Akun yang sudah punya jurnal ditolak dengan "Akun ini sudah punya entri jurnal.": nonaktifkan saja. Tombol **Hapus** tetap muncul untuk akun seperti itu.
 - **Akun yang dipakai sebagai akun sistem** tidak bisa dinonaktifkan: "Akun ini dipakai sistem untuk posting: arahkan dulu ke akun lain.". Ganti dulu di **Akun sistem**.
 - **Departemen Wajib:** kalau ada kode biaya atau akun sistem yang memposting ke akun ini tanpa departemen, perubahan ditolak. Beri akun itu departemen default, atau beri kode biayanya departemen. Lihat [Departemen](departemen.md).
-- **Akun kontrol** (buku tamu, piutang perusahaan, uang muka tamu, utang usaha, persediaan, dan aset tetap) hanya diisi oleh sistem. Akun ini ditawarkan di jurnal manual, tetapi ditolak saat diposting.
+- **Akun kontrol** (buku tamu, piutang perusahaan, uang muka tamu, utang usaha, persediaan, dan aset tetap) hanya diisi oleh sistem. Jurnal manual tidak menawarkan akun kontrol buku tamu, piutang perusahaan, uang muka tamu, dan utang usaha. Akun kontrol persediaan dan aset tetap masih ditawarkan, tetapi ditolak saat diposting.
 - **Impor CSV** memasukkan banyak akun sekaligus. Klik **Periksa file** dulu. Tidak ada yang berubah sampai seluruh file valid. **Ekspor CSV** memakai judul kolom bahasa Inggris (`code`, `name`, `type`, …) supaya bisa diimpor lagi.
 - **Kesiapan akuntansi:** **Akuntansi → Kesiapan akuntansi** menjalankan pemeriksaan yang sama dengan audit malam sebelum menutup hari: akun sistem, akun kode biaya kamar, departemen, dan akun transfer antar folio. Setiap temuan menautkan ke layar perbaikannya. Periksa halaman ini setelah mengubah akun sistem, sebelum audit malam berikutnya. Lihat [Menangani penghalang audit malam](../11-audit-malam/menangani-penghalang.md).
-- Beberapa akun sistem persediaan dan aset tetap dijelaskan dalam bahasa Inggris di kolom **Apa**, misalnya "Goods received not invoiced" (barang diterima belum ditagih).
 
 ## Terkait
 

@@ -12,6 +12,7 @@ import { Combobox } from '@/components/ui/combobox'
 import { t, te } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { listAccounts } from './accountApi'
 
 const auth = useAuthStore()
@@ -27,10 +28,13 @@ const busy = ref(false)
 
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
-// What each key may point at: an account that takes postings, is active, and is of the type the key needs.
+// What each key may point at: an account that takes postings, is active, and is of the type the key needs (internal/accounting/model.go:76-101, mapKeys; checked
+// on save in mapping.go:93-99, WRONG_TYPE). Only the suspense account may be of any type.
 const NEEDS: Record<string, string> = {
-  CASH: 'ASSET', CARD: 'ASSET', BANK_TRANSFER: 'ASSET', OTHER_PAYMENT: 'ASSET', QRIS: 'ASSET', CITY_LEDGER: 'ASSET', GUEST_LEDGER: 'ASSET',
-  ADVANCE_DEPOSITS: 'LIABILITY', TAX_PAYABLE: 'LIABILITY', SERVICE_PAYABLE: 'LIABILITY', RETAINED_EARNINGS: 'EQUITY', ACCOUNTS_PAYABLE: 'LIABILITY', INPUT_VAT: 'ASSET',
+  CASH: 'ASSET', CARD: 'ASSET', BANK_TRANSFER: 'ASSET', OTHER_PAYMENT: 'ASSET', QRIS: 'ASSET', FOLIO_TRANSFER: 'ASSET', CITY_LEDGER: 'ASSET', GUEST_LEDGER: 'ASSET',
+  ADVANCE_DEPOSITS: 'LIABILITY', TAX_PAYABLE: 'LIABILITY', SERVICE_PAYABLE: 'LIABILITY', SUSPENSE: '', RETAINED_EARNINGS: 'EQUITY', ACCOUNTS_PAYABLE: 'LIABILITY', INPUT_VAT: 'ASSET',
+  COMP: 'EXPENSE', CASH_OVER_SHORT: 'EXPENSE', INV_GRNI: 'LIABILITY', INV_PPV: 'EXPENSE', INV_WASTE: 'EXPENSE', INV_COUNT_VARIANCE: 'EXPENSE', INV_COGS_FOOD: 'EXPENSE',
+  INV_COGS_BEVERAGE: 'EXPENSE', INV_STAFF_MEAL: 'EXPENSE', INV_ENTERTAINMENT: 'EXPENSE', ASSET_DISPOSAL: 'EXPENSE',
 }
 const options = (key: string) => accounts.value.filter((a) => a.is_postable && a.is_active && (!NEEDS[key] || a.account_type === NEEDS[key]))
 const changed = computed(() => entries.value.filter((e) => choice[e.map_key] !== e.account_id))
@@ -103,7 +107,7 @@ watch(() => pid.value, () => void load(), { immediate: true })
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatAccounting'), permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatAccounting'), permission: permissionName('accounting.view') }) }}</p>
 
   <template v-else>
     <Card class="mb-4">

@@ -34,7 +34,7 @@
 
 5. Ulangi langkah 3 dan 4 untuk petugas lain. Untuk menarik kembali tugas, centang tugasnya, pilih **Tidak ada (tarik kembali)**, lalu klik **Tugaskan**.
 
-Kartu beban kerja di atas daftar (berjudul tanggal bisnis) menunjukkan jumlah tugas setiap petugas: **Belum**, **Dikerjakan**, **Selesai**, dan **Dilewati**. Tugas yang belum dibagi tercantum di baris `Not assigned` (belum ditugaskan).
+Kartu beban kerja di atas daftar (berjudul tanggal bisnis) menunjukkan jumlah tugas setiap petugas: **Belum**, **Dikerjakan**, **Selesai**, dan **Dilewati**. Tugas yang belum dibagi tercantum di baris **Belum ditugaskan**.
 
 ### Petugas: mengerjakan kamar
 

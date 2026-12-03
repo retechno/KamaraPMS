@@ -45,14 +45,12 @@ Anda sudah memeriksa hari yang ditutup: pendapatan, pembayaran, saldo tamu, depo
 ## Perlu diperhatikan
 
 - **Hari yang masih terbuka.** Daily flash report untuk hari ini menulis "Sementara: {tanggal} masih terbuka, sehingga angkanya belum final dan belum ada control balance.". **Guest ledger** dan **Ledger deposit** menolak hari yang masih terbuka: "Laporan ini untuk hari bisnis yang sudah ditutup: pilih hari yang ditutup oleh audit malam.".
-- **Sebelum audit malam pertama** hotel, Guest ledger dan Ledger deposit menampilkan "Tanggal bisnis untuk posting ini tidak ada.", karena belum ada hari yang ditutup.
+- **Sebelum audit malam pertama** hotel, Guest ledger dan Ledger deposit menampilkan "Tanggal bisnis itu belum ada: belum dibuka, atau sebelum hari pertama hotel.", karena belum ada hari yang ditutup.
 - **Control balance berbeda.** Daily flash report memberi peringatan "Control balance berbeda: …" kalau pendapatan, pembayaran, dan perubahan guest ledger tidak saling cocok. Tidak ada yang diblokir. Minta akuntan memeriksa posting hari itu.
 - **Pendapatan belum dipetakan.** "{n} baris pendapatan tidak punya akun pendapatan dan ditampilkan sebagai belum dipetakan." berarti ada kode biaya tanpa akun. Minta administrator melengkapinya.
 - **Denda di Pembatalan dan no-show** adalah denda yang benar-benar diposting. Kalau belum diposting, kolom **Denda** menulis "belum diposting".
 - **Kartu Laporan Z semua laci** tidak tampil kalau peran Anda tidak boleh mengelola shift kasir.
 - **Istilah bahasa Inggris** di laporan ini memang dipakai di industri hotel: **Daily flash report**, **Guest ledger**, **Out of order**, **Out of service**, **House use** (pemakaian hotel), **Average room rate (ARR)**, **MTD** (bulan berjalan), **YTD** (tahun berjalan), **GTR** (total pendapatan kotor), **GTP** (total pembayaran), **Control balance**, **Allowance** (potongan harga setelah posting), dan **Pay-in/out** (kas masuk/keluar).
-- **Beberapa nilai di formulir bawah tampil sebagai kode bahasa Inggris**: di Ringkasan harian, **Status** tertulis `OPEN` (masih terbuka) atau `CLOSED` (sudah ditutup), dan **Tanggal bisnis** tertulis tahun-bulan-tanggal, misalnya `2026-11-23`. Di **Pendapatan**, kolom **Jenis** berupa kode, misalnya `ROOM` (kamar). Di **Kasir** dan baris "Pembayaran … (bersih)", metode bayar berupa kode: `CASH` (tunai), `CARD` (kartu), `BANK_TRANSFER` (transfer bank), `QRIS`, `OTHER` (lainnya), `CITY_LEDGER` (piutang perusahaan), `COMP` (komplimen).
-- **Judul tab browser** keenam laporan harian berbahasa Inggris, misalnya "Cancellations and no-shows".
 - **Neraca saldo hari itu** ada di Akuntansi, bukan di sini. Lihat [Laporan keuangan](../07-accounting/laporan-keuangan.md).
 
 ## Terkait

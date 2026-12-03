@@ -33,22 +33,21 @@
 
 ## Hasilnya
 
-- Setiap tutup hari membuat satu dokumen amenities untuk kamar yang ditempati malam itu, termasuk kamar komplimen dan house use. Kamar kosong dan out-of-order tidak dihitung.
+- Setiap tutup hari membuat satu dokumen amenities untuk kamar yang ditempati malam itu, termasuk kamar komplimen dan house use (kamar yang dipakai hotel sendiri). Kamar kosong dan kamar OOO (perbaikan) tidak dihitung.
 - Stok gudang housekeeping berkurang, dan jurnalnya dibuat saat itu: beban amenities (departemen Rooms) di debit, persediaan di kredit.
-- Dokumen amenities tampil juga di **Pemakaian & waste** dengan pilihan **Amenities otomatis**, dan di laporan **Amenities per bulan**.
+- Dokumen amenities tampil juga di **Pemakaian & bahan terbuang** dengan pilihan **Amenities otomatis**, dan di laporan **Amenities per bulan**.
 
 ## Perlu diperhatikan
 
 > ⚠️ Penting: pembalikan berlaku untuk seluruh dokumen, hanya sekali, dan bertanggal hari bisnis yang terbuka. Untuk mengoreksi sebagian barang, catat [pemakaian](pemakaian-dan-waste.md) ke arah sebaliknya, bukan pembalikan.
 
 - **Stok kurang tidak menghentikan tutup hari.** Stoknya menjadi minus dan muncul di laporan **Stok di bawah nol**: "{item}: butuh {need} {unit} malam ini, di rak {on_hand}. Tutup hari tetap jalan dan saldo jadi minus.". Isi lagi gudang housekeeping dengan [transfer](permintaan-barang-dan-transfer.md).
-- **Paket yang tidak bisa jalan menahan tutup hari**, misalnya gudang atau akun tidak aktif: "Paket amenities tidak bisa jalan: periksa gudang, akun, departemen, dan barangnya.". Pesan di kotak **Malam ini** bisa tampil dalam bahasa Inggris.
+- **Paket yang tidak bisa jalan menahan tutup hari**, misalnya gudang atau akun tidak aktif: "Paket amenities tidak bisa jalan: periksa gudang, akun, departemen, dan barangnya.". Kotak **Malam ini** menulis "Paket tidak bisa jalan malam ini. Periksa gudang, akun, dan barangnya:", lalu rincian penyebabnya. Rincian itu masih bisa tampil dalam bahasa Inggris.
 - **Gudang yang sedang diopname**: amenities malam itu ditahan, lalu diterapkan setelah opname selesai ("Gudang dibekukan oleh opname {number}: …").
 - **Setiap simpan membuat versi baru.** Versi lama tidak pernah diedit, dan dokumen yang sudah dibuat tetap memakai versinya.
-- **Kata "house use" dan "out-of-order"** tampil dalam bahasa Inggris (kamar untuk keperluan hotel, dan kamar rusak).
 
 ## Terkait
 
-- [Pemakaian dan waste](pemakaian-dan-waste.md)
+- [Pemakaian dan bahan terbuang](pemakaian-dan-waste.md)
 - [Menjalankan audit malam](../11-audit-malam/menjalankan-audit-malam.md)
 - [Laporan persediaan](laporan-persediaan.md)

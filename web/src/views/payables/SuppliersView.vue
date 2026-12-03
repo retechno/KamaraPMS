@@ -7,6 +7,7 @@ import { ApiError } from '@/api/problem'
 import type { GlAccount, Supplier } from '@/api/types'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { listAccounts } from '@/views/accounting/accountApi'
 
 const auth = useAuthStore()
@@ -35,6 +37,10 @@ const form = reactive({ code: '', name: '', contact_name: '', email: '', phone: 
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+const fieldLabels = computed(() => ({
+  code: t('payables.code'), name: t('payables.name'), contact_name: t('payables.contact'), email: t('payables.email'), phone: t('payables.phone'), tax_id: t('payables.taxId'),
+  address: t('payables.address'), city: t('payables.city'), payment_terms_days: t('payables.terms'), default_account_id: t('payables.usualExpense'), bank_details: t('payables.bankDetails'), notes: t('payables.notes'),
+}))
 const expenseAccounts = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active && a.account_type !== 'REVENUE'))
 const visible = computed(() => {
   const q = filter.q.trim().toLowerCase()
@@ -130,11 +136,11 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="supplier-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 6)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['code', 'name', 'email', 'payment_terms_days', 'default_account_id']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('payables.sNoAccess', { permission: 'payables.view' }) }}</p>
+  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('payables.sNoAccess', { permission: permissionName('payables.view') }) }}</p>
   <template v-else>
     <Card v-if="editing" class="mb-4">
       <form v-autofocus="editing" novalidate data-testid="supplier-form" @submit.prevent="save">

@@ -7,6 +7,7 @@ import type { Approval, OpenBill, Supplier, SupplierPayment } from '@/api/types'
 import ApprovalDialog from '@/components/ApprovalDialog.vue'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
@@ -21,6 +22,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { newIdempotencyKey } from '@/utils/reservations'
 import { fromMilli, toMilli } from '@/views/accounting/accountMeta'
 
@@ -46,6 +48,16 @@ let postKey = newIdempotencyKey()
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+/** The bills of the last payment sent, in its order: the server names an allocation by its place in it (`allocations[1].amount`). */
+const sentBills = ref<number[]>([])
+const allocationError = (billId: number): string | undefined => {
+  const i = sentBills.value.indexOf(billId)
+  return i < 0 ? undefined : (fieldError(`allocations[${i}].amount`) ?? fieldError(`allocations[${i}].bill_id`))
+}
+const fieldLabels = computed(() => ({
+  supplier_id: t('payables.supplier'), payment_date: t('payables.paymentDate'), payment_method: t('payables.paidFrom'), reference_number: t('payables.reference'),
+  remarks: t('payables.remarks'), allocations: t('payables.bTitle'),
+}))
 const METHODS = ['CASH', 'BANK_TRANSFER', 'OTHER'] as const
 const methodLabel = (m: string): string => t(`payables.m_${m}` as 'payables.m_CASH')
 const columns = computed<Column<SupplierPayment>[]>(() => [
@@ -149,12 +161,14 @@ async function post(): Promise<void> {
   busy.value = true
   error.value = null
   notice.value = ''
+  const allocations = openBills.value.filter((b) => (amounts[b.bill_id] ?? '').trim() !== '')
+  sentBills.value = allocations.map((b) => b.bill_id)
   try {
     const { data } = await api.POST('/api/v1/properties/{propertyId}/payables/payments', {
       params: { path: { propertyId }, header: { 'Idempotency-Key': postKey } },
       body: {
         supplier_id: form.supplier_id, payment_date: form.payment_date, payment_method: form.method as 'CASH', reference_number: form.reference || undefined, remarks: form.remarks || undefined,
-        allocations: openBills.value.filter((b) => (amounts[b.bill_id] ?? '').trim() !== '').map((b) => ({ bill_id: b.bill_id, amount: (amounts[b.bill_id] ?? '').trim() })),
+        allocations: allocations.map((b) => ({ bill_id: b.bill_id, amount: (amounts[b.bill_id] ?? '').trim() })),
       },
     })
     postKey = newIdempotencyKey()
@@ -203,11 +217,11 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="payment-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 6)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['supplier_id', 'payment_date', 'allocations[].amount', 'allocations[].bill_id']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('payables.pNoAccess', { permission: 'payables.view' }) }}</p>
+  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('payables.pNoAccess', { permission: permissionName('payables.view') }) }}</p>
   <template v-else>
     <Card v-if="creating" class="mb-4">
       <form v-autofocus novalidate data-testid="payment-form" @submit.prevent="guardForm($event) && post()">
@@ -240,8 +254,8 @@ watch(() => pid.value, () => {
           <template v-if="openBills.length">
             <DataTable class="mt-4" :columns="openColumns" :rows="openBills" row-key="bill_id" :row-test-id="(b) => `open-${b.bill_number}`" :caption="t('payables.pPay')" data-testid="open-bills">
               <template #cell-pay="{ row }">
-                <Input v-model="amounts[row.bill_id]" class="ml-auto w-36 text-right" :name="`pay_${row.bill_number}`" inputmode="decimal" :aria-invalid="!!fieldError(`allocations[${openBills.indexOf(row)}].amount`)" />
-                <small v-if="fieldError(`allocations[${openBills.indexOf(row)}].amount`)" role="alert" class="text-xs text-destructive">{{ fieldError(`allocations[${openBills.indexOf(row)}].amount`) }}</small>
+                <Input v-model="amounts[row.bill_id]" class="ml-auto w-36 text-right" :name="`pay_${row.bill_number}`" inputmode="decimal" :aria-invalid="!!allocationError(row.bill_id)" />
+                <small v-if="allocationError(row.bill_id)" role="alert" class="text-xs text-destructive">{{ allocationError(row.bill_id) }}</small>
               </template>
               <template #footer>
                 <div class="mt-2 flex items-center justify-between border-t border-border pt-3">

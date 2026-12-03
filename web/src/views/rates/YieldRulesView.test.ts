@@ -41,7 +41,8 @@ function mountView(permissions = ['rate.manage']) {
 }
 
 describe('YieldRulesView', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn(async (path: string) => {
       if (path.endsWith('/yield-rules')) return { data: { data: [rule(), rule({ id: 2, code: 'OFFSEASON', name: 'Low season', is_active: false, weekdays: null, occupancy_from: null, adjustment_value: '-10.0000', cap_amount: null })] } }
       if (path.endsWith('/rate-plans')) return { data: { data: [{ id: 3, code: 'BAR', name: 'Best' }] } }
@@ -60,10 +61,11 @@ describe('YieldRulesView', () => {
     const busy = w.get('[data-testid=rule-BUSY]').text()
     expect(busy).toContain('DLX')
     expect(busy).toContain('Fri Sat')
-    expect(busy).toContain('occupancy 70.00% to 100%')
-    expect(busy).toContain('+20.0000%')
+    expect(busy).toContain('occupancy 70% to 100%')
+    expect(busy).toContain('+20%')
+    expect(busy).toContain('(– to 1,500,000)')
     expect(w.get('[data-testid=rule-OFFSEASON]').text()).toContain('Off')
-    expect(w.get('[data-testid=rule-OFFSEASON]').text()).toContain('-10.0000%')
+    expect(w.get('[data-testid=rule-OFFSEASON]').text()).toContain('-10%')
   })
 
   it('creates a rule with its conditions and adjustment', async () => {
@@ -153,6 +155,34 @@ describe('YieldRulesView', () => {
     expect(w.find('[data-testid=edit-BUSY]').exists()).toBe(false)
     expect(w.find('[data-testid=read-only]').exists()).toBe(true)
     expect(w.find('[data-testid=rule-BUSY]').exists()).toBe(true)
+    expect(w.get('[data-testid=read-only]').text()).toContain('Manage rate plans and rates')
+  })
+
+  it('writes dates, amounts and percentages as the page does, in Indonesian', async () => {
+    await setLocale('id')
+    GET = vi.fn(async (path: string) => {
+      if (path.endsWith('/yield-rules')) return { data: { data: [rule({ stay_from: '2026-12-24', stay_to: '2026-12-31', occupancy_from: '72.50', adjustment_type: 'AMOUNT', adjustment_value: '50000.000', floor_amount: '500000', cap_amount: '2000000' })] } }
+      if (path.endsWith('/rate-plans')) return { data: { data: [{ id: 3, code: 'BAR', name: 'Best' }] } }
+      if (path.endsWith('/room-types')) return { data: { data: [{ id: 5, code: 'DLX', name: 'Deluxe' }] } }
+      if (path.endsWith('/rate-quotes')) return { data: { ...quote, nights: [{ ...quote.nights[0], occupancy_percent: '2.00' }] } }
+      return { data: {} }
+    })
+    const w = mountView()
+    await flushPromises()
+    const busy = w.get('[data-testid=rule-BUSY]').text()
+    expect(busy).toContain('menginap 24 Des 2026 sampai 31 Des 2026')
+    expect(busy).toContain('okupansi 72,5% sampai 100%')
+    expect(busy).toContain('+50.000')
+    expect(busy).toContain('(500.000 sampai 2.000.000)')
+    expect(busy).not.toContain(' to ')
+    await w.get('select[name=quote_plan]').setValue(3)
+    await w.get('select[name=quote_type]').setValue(5)
+    await w.get('input[name=quote_arrival]').setValue('2026-10-03')
+    await w.get('input[name=quote_departure]').setValue('2026-10-04')
+    await w.get('form[data-testid=quote-form]').trigger('submit')
+    await flushPromises()
+    expect(w.get('[data-testid=quote]').text()).toContain('2,00%')
+    await setLocale('en')
   })
 })
 

@@ -74,5 +74,5 @@
 ## Terkait
 
 - [Rantai persetujuan](rantai-persetujuan.md)
-- [Pemakaian dan waste](pemakaian-dan-waste.md)
+- [Pemakaian dan bahan terbuang](pemakaian-dan-waste.md)
 - [Opname](opname.md)

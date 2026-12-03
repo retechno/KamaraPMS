@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import RatePlansView from './RatePlansView.vue'
@@ -33,7 +34,8 @@ function mountView(permissions: string[] = ['rate.manage']) {
 }
 
 describe('RatePlansView', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn()
     POST = vi.fn()
     PATCH = vi.fn()
@@ -82,7 +84,7 @@ describe('RatePlansView', () => {
     await w.get('input[name=code]').setValue('COMP')
     await w.get('input[name=name]').setValue('Complimentary')
     await w.get('select[name=occupancy_kind]').setValue('COMPLIMENTARY')
-    expect(w.find('[data-testid=kind-hint]').exists()).toBe(true)
+    expect(w.get('[data-testid=kind-hint]').text()).toContain('"Book complimentary and house use rooms"')
     await w.get('[data-testid=plan-form]').trigger('submit')
     await flushPromises()
     expect(POST.mock.calls[0]?.[1]).toMatchObject({ body: { code: 'COMP', occupancy_kind: 'COMPLIMENTARY' } })
@@ -123,7 +125,19 @@ describe('RatePlansView', () => {
     const w = mountView([])
     await flushPromises()
     expect(w.find('[data-testid=new-plan]').exists()).toBe(false)
-    expect(w.get('[data-testid=read-only]').text()).toContain('rate.manage')
+    expect(w.get('[data-testid=read-only]').text()).toContain('Manage rate plans and rates')
+    expect(w.get('[data-testid=read-only]').text()).not.toContain('rate.manage')
     expect(w.find('[data-testid=plan-BAR] button').exists()).toBe(false)
+  })
+
+  it('names the permission a free room needs, the one the server checks, in Indonesian', async () => {
+    await setLocale('id')
+    const w = mountView()
+    await flushPromises()
+    await w.get('[data-testid=new-plan]').trigger('click')
+    await w.get('select[name=occupancy_kind]').setValue('HOUSE_USE')
+    const hint = w.get('[data-testid=kind-hint]').text()
+    expect(hint).toContain('"Memesan kamar komplimen dan pemakaian hotel"')
+    expect(hint).not.toContain('reservation.')
   })
 })

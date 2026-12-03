@@ -19,7 +19,7 @@ import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { windowDates } from '@/utils/blocks'
 import { addDays, weekdayLabels } from '@/utils/dates'
-import { formatMoney } from '@/utils/format'
+import { formatDateShort, formatMoney } from '@/utils/format'
 import { guardForm } from '@/utils/forms'
 
 const auth = useAuthStore()
@@ -49,7 +49,7 @@ const fieldError = (field: string) => error.value?.fieldMessage(field)
 // amount by "typeId/date"
 const amounts = computed(() => new Map((grid.value?.rates ?? []).map((r) => [`${r.room_type_id}/${r.stay_date}`, r.amount])))
 const cell = (typeId: number, date: string) => amounts.value.get(`${typeId}/${date}`)
-const dayLabel = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`
+const dayLabel = (d: string) => formatDateShort(d)
 const weekdayOf = (d: string) => WEEKDAYS.value[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7]?.label ?? ''
 
 async function loadBase(): Promise<void> {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api } from '@/api/client'
@@ -20,6 +21,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { addYears, yearLabel } from './budgetMath'
 
 /** The budgets of the property: a list of versions by fiscal year, and the form that starts a draft (empty, or a copy of a version). */
@@ -57,7 +59,10 @@ const yearOptions = computed(() => {
   return starts.map((s) => ({ value: s, label: yearLabel(s) }))
 })
 const copySource = computed(() => budgets.value.find((b) => String(b.id) === form.copy_from_id))
-const label = (b: Budget) => t('budget.versionLabel', { year: b.year_label, version: b.version, name: b.name })
+const label = (b: Budget) => t('budget.versionLabel', { year: yearLabel(b.year_start), version: b.version, name: b.name })
+const fieldLabels = computed(() => ({
+  year_start: t('budget.year'), copy_from_id: t('budget.copyFrom'), name: t('budget.name'), description: t('budget.description'), source_year_start: t('budget.copyFrom'),
+}))
 
 async function load(): Promise<void> {
   const propertyId = pid.value
@@ -117,10 +122,10 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="budget-error">
-<template v-for="(f, i) in error.fieldErrors ?? []" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" />
 </ErrorNotice>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: 'budget.view' }) }}</p>
+  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: permissionName('budget.view') }) }}</p>
   <template v-else>
     <Card v-if="creating" class="mb-4">
       <form v-autofocus novalidate data-testid="new-form" @submit.prevent="guardForm($event) && create()">
@@ -130,7 +135,7 @@ watch(() => pid.value, () => {
             <FormField :label="t('budget.year')" :hint="copySource ? t('budget.copyKeepsYear') : t('budget.yearHint')">
               <template #default="{ id }">
                 <NativeSelect v-if="yearOptions.length" :id="id" v-model="form.year_start" name="year_start" :disabled="!!copySource">
-                  <option v-for="y in yearOptions" :key="y.value" :value="y.value">{{ y.label }} ({{ y.value }})</option>
+                  <option v-for="y in yearOptions" :key="y.value" :value="y.value">{{ y.label }} ({{ $date(y.value) }})</option>
                 </NativeSelect>
                 <DateInput v-else :id="id" v-model="form.year_start" name="year_start" :disabled="!!copySource" />
               </template>
@@ -160,7 +165,7 @@ watch(() => pid.value, () => {
     <Card>
       <EmptyState v-if="loaded && !budgets.length" :action-label="can('budget.manage') && !creating ? t('budget.new') : ''" @action="startCreating" :title="t('budget.empty')" :description="t('budget.emptyHint')" data-testid="empty" />
       <DataTable v-else :columns="columns" :rows="budgets" row-key="id" :loading="!loaded" :row-test-id="(b) => `budget-${b.id}`" :caption="t('budget.title')" data-testid="budgets">
-        <template #cell-year_label="{ row }"><b>{{ row.year_label }}</b></template>
+        <template #cell-year_label="{ row }"><b>{{ yearLabel(row.year_start) }}</b></template>
         <template #cell-version="{ row }">v{{ row.version }}</template>
         <template #cell-status="{ row }">
           <Badge :variant="row.status === 'ACTIVE' ? 'success' : row.status === 'DRAFT' ? 'secondary' : 'outline'" :data-status="row.status">{{ t(`budget.status.${row.status}`) }}</Badge>

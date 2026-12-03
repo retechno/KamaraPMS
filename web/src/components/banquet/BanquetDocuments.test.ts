@@ -149,6 +149,21 @@ describe('the documents tab', () => {
     expect(w.get('[data-testid=email-9]').text()).toContain('mailbox full')
   })
 
+  it('names the language of a document and the error of the mail server in the language of the page', async () => {
+    await setLocale('id')
+    GET = vi.fn(async (path: string) => ({ data: path.endsWith('/emails') ? emails(true) : docs }))
+    const w = await mountIt(BanquetDocsTab, { propertyId: 7, event: event(), canManage: true, canConfirm: true })
+    const line = w.get('[data-testid=email-9]').text()
+    expect(line).toContain('· Indonesia')
+    expect(line).not.toContain('· ID')
+    // the error itself is the mail server's own words; only the label around it is translated
+    expect(w.get('[data-testid=email-error-9]').text()).toBe('Galat dari server e-mail: mailbox full')
+    await w.get('[data-testid=contract-send]').trigger('click')
+    await flushPromises()
+    const options = document.body.querySelectorAll('[data-testid=send-dialog] select[name=language] option')
+    expect([...options].map((o) => o.textContent)).toEqual(['Inggris', 'Indonesia'])
+  })
+
   it('sends the contract to the address in the dialog, in the language chosen', async () => {
     GET = vi.fn(async (path: string) => ({ data: path.endsWith('/emails') ? emails(true) : docs }))
     POST = vi.fn(async () => ({ data: {} }))

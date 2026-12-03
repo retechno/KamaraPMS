@@ -228,7 +228,7 @@ const steps = ['1', '2', '3', '4'] as const
       <p v-if="setup && setup.issues.length === 0" class="m-0 text-sm text-muted-foreground" data-testid="setup-ok">{{ t('inventory.costing.setupOk') }}</p>
       <ul v-else class="m-0 flex list-none flex-col gap-1 p-0 text-sm">
         <li v-for="(i, n) in setup?.issues ?? []" :key="n" class="flex items-start gap-2" :data-testid="`issue-${i.code}`">
-          <Badge :variant="i.severity === 'ERROR' ? 'destructive' : 'warning'">{{ i.code }}</Badge><span>{{ findingText(i, i.severity === 'ERROR' ? 'blocker' : 'warning') }}</span>
+          <Badge :variant="i.severity === 'ERROR' ? 'destructive' : 'warning'" class="shrink-0">{{ t(`inventory.costing.severity.${i.severity}`) }}</Badge><span>{{ findingText(i, i.severity === 'ERROR' ? 'blocker' : 'warning') }}</span>
         </li>
       </ul>
     </section>
@@ -253,7 +253,7 @@ const steps = ['1', '2', '3', '4'] as const
           </thead>
           <tbody>
             <tr v-for="r in queue.rows" :key="r.id" class="border-t border-border align-top" :data-testid="`queue-row-${r.id}`">
-              <td class="py-2 pr-2">{{ r.product_name }} <span class="text-xs text-muted-foreground">× {{ r.quantity }}</span></td>
+              <td class="py-2 pr-2">{{ r.product_name }} <span class="text-xs text-muted-foreground">× {{ formatQty(r.quantity) }}</span></td>
               <td class="py-2 pr-2">{{ r.outlet_name }}</td>
               <td class="py-2 pr-2">{{ r.bill_number }}</td>
               <td class="py-2 pr-2">{{ t(`inventory.queue.kinds.${r.kind}`) }}</td>

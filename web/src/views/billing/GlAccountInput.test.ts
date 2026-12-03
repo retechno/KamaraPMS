@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import GlAccountInput from './GlAccountInput.vue'
@@ -25,7 +26,8 @@ function mountInput(kind: 'CHARGE_CODE' | 'TAX' | 'SERVICE_CHARGE', value: strin
 let w: ReturnType<typeof mountInput>
 
 describe('GlAccountInput', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn()
   })
 
@@ -76,5 +78,13 @@ describe('GlAccountInput', () => {
     await flushPromises()
     expect(m.find('[data-testid=account-hint]').exists()).toBe(false)
     expect(m.find('input').exists()).toBe(true)
+  })
+
+  it('names the type of an account that does not fit in the language of the page', async () => {
+    await setLocale('id')
+    w = mountInput('TAX', '4110')
+    await flushPromises()
+    const hint = w.get('[data-testid=account-hint]').text()
+    expect(hint).toBe('4110 Room revenue termasuk Pendapatan, yang tidak cocok di sini: jumlah masuk ke akun utang pajak.')
   })
 })

@@ -2,6 +2,7 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { resetDepartments } from '@/composables/useDepartments'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -267,7 +268,7 @@ describe('the register history of an asset (KD-09)', () => {
     const text = (i: number) => body(`[data-testid=history-${i}]`).text()
     expect(text(0)).toContain('Residual value changed: 0 → 500,000')
     expect(text(1)).toContain('Method changed: Straight line → Declining balance ×2')
-    expect(text(2)).toContain('Category changed: FFE → BLDG')
+    expect(text(2)).toContain('Category changed: FF&E → BLDG') // the name of a category the page knows, the code of one it does not
     expect(text(3)).toContain('Value added: 2,000,000')
     for (const i of [0, 1, 2, 3]) expect(text(i)).not.toContain('object')
   })
@@ -433,6 +434,54 @@ describe('the disposals and their approval', () => {
     expect(has('[data-testid=reverse-dialog]')).toBe(false) // the dialog of approval takes its place
     expect(document.body.querySelector('input[type=password]')).not.toBeNull()
   })
+
+  // Owner decision #5: the reversal is Own on the server (internal/assets/disposal.go ReverseDisposal): who holds asset.dispose approves their own while the rule allows it.
+  async function toApproval(): Promise<void> {
+    await at()
+    await click('[data-testid=tab-disposals]')
+    await click('[data-testid=reverse-FAD-000003]')
+    await type('input[name=reason]', 'entered twice')
+    await click('[data-testid=reverse-next]')
+  }
+
+  it('asks no approver under the rule FREE and reverses with the reason alone', async () => {
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'FREE', threshold: null }]
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(false)
+    expect(has('input[name=approval_email]')).toBe(false)
+    await click('[data-testid=approval-submit]')
+    expect(callTo(POST, '/disposals/{id}/reverse')?.[1].body).toEqual({ reason: 'entered twice' })
+  })
+
+  it('asks for the approver when the rule asks for someone else, with the amount of the server (the larger of the carrying value and the proceeds)', async () => {
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'DISTINCT', threshold: null }]
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(true)
+    unmountAll()
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'DISTINCT_ABOVE', threshold: '23000000' }] // carrying 22,625,000 is under it, the proceeds 25,000,000 are above
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(true)
+    expect(body('[data-testid=approval-rule]').attributes('data-rule')).toBe('above')
+    unmountAll()
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'DISTINCT_ABOVE', threshold: '25000000' }]
+    await toApproval()
+    expect(has('input[name=approval_password]')).toBe(false)
+  })
+
+  it('shows the fields when the server still asks for an approver, and sends them with the same reason', async () => {
+    rules = [{ kind: 'ASSET_DISPOSAL', rule: 'FREE', threshold: null }]
+    await toApproval()
+    POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Unprocessable', status: 422, code: 'APPROVAL_REQUIRED', detail: 'this change needs an approval' }))
+    await click('[data-testid=approval-submit]')
+    expect(has('input[name=approval_password]')).toBe(true)
+    expect(body('[data-testid=approval-refused]').text()).toContain('The server now asks for an approver')
+    await type('input[name=approval_email]', 'boss@hotel.test')
+    await type('input[name=approval_password]', 'secret-pass')
+    await click('[data-testid=approval-submit]')
+    const calls = POST.mock.calls.filter((c) => String(c[0]).endsWith('/disposals/{id}/reverse'))
+    expect(calls).toHaveLength(2)
+    expect(calls[1]![1].body).toEqual({ reason: 'entered twice', approval: { email: 'boss@hotel.test', password: 'secret-pass' } })
+  })
 })
 
 describe('the waiting list adds value to an asset', () => {
@@ -538,5 +587,26 @@ describe('the dialogs of the asset page, what is seen is what is sent', () => {
     await click('[data-testid=revise-confirm]')
     expect(callTo(POST, '/assets/{id}/revisions')).toBeUndefined()
     expect(document.body.textContent).toContain('Write as dd/mm/yyyy')
+  })
+})
+
+describe('D2a: the asset dialogs of the waiting list', () => {
+  it('adds the line to the values of the asset in decimals, never as a float', async () => {
+    const small = { ...asset, cost: '0.10', carrying_value: '0.10' }
+    await setup(AssetWaitingView, MANAGE, '/assets/waiting', (path) => (path.endsWith('/assets/waiting') ? { data: { ...waitingPage(), data: [{ ...waitingLine, cost: '0.20' }] } } : path.endsWith('/assets') ? { data: { data: [small], total: 1, summary } } : ok(path)))
+    usePropertyStore().current = { id: 7, currency_decimals: 2 } as never
+    await click('[data-testid=add-1]')
+    await choose('[data-testid=addvalue-asset]', 2)
+    expect(body('[data-testid=addvalue-cost-after]').text()).toBe('0.30') // 0.1 + 0.2 is 0.30000000000000004 as floats
+    expect(body('[data-testid=addvalue-carrying-after]').text()).toBe('0.30')
+  })
+
+  it('says why a line cannot become an asset (the reason of LINE_NOT_ELIGIBLE), in the language of the page', async () => {
+    setLocale('id')
+    await setup(AssetWaitingView, MANAGE, '/assets/waiting')
+    await click('[data-testid=make-1]')
+    POST = vi.fn().mockRejectedValue(new ApiError({ type: 'about:blank', title: 'Conflict', status: 409, code: 'LINE_NOT_ELIGIBLE', detail: 'the journal line cannot become an asset', context: { reason: 'OPERATING_EQUIPMENT_EXPENSED', journal: 'JV-000011', line: 1 } }))
+    await click('[data-testid=make-confirm]')
+    expect(body('[data-testid=not-eligible]').text()).toBe('Properti membebankan peralatan operasional langsung saat dibeli (pengaturan aset).')
   })
 })

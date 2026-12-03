@@ -286,8 +286,8 @@ watch(outletId, () => { if (loaded.value) void loadPlan() })
           <div class="grid grid-cols-2 gap-2">
             <label class="text-xs text-muted-foreground">{{ t('pos.floor.width') }}<Input v-model.number="selTable.w" type="number" min="1" max="60" name="table_w" class="mt-1 h-10" @input="touch" /></label>
             <label class="text-xs text-muted-foreground">{{ t('pos.floor.height') }}<Input v-model.number="selTable.h" type="number" min="1" max="60" name="table_h" class="mt-1 h-10" @input="touch" /></label>
-            <label class="text-xs text-muted-foreground">X<Input v-model.number="selTable.x" type="number" min="0" name="table_x" class="mt-1 h-10" @input="touch" /></label>
-            <label class="text-xs text-muted-foreground">Y<Input v-model.number="selTable.y" type="number" min="0" name="table_y" class="mt-1 h-10" @input="touch" /></label>
+            <label class="text-xs text-muted-foreground">{{ t('pos.floor.x') }}<Input v-model.number="selTable.x" type="number" min="0" name="table_x" class="mt-1 h-10" @input="touch" /></label>
+            <label class="text-xs text-muted-foreground">{{ t('pos.floor.y') }}<Input v-model.number="selTable.y" type="number" min="0" name="table_y" class="mt-1 h-10" @input="touch" /></label>
           </div>
         </div>
         <div v-else-if="selMark" class="flex flex-col gap-2" data-testid="mark-form">

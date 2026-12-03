@@ -32,7 +32,7 @@
 4. Di daftar **Perawatan**, klik nomor permintaan. Rinciannya terbuka di bawah daftar.
 5. Pilih teknisi di **Ditugaskan ke**, lalu klik **Simpan penugasan**. Prioritas bisa diubah di bagian yang sama.
 6. Saat mulai bekerja, klik **Mulai dikerjakan**. Status menjadi **Sedang dikerjakan**.
-7. Kalau kamar tidak boleh dijual selama perbaikan, isi bagian **Keluarkan kamar dari penjualan**: pilih **Rusak (OOO)** atau **Tidak dilayani (OOS)**, isi **Sampai (tidak termasuk)**, lalu klik **Blokir kamar**. Muncul pesan "Kamar dikeluarkan dari penjualan.". Blokir dimulai hari ini.
+7. Kalau kamar tidak boleh dijual selama perbaikan, isi bagian **Keluarkan kamar dari penjualan**: pilih **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**, isi **Sampai (tidak termasuk)**, lalu klik **Blokir kamar**. Muncul pesan "Kamar dikeluarkan dari penjualan.". Blokir dimulai hari ini.
 
    ![Rincian permintaan dengan tombol penanganan dan blokir kamar](../screenshots/housekeeping-perawatan-07.png)
 

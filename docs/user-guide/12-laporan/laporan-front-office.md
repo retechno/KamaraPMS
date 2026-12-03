@@ -18,7 +18,7 @@ Laporan di halaman ini hanya untuk dibaca dan diunduh. Untuk mengerjakan check-i
    |---|---|---|
    | Laporan | Ya | Laporan yang ingin dilihat (daftarnya di bawah). Bawaan: **Pendapatan**. |
    | Tanggal | Untuk laporan satu tanggal | Bawaan: tanggal bisnis hari ini. |
-   | Dari / Sampai | Untuk laporan satu rentang | Bawaan: enam hari sebelum tanggal bisnis sampai tanggal bisnis. Paling panjang satu tahun. |
+   | Dari / Sampai | Untuk laporan satu rentang | Bawaan: enam hari sebelum tanggal bisnis sampai tanggal bisnis. Paling panjang 366 hari, kedua ujungnya dihitung. |
    | Tidak bersih setidaknya (jam) | Untuk **Kamar yang belum bersih** | Misalnya `4`: hanya kamar yang belum bersih empat jam atau lebih. |
 
    ![Formulir laporan dengan Kedatangan dipilih](../screenshots/laporan-fo-02.png)
@@ -52,11 +52,10 @@ Tabel laporan tampil di layar, dan bisa diunduh sebagai CSV. Kalau tidak ada dat
 - **Okupansi dan statistik hanya menghitung hari yang sudah ditutup** oleh audit malam. Hari ini baru muncul setelah audit malam malam ini.
 - **ADR** adalah pendapatan kamar dibagi malam berbayar yang terjual. **Kamar komplimen** dihitung terisi tetapi tidak terjual. **Kamar pemakaian hotel** tidak dihitung terisi dan tidak tersedia.
 - **Kamar gratis** dinilai dengan tarif paket tarif acuan properti. Kalau properti belum punya paket tarif acuan, malamnya dihitung tetapi bernilai nol. Paket tarif acuan diatur administrator.
-- **Beberapa nilai tampil sebagai kode bahasa Inggris** dari sistem, misalnya kolom **Status** di Kedatangan (`CONFIRMED` terkonfirmasi, `CHECKED_IN` sudah check-in, `COMPLETED` sudah check-out, `NO_SHOW` tidak datang, `CANCELLED` batal) dan di Keberangkatan (`OPEN` masih menginap, `CHECKED_OUT` sudah check-out). Di **Kamar yang belum bersih**, kolom status, okupansi, dan prioritas juga berupa kode, dan kolom **Sejak (UTC)** memakai jam UTC, bukan jam hotel (misalnya WITA = UTC + 8 jam).
-- **Kolom Okup. %** di Okupansi dan statistik tidak diberi tanda %. Angka `16` artinya 16%.
+- **Kolom Sejak (UTC)** di **Kamar yang belum bersih** memakai jam UTC, bukan jam hotel (misalnya WITA = UTC + 8 jam).
 - **Tidak ada laporan perkiraan (forecast)** di halaman ini. Untuk melihat kamar yang terisi beberapa hari ke depan, pakai kartu **14 malam ke depan** di [Kinerja dan dasbor](kinerja-dan-dasbor.md) atau [Bagan kamar dan ketersediaan](../01-front-desk/bagan-kamar-dan-ketersediaan.md).
-- **Rentang lebih dari satu tahun**, atau **Sampai** sebelum **Dari**, ditolak dengan pesan merah di atas halaman.
-- Kalau Anda melihat "Peran Anda di properti ini tidak diizinkan melihat laporan (izin report.view)." (peran Anda belum boleh melihat laporan), minta administrator menambahkan izin **Lihat laporan** pada peran Anda. Lihat [Peran](../13-pengaturan/peran.md).
+- **Rentang lebih dari 366 hari**, atau **Sampai** sebelum **Dari**, tidak dijalankan. Di bawah **Sampai** tertulis "Satu laporan paling panjang 366 hari." atau "Sampai harus sama dengan atau sesudah Dari.". Ubah tanggalnya, lalu klik **Jalankan** lagi.
+- Kalau Anda melihat "Peran Anda di properti ini tidak diizinkan melihat laporan (izin "Melihat dan mengekspor laporan").", minta administrator menambahkan izin **Melihat dan mengekspor laporan** pada peran Anda. Lihat [Peran](../13-pengaturan/peran.md).
 
 ## Terkait
 

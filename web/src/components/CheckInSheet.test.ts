@@ -296,8 +296,16 @@ describe('the room step', () => {
     expect(post('/check-in')[0]?.[1]).toMatchObject({ body: { room_id: 21, override_room_not_ready: true, override_reason: 'guest is waiting' } })
   })
 
-  it('keeps the upgrade path: another room type is marked as an upgrade', async () => {
+  it('offers only the booked room type to a role without reservation.upgrade (frontdesk/service.go refuses another type)', async () => {
     setup()
+    await flushPromises()
+    await enter()
+    const offered = Array.from(document.body.querySelectorAll('select[name=room_type] option')).map((o) => o.textContent?.trim())
+    expect(offered).toEqual(['SUP (booked)'])
+  })
+
+  it('keeps the upgrade path: another room type is marked as an upgrade', async () => {
+    setup({ permissions: ['reservation.read', 'reservation.update', 'frontdesk.checkin', 'payment.post', 'guest.write', 'reservation.upgrade'] })
     await flushPromises()
     await enter()
     await find('select[name=room_type]').setValue(11)

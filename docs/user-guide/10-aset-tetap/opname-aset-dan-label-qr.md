@@ -25,7 +25,7 @@
    ![Daftar opname aset](../screenshots/aset-opname-04.png)
 
 5. Klik **Nyalakan kamera**. Untuk seluruh properti, pindai dulu QR tempatnya, lalu pindai aset yang ada di dalamnya. Kalau kamera tidak bisa dipakai, ketik kodenya di **Ketik kode** (`FA:…`, `FL:…`, atau nomor aset), lalu klik **Tambah**.
-6. Periksa daftar **Sudah dipindai** (**Ditemukan**, **Di lokasi lain**, **Tidak diharapkan di sini**, **Rusak**) dan **Belum dipindai**. Untuk aset yang rusak, klik **Rusak** dan isi **Apa yang rusak**.
+6. Periksa daftar **Sudah dipindai** (**Ditemukan**, **Di lokasi lain**, **Tidak diharapkan di sini**, **Rusak**) dan **Belum dipindai**. Untuk aset yang rusak, klik **Rusak** dan isi **Apa yang rusak** (wajib).
 
    ![Opname yang sedang berjalan](../screenshots/aset-opname-06.png)
 
@@ -48,8 +48,8 @@
 
 - **QR hanya berisi kode** aset atau lokasi, bukan alamat web. Pemindaian dilakukan di dalam KamaraPMS, jadi Anda tetap perlu masuk.
 - **Satu tempat hanya punya satu opname terbuka**: "Opname di tempat ini sudah dibuka. Tutup dulu.".
-- **Catatan Apa yang rusak** wajib diisi, walaupun tidak bertanda wajib. Kalau kosong, penolakannya muncul sebagai pesan di pojok layar.
-- **Tempat** pada opname seluruh properti tampil sebagai kode mentah, misalnya `FL:…`.
+- **Catatan Apa yang rusak** wajib diisi. Tombol **Rusak** di jendelanya baru aktif setelah catatan terisi, dan penolakan dari server tampil di jendela itu.
+- **Tempat** pada opname seluruh properti tampil dengan nama lokasinya setelah QR tempatnya dipindai.
 - **"Kamera tidak diizinkan. Izinkan di browser, atau ketik kodenya."**: izinkan kamera di pengaturan browser, atau ketik kodenya.
 
 ## Terkait

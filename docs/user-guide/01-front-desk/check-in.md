@@ -55,7 +55,7 @@ Tamu tanpa reservasi dicatat lewat [Walk-in](walk-in.md).
 - **Deposit sudah diterima tetapi check-in gagal?** Uangnya aman di reservasi. Klik **Coba check-in lagi**. Uangnya tidak akan tercatat dua kali.
 - **Tombol Check-in tidak ada** di baris tamu kalau tanggal kedatangannya bukan tanggal bisnis hari ini (**Bukan hari ini**), atau kalau peran Anda tidak boleh check-in.
 - **Rombongan:** check-in grup dilakukan dari halaman grupnya.
-- **Memilih tipe kamar lain** di langkah **Kamar** berarti naik kelas (upgrade), dan butuh izin khusus.
+- **Memilih tipe kamar lain** di langkah **Kamar** berarti naik kelas (upgrade), dan butuh izin khusus. Tanpa izin itu, pilihan **Tipe kamar** hanya berisi tipe yang dipesan.
 
 ## Terkait
 

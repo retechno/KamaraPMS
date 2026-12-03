@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
 import type { Department, InventoryApprovalCheck, InventoryApprovalLevelCheck, InventoryItem, InventoryRequest, InventoryRequestLineInput, InventorySupplier, InventorySupplierItem, InventoryWarehouse } from '@/api/types'
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import FormField from '@/components/app/FormField.vue'
 import MoneyInput from '@/components/app/MoneyInput.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
@@ -20,7 +21,7 @@ import { departmentLabel, loadDepartments } from '@/composables/useDepartments'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
-import { formatDate, formatMoney } from '@/utils/format'
+import { formatDate, formatDateTime, formatMoney } from '@/utils/format'
 import { addMoney, formatQty, isDecimal, multiply } from '@/utils/inventory'
 import { requestVariant, stageText } from '@/utils/purchasing'
 
@@ -328,6 +329,20 @@ const groups = computed(() => {
   return [...by.values()]
 })
 const supplierName = (id: number): string => suppliers.value.find((s) => s.id === id)?.name ?? ''
+/** The orders last sent, each a supplier and the request lines on it: the server names a line by its places (`orders[0].lines[1]`). */
+const sentOrders = ref<{ supplier: number; lines: number[] }[]>([])
+const orderLineError = (no: number, f: string): string | undefined => {
+  for (const [i, o] of sentOrders.value.entries()) {
+    const j = o.lines.indexOf(no)
+    if (j >= 0) return formError.value?.fieldMessage(`orders[${i}].lines[${j}].${f}`)
+  }
+  return undefined
+}
+const orderLabels = computed(() => ({
+  orders: (i: number) => (sentOrders.value[i] ? supplierName(sentOrders.value[i]!.supplier) || t('inventory.request.noSupplier') : t('inventory.request.ordersTitle')),
+  lines: () => '', line_no: t('inventory.request.item'), qty: t('inventory.request.qty'), unit_price: t('inventory.request.orderPrice'), supplier_id: t('inventory.request.supplier'), warehouse_id: t('inventory.request.deliverTo'),
+  edits: t('inventory.request.qty'), department_id: t('inventory.request.department'),
+}))
 const splitReady = computed(() => split.warehouse_id > 0 && groups.value.length > 0 && groups.value.every((g) => g.supplier > 0) && (request.value?.lines ?? []).every((l) => isDecimal(split.price[l.line_no] ?? '', decimals.value) && Number(split.price[l.line_no]) > 0 && isDecimal(split.qty[l.line_no] ?? '', 6) && Number(split.qty[l.line_no]) > 0))
 
 async function makeOrders(): Promise<void> {
@@ -336,6 +351,7 @@ async function makeOrders(): Promise<void> {
   if (propertyId === null || !r) return
   busy.value = true
   formError.value = null
+  sentOrders.value = groups.value.map((g) => ({ supplier: g.supplier, lines: [...g.lines] }))
   try {
     const orders = groups.value.map((g) => {
       uuids[g.supplier] ??= crypto.randomUUID()
@@ -471,10 +487,10 @@ async function makeOrders(): Promise<void> {
       </form>
 
       <template v-else-if="request">
-        <ErrorNotice v-if="formError" :error="formError" inline data-testid="request-error" />
+        <ErrorNotice v-if="formError" :error="formError" inline data-testid="request-error"><FieldErrorList :error="formError" :labels="orderLabels" :shown="['orders[].lines[].qty', 'orders[].lines[].unit_price', 'note']" /></ErrorNotice>
         <p v-if="request.status === 'RETURNED' && request.returned_note" class="alert warning" data-testid="returned-note">{{ t('inventory.request.returnedNote', { note: request.returned_note }) }}</p>
         <dl class="m-0 grid max-w-3xl grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" data-testid="request-facts">
-          <dt class="text-muted-foreground">{{ t('inventory.request.requester') }}</dt><dd class="m-0">{{ request.requester_name }}<template v-if="request.submitted_at"> · {{ t('inventory.request.submittedAt', { date: formatDate(request.submitted_at.slice(0, 10)) }) }}</template></dd>
+          <dt class="text-muted-foreground">{{ t('inventory.request.requester') }}</dt><dd class="m-0">{{ request.requester_name }}<template v-if="request.submitted_at"> · {{ t('inventory.request.submittedAt', { date: formatDateTime(request.submitted_at) }) }}</template></dd>
           <dt class="text-muted-foreground">{{ t('inventory.request.department') }}</dt><dd class="m-0">{{ request.department_code ? `${request.department_code} · ${request.department_name}` : '—' }}</dd>
           <dt class="text-muted-foreground">{{ t('inventory.request.deliverTo') }}</dt><dd class="m-0">{{ request.warehouse_name ?? '—' }}</dd>
           <dt class="text-muted-foreground">{{ t('inventory.request.neededOn') }}</dt><dd class="m-0">{{ request.needed_on ? formatDate(request.needed_on) : '—' }}</dd>
@@ -536,14 +552,14 @@ async function makeOrders(): Promise<void> {
               <tbody>
                 <tr v-for="l in request.lines" :key="l.line_no" class="border-t border-border align-top" :data-testid="`order-line-${l.line_no}`">
                   <td class="py-2 pr-2">{{ l.item_name }}</td>
-                  <td class="py-2 pr-2"><QuantityInput v-model="split.qty[l.line_no]!" :name="`order_qty_${l.line_no}`" class="w-24" :aria-label="t('inventory.request.qty')" /> <span class="text-xs text-muted-foreground">{{ l.unit_code }}</span></td>
+                  <td class="py-2 pr-2"><QuantityInput v-model="split.qty[l.line_no]!" :name="`order_qty_${l.line_no}`" class="w-24" :aria-label="t('inventory.request.qty')" :aria-invalid="!!orderLineError(l.line_no, 'qty')" /> <span class="text-xs text-muted-foreground">{{ l.unit_code }}</span><p v-if="orderLineError(l.line_no, 'qty')" class="m-0 mt-1 text-xs text-destructive" :data-testid="`order-qty-error-${l.line_no}`">{{ orderLineError(l.line_no, 'qty') }}</p></td>
                   <td class="py-2 pr-2">
                     <NativeSelect v-model.number="split.supplier[l.line_no]" :name="`order_supplier_${l.line_no}`" class="max-w-52" :aria-label="t('inventory.request.supplier')">
                       <option :value="0">{{ t('inventory.request.chooseSupplier') }}</option>
                       <option v-for="s in suppliers" :key="s.id" :value="s.id">{{ s.name }}</option>
                     </NativeSelect>
                   </td>
-                  <td class="py-2"><MoneyInput v-model="split.price[l.line_no]!" :name="`order_price_${l.line_no}`" :decimals="decimals" class="w-32" :aria-label="t('inventory.request.orderPrice')" /></td>
+                  <td class="py-2"><MoneyInput v-model="split.price[l.line_no]!" :name="`order_price_${l.line_no}`" :decimals="decimals" class="w-32" :aria-label="t('inventory.request.orderPrice')" :aria-invalid="!!orderLineError(l.line_no, 'unit_price')" /><p v-if="orderLineError(l.line_no, 'unit_price')" class="m-0 mt-1 text-xs text-destructive">{{ orderLineError(l.line_no, 'unit_price') }}</p></td>
                 </tr>
               </tbody>
             </table>

@@ -57,6 +57,6 @@
 
 ## Terkait
 
-- [Pemakaian dan waste](pemakaian-dan-waste.md)
+- [Pemakaian dan bahan terbuang](pemakaian-dan-waste.md)
 - [Laporan persediaan](laporan-persediaan.md)
 - [Menjalankan audit malam](../11-audit-malam/menjalankan-audit-malam.md)

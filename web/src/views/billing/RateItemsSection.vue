@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { percentText } from '@/utils/banquetMoney'
 import { useAccountNames } from './accountNames'
 import GlAccountInput from './GlAccountInput.vue'
 
@@ -179,7 +180,7 @@ watch(() => property.currentId, load, { immediate: true })
       <EmptyState v-if="loaded && !items.length" :description="t('emptyState.rateItems')" :action-label="canManage && !editing ? (isTax ? t('rateItems.newTax') : t('rateItems.newService')) : ''" @action="startNew" :title="t('rateItems.none')" data-testid="empty" />
       <DataTable v-else-if="items.length" :columns="columns" :rows="items" row-key="id" :row-test-id="(i) => `${kind}-${i.code}`" :caption="title">
         <template #cell-code="{ row }"><b>{{ row.code }}</b></template>
-        <template #cell-rate="{ row }">{{ Number(row.rate) }}%</template>
+        <template #cell-rate="{ row }">{{ percentText(row.rate) }}</template>
         <template #cell-account="{ row }"><span data-testid="account">{{ accountLabel(row.gl_account_code) }}</span></template>
         <template #cell-tax_kind="{ row }">{{ t(`rateItems.kind_${row.tax_kind ?? 'LOCAL'}`) }}</template>
         <template #cell-tax_on_service="{ row }">{{ row.tax_on_service ? t('common.yes') : t('common.no') }}</template>

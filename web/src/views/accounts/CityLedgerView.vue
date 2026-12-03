@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -66,7 +67,7 @@ watch(owingOnly, () => void load())
 
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="property.currentId === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canRead" class="muted" data-testid="no-access">{{ t('cityLedger.noAccess', { permission: 'cityledger.read' }) }}</p>
+  <p v-else-if="!canRead" class="muted" data-testid="no-access">{{ t('cityLedger.noAccess', { permission: permissionName('cityledger.read') }) }}</p>
 
   <Card v-else>
     <CardContent class="pt-4">

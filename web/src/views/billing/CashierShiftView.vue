@@ -3,7 +3,7 @@ import { drawerName } from '@/i18n/labels'
 import { computed, reactive, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
-import type { Approval, Cashier, CashierHandover, CashierSettings, CashierShift, GlAccount } from '@/api/types'
+import type { Approval, Cashier, CashierHandover, CashierSettings, CashierShift, Department, GlAccount } from '@/api/types'
 import ApprovalDialog from '@/components/ApprovalDialog.vue'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
@@ -18,6 +18,9 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
+import MoneyInput from '@/components/app/MoneyInput.vue'
+import { loadDepartments } from '@/composables/useDepartments'
+import { permissionName } from '@/utils/permissions'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { openPdf } from '@/utils/documents'
@@ -58,6 +61,9 @@ const myId = computed(() => auth.me?.user.id ?? 0)
 const closingOther = computed(() => !!closingShift.value && closingShift.value.user_id !== myId.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
 const postable = computed(() => chart.value.filter((a) => a.is_postable && a.is_active && a.code !== '1110'))
+const decimals = computed(() => property.current?.currency_decimals ?? 0)
+// The department fields are shown only when there is a department to choose (the select shows nothing without one, and a label over nothing reads as a missing field).
+const departments = ref<Department[]>([])
 
 const columns = computed<Column<CashierShift>[]>(() => [
   { key: 'number', label: t('shifts.number') },
@@ -276,6 +282,8 @@ async function saveSettings(): Promise<void> {
 }
 
 watch(() => property.currentId, () => {
+  departments.value = []
+  if (property.currentId !== null && canSee.value) void loadDepartments(property.currentId).then((list) => { departments.value = list })
   current.value = null
   shifts.value = []
   handovers.value = []
@@ -296,7 +304,7 @@ watch(() => move.kind, (k) => {
   <ErrorNotice :error="error" :inline="!loaded" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canSee" class="muted" data-testid="no-access">{{ t('shifts.noAccess', { permission: 'cashier.shift' }) }}</p>
+  <p v-else-if="!canSee" class="muted" data-testid="no-access">{{ t('shifts.noAccess', { permission: permissionName('cashier.shift') }) }}</p>
 
   <template v-else>
     <Card v-if="lastClosed" class="mb-4" data-testid="closed-card">
@@ -308,7 +316,7 @@ watch(() => move.kind, (k) => {
     <Card v-for="h in handovers" :key="h.shift_id" class="mb-4 border-primary/40" :data-testid="`handover-${h.drawer}`">
       <CardHeader>
         <CardTitle>{{ t('shifts.handoverTitle', { drawer: drawerName(h.drawer) }) }}</CardTitle>
-        <p class="m-0 text-sm text-muted-foreground">{{ t('shifts.handoverHint', { from: h.from_user_name, number: h.shift_number, when: $date(h.closed_at.slice(0, 10)), amount: $money(h.left_cash) }) }}</p>
+        <p class="m-0 text-sm text-muted-foreground">{{ t('shifts.handoverHint', { from: h.from_user_name, number: h.shift_number, when: $dateTime(h.closed_at), amount: $money(h.left_cash) }) }}</p>
       </CardHeader>
       <CardContent><Button type="button" :disabled="busy" data-testid="open-handover" @click="openHandover(h)">{{ t('shifts.openHandover', { amount: $money(h.left_cash) }) }}</Button></CardContent>
     </Card>
@@ -320,10 +328,10 @@ watch(() => move.kind, (k) => {
         </CardHeader>
         <CardContent class="flex flex-wrap items-end gap-3">
           <FormField class="w-40" :label="t('shifts.drawer')" :error="fieldError('drawer')">
-            <template #default="{ id }"><Input :id="id" v-model="openForm.drawer" name="drawer" placeholder="MAIN" maxlength="20" /></template>
+            <template #default="{ id }"><Input :id="id" v-model="openForm.drawer" name="drawer" :placeholder="drawerName('MAIN')" maxlength="20" /></template>
           </FormField>
           <FormField class="w-48" :label="t('shifts.float')" :error="fieldError('opening_float')">
-            <template #default="{ id }"><Input :id="id" v-model="openForm.opening_float" name="opening_float" inputmode="decimal" /></template>
+            <template #default="{ id }"><MoneyInput :id="id" v-model="openForm.opening_float" name="opening_float" :decimals="decimals" /></template>
           </FormField>
           <Button type="submit" :disabled="busy" data-testid="open-shift">{{ t('shifts.open') }}</Button>
         </CardContent>
@@ -377,7 +385,7 @@ watch(() => move.kind, (k) => {
                   <Input v-else :id="id" :model-value="move.account_id || ''" name="account_id" inputmode="numeric" @update:model-value="(v) => (move.account_id = Number(v) || 0)" />
                 </template>
               </FormField>
-              <FormField v-if="move.kind !== 'DROP'" :label="t('departments.field')">
+              <FormField v-if="move.kind !== 'DROP' && (departments.length || fieldError('department_id'))" :label="t('departments.field')" :error="fieldError('department_id')">
                 <template #default="{ id }"><DepartmentSelect :id="id" v-model="move.department_id" name="department_id" /></template>
               </FormField>
               <FormField :label="t('shifts.reason')" :error="fieldError('reason')">
@@ -411,7 +419,7 @@ watch(() => move.kind, (k) => {
               <FormField :label="t('shifts.varianceReason')" :error="fieldError('reason')">
                 <template #default="{ id, invalid }"><Input :id="id" v-model="closing.reason" name="reason" maxlength="500" :aria-invalid="invalid" /></template>
               </FormField>
-              <FormField :label="t('departments.field')" :error="fieldError('department_id')">
+              <FormField v-if="departments.length || fieldError('department_id')" :label="t('departments.field')" :error="fieldError('department_id')">
                 <template #default="{ id }"><DepartmentSelect :id="id" v-model="closing.department_id" name="close_department" /></template>
               </FormField>
               <FormField :label="t('shifts.handOverTo')" :hint="t('shifts.handOverHint')" :error="fieldError('hand_over_to')">
@@ -441,7 +449,7 @@ watch(() => move.kind, (k) => {
           <label class="flex items-center gap-2 text-sm"><input v-model="settingsForm.require_shift_for_cash" type="checkbox" name="require_shift_for_cash" class="size-4 accent-primary" /> {{ t('shifts.requireShift') }}</label>
           <label class="flex items-center gap-2 text-sm"><input v-model="settingsForm.block_night_audit" type="checkbox" name="block_night_audit" class="size-4 accent-primary" /> {{ t('shifts.blockAudit') }}</label>
           <FormField class="w-56" :label="t('shifts.maxVariance')" :hint="t('shifts.maxVarianceHint')" :error="fieldError('max_variance')">
-            <template #default="{ id }"><Input :id="id" v-model="settingsForm.max_variance" name="max_variance" inputmode="decimal" /></template>
+            <template #default="{ id }"><MoneyInput :id="id" v-model="settingsForm.max_variance" name="max_variance" :decimals="decimals" /></template>
           </FormField>
           <div><Button type="submit" :disabled="busy">{{ t('shifts.saveSettings') }}</Button></div>
         </CardContent>
@@ -453,6 +461,7 @@ watch(() => move.kind, (k) => {
       <CardContent>
         <EmptyState v-if="loaded && !shifts.length" :description="t('emptyState.shifts')" :title="t('shifts.empty')" data-testid="empty" />
         <DataTable v-else :columns="columns" :rows="shifts" row-key="id" :row-test-id="(s) => `shift-${s.number}`" :caption="t('shifts.title')">
+          <template #cell-drawer="{ row }">{{ drawerName(row.drawer) }}</template>
           <template #cell-over_short="{ row }">{{ row.over_short === null ? '-' : $money(row.over_short) }}</template>
           <template #cell-status="{ row }"><Badge :variant="row.status === 'OPEN' ? 'success' : 'outline'">{{ row.status === 'OPEN' ? t('shifts.statusOpen') : t('shifts.statusClosed') }}</Badge></template>
           <template #cell-report="{ row }">

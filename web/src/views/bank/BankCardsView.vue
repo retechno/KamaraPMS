@@ -21,6 +21,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatMonth } from '@/utils/format'
+import { permissionName } from '@/utils/permissions'
 
 type ExpectedLine = ExpectedCardSettlements['lines'][number]
 
@@ -60,7 +61,7 @@ const lineColumns = computed<Column<ExpectedLine>[]>(() => [
 ])
 const settlementColumns = computed<Column<CardSettlement>[]>(() => [
   { key: 'journal_date', label: t('cards.settlementDate'), format: 'date' as const },
-  { key: 'journal_number', label: t('cards.settlementDate') },
+  { key: 'journal_number', label: t('cards.settlementJournal') },
   { key: 'gross', label: t('cards.settlementGross'), align: 'right', format: 'money' as const },
   { key: 'net', label: t('cards.settlementNet'), align: 'right', format: 'money' as const },
   { key: 'fee', label: t('cards.settlementFee'), align: 'right', format: 'money' as const },
@@ -161,7 +162,7 @@ watch(key, () => void load())
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canView" class="muted" data-testid="no-access">{{ t('cards.noAccess', { permission: 'bank.view' }) }}</p>
+  <p v-else-if="!canView" class="muted" data-testid="no-access">{{ t('cards.noAccess', { permission: permissionName('bank.view') }) }}</p>
 
   <template v-else>
     <Card class="mb-4" data-testid="expected">

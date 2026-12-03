@@ -65,7 +65,7 @@ async function save(): Promise<void> {
         <div class="grid gap-3 sm:grid-cols-3">
           <FormField :label="t('banquet.rooms.code')" required :error="error?.fieldMessage('code')"><template #default="{ id }"><Input :id="id" v-model="form.code" name="code" maxlength="20" :disabled="template !== null" class="uppercase" /></template></FormField>
           <FormField :label="t('banquet.rooms.name')" required :error="error?.fieldMessage('name')"><template #default="{ id }"><Input :id="id" v-model="form.name" name="name" maxlength="100" /></template></FormField>
-          <FormField :label="t('banquet.policy.base')"><template #default="{ id }"><NativeSelect :id="id" v-model="form.base" name="base"><option value="NET">{{ t('banquet.policy.baseNET') }}</option><option value="GROSS">{{ t('banquet.policy.baseGROSS') }}</option></NativeSelect></template></FormField>
+          <FormField :label="t('banquet.policy.base')" :error="error?.fieldMessage('base')"><template #default="{ id }"><NativeSelect :id="id" v-model="form.base" name="base"><option value="NET">{{ t('banquet.policy.baseNET') }}</option><option value="GROSS">{{ t('banquet.policy.baseGROSS') }}</option></NativeSelect></template></FormField>
         </div>
         <div class="flex flex-wrap gap-4 text-sm">
           <label class="flex min-h-11 cursor-pointer items-center gap-2"><input v-model="form.is_default" type="checkbox" name="is_default" class="size-4 accent-primary" />{{ t('banquet.template.isDefault') }}</label>
@@ -78,9 +78,10 @@ async function save(): Promise<void> {
           <label class="text-xs text-muted-foreground">{{ t('banquet.deposit.percent') }}<Input v-model="d.percent" inputmode="decimal" :name="`dep_percent_${i}`" /></label>
           <Button type="button" variant="outline" size="sm" @click="removeDeposit(i)">{{ t('common.remove') }}</Button>
         </div>
+        <p v-if="error?.fieldMessage('deposits')" class="m-0 text-sm text-destructive" data-testid="template-deposits-error">{{ error.fieldMessage('deposits') }}</p>
         <div><Button type="button" variant="outline" size="sm" data-testid="template-deposit-add" @click="addDeposit">{{ t('banquet.deposit.addRow') }}</Button></div>
         <h3 class="m-0 text-sm font-semibold">{{ t('banquet.template.tiers') }}</h3>
-        <BanquetTiersEditor v-model="tiers" />
+        <BanquetTiersEditor v-model="tiers" :error="error?.fieldMessage('tiers')" />
         <div class="flex justify-end gap-2">
           <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.cancel') }}</Button>
           <Button type="submit" :disabled="busy" data-testid="template-save">{{ t('common.save') }}</Button>

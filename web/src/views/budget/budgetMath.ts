@@ -1,4 +1,5 @@
 import { formatBusinessDate } from '@/utils/dates'
+import { fiscalYearName } from '@/utils/periods'
 
 /**
  * The figures of a budget are decimal strings. The totals of the grid are added up as whole thousandths (BigInt), never as
@@ -56,11 +57,15 @@ export function addYears(start: string, n: number): string {
   return m ? `${Number(m[1]) + n}-${m[2]}-${m[3]}` : start
 }
 
-/** The name of a fiscal year: after the year it ends in ("FY2026"). */
+/**
+ * The name of the fiscal year that starts on `start`, as the books name it (utils/periods.ts fiscalYearName): "2026" for a
+ * calendar year, "2025/2026" for a year that starts in one year and ends in the next. Not the server's `year_label` ("FY2026").
+ */
 export function yearLabel(start: string): string {
-  const m = /^(\d{4})-(\d{2})-/.exec(start)
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(start)
   if (!m) return start
-  return `FY${Number(m[1]) + (m[2] === '01' ? 0 : 1)}`
+  const end = new Date(Date.UTC(Number(m[1]) + 1, Number(m[2]) - 1, Number(m[3]) - 1)).toISOString().slice(0, 10) // a year less a day: a civil date, not an instant
+  return fiscalYearName({ year_start: start, year_end: end })
 }
 
 /** A `<input type="month">` value ("2026-09") as the first day of that month; empty stays empty. */

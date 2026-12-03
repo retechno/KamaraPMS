@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
@@ -19,6 +20,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatDate } from '@/utils/format'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -41,6 +43,7 @@ const form = reactive(blank())
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+const fieldLabels = computed(() => ({ is_pkp: t('taxStatus.isPkp') }))
 const treatments = ['CREDITABLE', 'EXPENSE', 'DEFERRED'] as const
 const options = computed(() => treatments.filter((x) => form.is_pkp || x !== 'CREDITABLE').map((x) => ({ value: x, label: t('taxStatus.treatment_' + x) })))
 // Turning PKP on or off moves the treatment to its usual choice; a property that is not PKP cannot claim input VAT.
@@ -130,11 +133,11 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="status-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 4)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['effective_from', 'input_vat_treatment', 'npwp', 'pkp_number', 'pkp_confirmed_on', 'signer_name', 'signer_title']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxStatus.noAccess', { permission: 'tax.view' }) }}</p>
+  <p v-else-if="!can('tax.view')" class="muted" data-testid="no-access">{{ t('taxStatus.noAccess', { permission: permissionName('tax.view') }) }}</p>
   <template v-else>
     <Card v-if="current" class="mb-4" data-testid="current">
       <CardHeader><CardTitle>{{ t('taxStatus.current') }}</CardTitle></CardHeader>

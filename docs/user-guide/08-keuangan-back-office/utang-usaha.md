@@ -73,13 +73,13 @@
 
 > ⚠️ Penting: tagihan, pembayaran, dan nota kredit yang sudah dicatat tidak bisa diubah. Kalau salah, klik **Batalkan…**, isi **Alasan**, lalu **Batalkan dengan persetujuan**. Jurnalnya dibalik pada tanggal bisnis hari ini, dan pembatalan tidak bisa diurungkan. Catat ulang yang benar.
 
-- **Urutan pembatalan**: batalkan dulu pembayaran dan nota kreditnya, baru tagihannya ("Tagihan yang sudah dibayar tidak bisa dibatalkan: batalkan dulu pembayarannya.").
+- **Urutan pembatalan**: batalkan dulu pembayaran dan nota kreditnya, baru tagihannya. Tagihan yang sudah dibayar atau punya nota kredit tidak menampilkan **Batalkan…**, melainkan "Tagihan yang sudah dibayar atau punya nota kredit tidak bisa dibatalkan: batalkan dulu pembayaran dan nota kreditnya.".
 - **Tagihan dari pencocokan persediaan** dibatalkan di modul Persediaan, bukan di sini.
-- **"Hanya tutup hari yang boleh memposting ke akun ini."**: akun yang dipilih adalah akun kontrol, misalnya utang usaha. Pilih akun biaya.
+- **"Akun kontrol: hanya modulnya sendiri yang memposting ke akun ini. Pilih akun lain."**: akun yang dipilih adalah akun kontrol, misalnya utang usaha. Pilih akun biaya.
 - **Pilihan akun** hanya terisi untuk peran yang boleh melihat akuntansi.
 - **Pemasok tidak bisa dihapus.** Hapus centang **Aktif (menerima tagihan)** untuk menghentikannya.
 - **Pengembalian uang dari pemasok** dan nota kredit tanpa tagihan belum didukung.
-- **Kesalahan isian** tampil di bawah pesan merah dalam bahasa Inggris, misalnya `lines[0].amount: an amount above zero` (baris 1, jumlah harus di atas nol).
+- **Kesalahan isian** yang tidak tampil di bawah kotaknya sendiri terdaftar di bawah pesan merah dengan nama baris dan kolomnya, misalnya "Baris 1 · Keterangan: Terlalu panjang.".
 - **Keterangan jurnal** buatan sistem tampil dalam bahasa Inggris, misalnya `Bill …` (tagihan) dan `Payment … to …` (pembayaran ke …).
 
 ## Terkait

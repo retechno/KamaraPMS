@@ -33,10 +33,13 @@ Biaya kamar dihitung dari tarif per malam setiap tamu yang menginap, ditambah bi
 
 ## Perlu diperhatikan
 
-- **Malam berstatus Gagal** tidak bisa diposting sampai masalahnya diperbaiki. Di bawah tabel tertulis "{n} malam tidak dapat diposting sampai masalahnya diperbaiki.". Alasannya tampil sebagai kode, misalnya:
-  - `MISSING_NIGHTLY_RATE` (tarif malam itu tidak ada): periksa grid tarif. Lihat [Paket tarif dan grid tarif](../13-pengaturan/paket-tarif-dan-grid-tarif.md).
-  - `NO_OPEN_FOLIO` (tidak ada folio terbuka) atau `ROUTING_TARGET_CLOSED` (folio tujuan penagihan sudah ditutup): periksa folio tamu dan instruksi penagihannya.
-  - `NO_ROOM_FOR_NIGHT` (tidak ada kamar untuk malam itu): periksa kamar tamu.
+- **Malam berstatus Gagal** tidak bisa diposting sampai masalahnya diperbaiki. Di bawah tabel tertulis "{n} malam tidak dapat diposting sampai masalahnya diperbaiki.". Alasannya tertulis di samping statusnya, misalnya:
+  - "tarif malam itu tidak ada": periksa grid tarif. Lihat [Paket tarif dan grid tarif](../13-pengaturan/paket-tarif-dan-grid-tarif.md).
+  - "tidak ada folio terbuka" atau "folio tujuan penagihan sudah ditutup": periksa folio tamu dan instruksi penagihannya.
+  - "tidak ada kamar untuk malam itu": periksa kamar tamu.
+  - "kode biaya kamar tidak berlaku": periksa kode biaya kamar paket tarifnya.
+
+  Malam yang tidak perlu ditagih juga diberi alasan, misalnya "tamu sudah check-out" atau "menginap tidak aktif (dibatalkan atau no-show)". Malam itu tidak menahan apa pun.
 
   Malam yang gagal juga menahan audit malam. Lihat [Menangani penghalang](../11-audit-malam/menangani-penghalang.md).
 - **"{n} malam yang diposting berada di luar masa menginap: batalkan di folio."** berarti masa menginap tamu dipersingkat setelah biaya kamarnya diposting. Minta supervisor membalik atau menyesuaikan biaya itu. Lihat [Reverse dan penyesuaian](reverse-dan-penyesuaian.md).

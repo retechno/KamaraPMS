@@ -17,12 +17,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { vAutofocus } from '@/directives/autofocus'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
+// Why a profile may be the same guest: its words, or the reason as readable text when the server sends a new one.
+const reasonText = (r: string): string => (te(`guests.duplicateReason.${r}`) ? t(`guests.duplicateReason.${r}` as never) : r.toLowerCase().replaceAll('_', ' '))
 
 const query = ref('')
 const searched = ref(false)
@@ -135,7 +137,7 @@ watch(() => property.currentId, () => {
         <ul class="m-0 mt-1 pl-5" data-testid="duplicates">
           <li v-for="d in created.possible_duplicates" :key="d.guest.id">
             <RouterLink :to="`/guests/${d.guest.id}`" class="underline">{{ d.guest.code }} {{ fullName(d.guest) }}</RouterLink>
-            <small> ({{ d.reasons.map((r) => r.toLowerCase().replaceAll('_', ' ')).join(', ') }})</small>
+            <small> ({{ d.reasons.map(reasonText).join(', ') }})</small>
           </li>
           <li v-if="created.hidden_duplicate_count" data-testid="hidden-duplicates">
             {{ t('guests.hiddenDuplicates', { n: created.hidden_duplicate_count }) }}

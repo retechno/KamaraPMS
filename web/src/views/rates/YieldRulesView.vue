@@ -20,8 +20,11 @@ import { vAutofocus } from '@/directives/autofocus'
 import { i18n, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { percentText } from '@/utils/banquetMoney'
 import { weekdayLabels } from '@/utils/dates'
+import { formatDate, formatMoney, formatPercent } from '@/utils/format'
 import { guardForm } from '@/utils/forms'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -90,18 +93,20 @@ const typeCode = (id: number | null) => (id === null ? t('yieldRules.allTypesSho
 // The conditions of a rule in a line a person can read.
 function conditions(r: YieldRule): string {
   const parts: string[] = [`${planCode(r.rate_plan_id)}, ${typeCode(r.room_type_id)}`]
-  if (r.stay_from || r.stay_to) parts.push(t('yieldRules.condStay', { from: r.stay_from ?? '…', to: r.stay_to ?? '…' }))
+  if (r.stay_from || r.stay_to) parts.push(t('yieldRules.condStay', { from: r.stay_from ? formatDate(r.stay_from) : '…', to: r.stay_to ? formatDate(r.stay_to) : '…' }))
   if (r.weekdays?.length) parts.push(r.weekdays.map((d) => dayName(d)).join(' '))
-  if (r.occupancy_from || r.occupancy_to) parts.push(t('yieldRules.condOccupancy', { from: r.occupancy_from ?? '0', to: r.occupancy_to ?? '100' }))
+  if (r.occupancy_from || r.occupancy_to) parts.push(t('yieldRules.condOccupancy', { from: percentText(r.occupancy_from ?? '0'), to: percentText(r.occupancy_to ?? '100') }))
   if (r.lead_days_min !== null || r.lead_days_max !== null) parts.push(t('yieldRules.condLead', { from: r.lead_days_min ?? 0, to: r.lead_days_max ?? '…' }))
   if (r.stay_nights_min !== null || r.stay_nights_max !== null) parts.push(t('yieldRules.condNights', { from: r.stay_nights_min ?? 1, to: r.stay_nights_max ?? '…' }))
   return parts.join(' · ')
 }
 
+// The change of a rule as the page writes numbers: "+20%", "-10%", "+50.000".
 const adjustment = (r: YieldRule): string => {
   const v = Number(r.adjustment_value)
-  return `${v > 0 ? '+' : ''}${r.adjustment_value}${r.adjustment_type === 'PERCENT' ? '%' : ''}`
+  return `${v > 0 ? '+' : ''}${r.adjustment_type === 'PERCENT' ? percentText(r.adjustment_value) : formatMoney(r.adjustment_value)}`
 }
+const floorCap = (r: YieldRule): string => t('yieldRules.floorCap', { floor: r.floor_amount ? formatMoney(r.floor_amount) : '–', cap: r.cap_amount ? formatMoney(r.cap_amount) : '–' })
 
 function startNew(): void {
   Object.assign(form, blank())
@@ -214,7 +219,7 @@ watch(pid, load, { immediate: true })
 
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('yieldRules.readOnly', { permission: 'rate.manage' }) }}</p>
+  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('yieldRules.readOnly', { permission: permissionName('rate.manage') }) }}</p>
 
   <Card v-if="editing" class="mb-4">
     <form v-autofocus="editing" novalidate data-testid="rule-form" @submit.prevent="guardForm($event) && save()">
@@ -329,7 +334,7 @@ watch(pid, load, { immediate: true })
       <template #cell-rule="{ row }"><b>{{ row.code }}</b> <small class="text-muted-foreground">{{ row.name }}</small></template>
       <template #cell-when="{ row }"><small>{{ conditions(row) }}</small></template>
       <template #cell-adjusts="{ row }">
-        <b>{{ adjustment(row) }}</b><small v-if="row.floor_amount || row.cap_amount" class="text-muted-foreground"> ({{ row.floor_amount ?? '–' }} to {{ row.cap_amount ?? '–' }})</small>
+        <b>{{ adjustment(row) }}</b><small v-if="row.floor_amount || row.cap_amount" class="text-muted-foreground"> {{ floorCap(row) }}</small>
       </template>
       <template #cell-status="{ row }"><Badge :variant="row.is_active ? 'success' : 'outline'">{{ row.is_active ? t('yieldRules.on') : t('yieldRules.off') }}</Badge></template>
       <template #cell-actions="{ row }">
@@ -386,7 +391,7 @@ watch(pid, load, { immediate: true })
               <tr v-for="n in quote.nights" :key="n.date" class="border-b border-border">
                 <td class="py-1.5 pr-3">{{ $date(n.date) }}</td>
                 <td class="px-3 text-right tabular-nums">{{ n.grid_rate ? $money(n.grid_rate) : t('yieldRules.notSet') }}</td>
-                <td class="px-3 text-right tabular-nums">{{ n.occupancy_percent }}%</td>
+                <td class="px-3 text-right tabular-nums">{{ formatPercent(n.occupancy_percent) }}</td>
                 <td class="px-3">
                   <small v-for="s in n.steps" :key="s.code" class="block">{{ s.code }} {{ $money(s.before) }} → {{ $money(s.after) }}</small>
                   <small v-if="!n.steps.length" class="text-muted-foreground">{{ t('yieldRules.none') }}</small>

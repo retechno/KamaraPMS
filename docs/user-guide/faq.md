@@ -38,7 +38,7 @@ Menu dan tombol mengikuti peran Anda di properti itu. Kalau sebuah menu tidak mu
 
 ### Kenapa saya diminta email dan kata sandi atasan?
 
-Beberapa koreksi butuh persetujuan orang kedua, misalnya menurunkan tarif, membalik tagihan, penyesuaian, void, dan refund. Penyetuju mengetik **Email penyetuju** dan **Kata sandi penyetuju** miliknya sendiri langsung di layar Anda, lalu mengklik **Setujui**. Persetujuan tidak dikirim lewat pesan atau email, dan kata sandinya tidak disimpan.
+Beberapa koreksi butuh persetujuan orang kedua, misalnya menurunkan tarif, membalik tagihan, penyesuaian, void, dan refund. Penyetuju mengetik **Email penyetuju** dan **Kata sandi penyetuju** miliknya sendiri langsung di layar Anda, lalu mengklik **Setujui**. Persetujuan tidak dikirim lewat pesan atau email, dan kata sandinya tidak disimpan. Untuk balik pelepasan aset serta void, komplimen, dan buka kembali bill POS, orang yang sendiri boleh menyetujui cukup mengklik **Setujui** selama aturan properti membolehkannya: kolom email dan kata sandi tidak muncul.
 → [Meminta persetujuan](00-memulai/meminta-persetujuan.md)
 
 ### Kenapa saya tidak boleh menyetujui koreksi saya sendiri?
@@ -303,15 +303,15 @@ Pembayaran baru muncul setelah audit malam menutup hari bisnisnya. Pembayaran ya
 
 ### Kenapa tombol Tutup bulan tidak muncul?
 
-Ada syarat yang belum terpenuhi, dan layar tidak menjelaskan yang mana. Periksa: bulan sudah berakhir, bulan sebelumnya sudah ditutup, **Hari yang dijurnalkan** lengkap, dan penyusutan aset sudah dijalankan.
+Ada syarat yang belum terpenuhi. Kalau penyusutan aset tetap bulan itu belum dijalankan, kolom **Status** menyebutnya. Syarat lainnya tidak dijelaskan layar: periksa bulan sudah berakhir, bulan sebelumnya sudah ditutup, dan **Hari yang dijurnalkan** lengkap.
 → [Periode dan tahun buku](07-accounting/periode-dan-tahun-buku.md)
 
 ## Persediaan
 
-### Pemakaian atau waste yang sudah diposting ternyata salah. Bisakah diedit?
+### Pemakaian atau bahan terbuang yang sudah diposting ternyata salah. Bisakah diedit?
 
 Tidak. Dokumen yang sudah diposting tidak bisa diedit. Pembalikan hanya bisa pada hari diposting. Setelah hari itu, koreksi dengan dokumen baru ke arah sebaliknya, atau dengan opname.
-→ [Pemakaian, waste, makan karyawan, dan entertainment](09-inventory/pemakaian-dan-waste.md)
+→ [Pemakaian, bahan terbuang, makan karyawan, dan jamuan](09-inventory/pemakaian-dan-waste.md)
 
 ### Kenapa transfer atau penerimaan ke gudang ditolak dengan "Opname sedang berjalan di gudang."?
 

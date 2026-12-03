@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { statementTitle } from '@/utils/statementTitle'
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '@/api/client'
@@ -14,13 +15,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { formatMoney } from '@/utils/format'
+import { formatMoney, formatNumber } from '@/utils/format'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { openPdf } from '@/utils/documents'
+import { permissionName } from '@/utils/permissions'
 import { downloadCsv } from '../accounting/reportApi'
-import { monthLabel, monthStart, monthValue } from './budgetMath'
+import { monthLabel, monthStart, yearLabel } from './budgetMath'
 
 /**
  * The budget against the actuals of the books, laid out like the income statement: a period (months of a fiscal year) and the year to date.
@@ -41,7 +43,10 @@ const form = reactive({ year_start: '', from: '', to: '', budget_id: '', departm
 
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
-const years = computed(() => [...new Map(budgets.value.map((b) => [b.year_start, b.year_label])).entries()].map(([value, label]) => ({ value, label })))
+const years = computed(() => [...new Set(budgets.value.map((b) => b.year_start))].map((value) => ({ value, label: yearLabel(value) })))
+const fieldLabels = computed(() => ({
+  year_start: t('budget.year'), from: t('budget.fromMonth'), to: t('budget.toMonth'), budget_id: t('budget.versionPick'), department_id: t('budget.department'),
+}))
 const versions = computed(() => budgets.value.filter((b) => !form.year_start || b.year_start === form.year_start))
 
 function query(): Record<string, string | number | undefined> {
@@ -121,11 +126,11 @@ async function showPdf(): Promise<void> {
 const verdict = (c: BudgetCell): string => (c.favourable === null ? '' : c.favourable ? t('budget.fav') : t('budget.unfav'))
 const tone = (c: BudgetCell): string => (c.favourable === null ? '' : c.favourable ? 'text-success-text' : 'text-destructive')
 const amount = (v: string): string => (Number(v) === 0 ? '–' : formatMoney(v))
-const percent = (c: BudgetCell): string => (c.variance_percent === null ? '' : `${formatMoney(c.variance_percent)}%`)
+const percent = (c: BudgetCell): string => (c.variance_percent === null ? '' : `${formatNumber(c.variance_percent)}%`)
 /** A statistic in its unit: room nights as they are, a percent with its sign, money with separators. */
 function stat(unit: string, v: string): string {
-  if (unit === 'PERCENT') return `${formatMoney(v)}%`
-  return unit === 'MONEY' ? amount(v) : formatMoney(v)
+  if (unit === 'PERCENT') return `${formatNumber(v)}%`
+  return unit === 'MONEY' ? amount(v) : formatNumber(v)
 }
 /** The departments of the report by department as rows: each department followed by its sub-departments. */
 const departmentRows = computed<BudgetDepartmentVariance[]>(() => {
@@ -159,10 +164,10 @@ watch(() => form.year_start, () => { form.budget_id = '' })
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="report-error">
-<template v-for="(f, i) in error.fieldErrors ?? []" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" />
 </ErrorNotice>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: 'budget.view' }) }}</p>
+  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: permissionName('budget.view') }) }}</p>
   <template v-else>
     <Card class="mb-4">
       <form class="flex flex-wrap items-end gap-4 p-4" novalidate data-testid="filters" @submit.prevent="show">
@@ -184,7 +189,7 @@ watch(() => form.year_start, () => { form.budget_id = '' })
           <template #default="{ id }">
             <NativeSelect :id="id" v-model="form.budget_id" name="budget_id">
               <option value="">{{ t('budget.activeVersion') }}</option>
-              <option v-for="b in versions" :key="b.id" :value="String(b.id)">{{ t('budget.versionLabel', { year: b.year_label, version: b.version, name: b.name }) }} · {{ t(`budget.status.${b.status}`) }}</option>
+              <option v-for="b in versions" :key="b.id" :value="String(b.id)">{{ t('budget.versionLabel', { year: yearLabel(b.year_start), version: b.version, name: b.name }) }} · {{ t(`budget.status.${b.status}`) }}</option>
             </NativeSelect>
           </template>
         </FormField>
@@ -199,7 +204,7 @@ watch(() => form.year_start, () => { form.budget_id = '' })
         <EmptyState v-if="!report" :title="t('budget.noReport')" :description="t('budget.noReportHint')" data-testid="empty" />
         <template v-else>
           <p class="mb-3 mt-0 text-sm text-muted-foreground" data-testid="range">
-            {{ report.year_label }} · {{ report.budget.name }} (v{{ report.budget.version }}, {{ t(`budget.status.${report.budget.status}`) }}) ·
+            {{ yearLabel(report.year_start) }} · {{ report.budget.name }} (v{{ report.budget.version }}, {{ t(`budget.status.${report.budget.status}`) }}) ·
             {{ monthLabel(report.from, true) }} – {{ monthLabel(report.to, true) }} · {{ t('statements.usali') }}
           </p>
           <div class="overflow-x-auto">
@@ -207,7 +212,7 @@ watch(() => form.year_start, () => { form.budget_id = '' })
               <thead>
                 <tr class="text-xs uppercase tracking-wide text-muted-foreground">
                   <th rowspan="2" class="py-2 pr-2 text-left align-bottom">{{ t('budget.line') }}</th>
-                  <th colspan="4" class="border-l border-border px-2 py-1 text-center">{{ t('budget.period') }}: {{ monthValue(report.from) }} – {{ monthValue(report.to) }}</th>
+                  <th colspan="4" class="border-l border-border px-2 py-1 text-center">{{ t('budget.period') }}: {{ monthLabel(report.from, true) }} – {{ monthLabel(report.to, true) }}</th>
                   <th colspan="4" class="border-l border-border px-2 py-1 text-center">{{ t('budget.ytd') }}</th>
                 </tr>
                 <tr class="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">

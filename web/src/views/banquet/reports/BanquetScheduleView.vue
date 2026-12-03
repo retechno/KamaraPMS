@@ -60,7 +60,8 @@ async function csv(): Promise<void> {
 function print(): void {
   window.print()
 }
-const hours = (s: BanquetScheduleRow): string => (s.start_time && s.end_time ? `${s.start_time} – ${s.end_time}${s.ends_next_day ? ' +1' : ''}` : '–')
+// a time of day ("18:00:00") as the other banquet pages write it, without the seconds
+const hours = (s: BanquetScheduleRow): string => (s.start_time && s.end_time ? `${s.start_time.slice(0, 5)}–${s.end_time.slice(0, 5)}${s.ends_next_day ? ' +1' : ''}` : '–')
 const guests = (s: BanquetScheduleRow): string => String(s.pax_actual ?? s.pax_guaranteed ?? s.pax_estimated)
 </script>
 
@@ -92,7 +93,7 @@ const guests = (s: BanquetScheduleRow): string => String(s.pax_actual ?? s.pax_g
           <tr v-for="s in data.rows" :key="s.session_id" class="border-t border-border align-top" :data-testid="`schedule-row-${s.session_id}`">
             <td class="py-1.5 pr-2 font-medium whitespace-nowrap">{{ hours(s) }}</td><td class="py-1.5 pr-2">{{ s.room_name ?? '–' }}</td>
             <td class="py-1.5 pr-2"><RouterLink :to="`/banquet/events/${s.event_id}`" class="font-medium text-primary hover:underline print:text-foreground print:no-underline">{{ s.event_name }}</RouterLink><span class="block text-xs text-muted-foreground">{{ s.event_number }} · {{ s.session_name }}</span></td>
-            <td class="py-1.5 pr-2">{{ s.setup_style ?? '–' }}</td>
+            <td class="py-1.5 pr-2">{{ s.setup_style ? t(`banquet.style.${s.setup_style}` as never) : '–' }}</td>
             <td class="py-1.5 pr-2 text-right">{{ guests(s) }}<span v-if="s.pax_guaranteed !== null" class="block text-xs text-muted-foreground">{{ t('banquet.reports.guests.guaranteed') }} {{ s.pax_guaranteed }}</span></td>
             <td class="py-1.5 pr-2">{{ s.contact_name ?? '–' }}<span v-if="s.contact_phone" class="block text-xs text-muted-foreground">{{ s.contact_phone }}</span></td>
             <td class="py-1.5"><Badge v-if="s.beo_revision === 0" variant="outline">{{ t('banquet.reports.schedule.beoNone') }}</Badge><Badge v-else :variant="s.beo_unread > 0 ? 'destructive' : 'success'">{{ s.beo_unread > 0 ? t('banquet.reports.schedule.beoUnread', { rev: s.beo_revision, n: s.beo_unread }) : t('banquet.reports.schedule.beoRev', { rev: s.beo_revision }) }}</Badge></td>

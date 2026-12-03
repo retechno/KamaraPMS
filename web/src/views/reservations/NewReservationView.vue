@@ -27,7 +27,7 @@ import { partyText } from '@/utils/party'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { addDays } from '@/utils/dates'
-import { guestLabel, newIdempotencyKey } from '@/utils/reservations'
+import { guestLabel, newIdempotencyKey, sourceText } from '@/utils/reservations'
 import { guardForm } from '@/utils/forms'
 
 const auth = useAuthStore()
@@ -391,7 +391,7 @@ async function book(approval?: Approval): Promise<void> {
             <FormField :label="t('newReservation.source')">
               <template #default="{ id }">
                 <NativeSelect :id="id" v-model="form.source" name="source">
-                  <option v-for="s in SOURCES" :key="s" :value="s">{{ s }}</option>
+                  <option v-for="s in SOURCES" :key="s" :value="s">{{ sourceText(s) }}</option>
                 </NativeSelect>
               </template>
             </FormField>

@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
+import { createPinia, getActivePinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import PeriodsView from './PeriodsView.vue'
@@ -74,6 +75,28 @@ describe('PeriodsView', () => {
     await flushPromises()
     expect(POST.mock.calls.at(-1)?.[1].body).toEqual({ reason: 'missing invoice' })
     expect(w.get('[data-testid=notice]').text()).toContain('August 2026 is open again')
+  })
+
+  it('says that the depreciation of the fixed assets holds a month, in the list and in a refusal to close it', async () => {
+    setLocale('id')
+    try {
+      const blocker = { code: 'DEPRECIATION_NOT_RUN', message: 'the depreciation of the fixed assets has not been run for the month', params: { month: '2026-10', assets: '12' } }
+      const w = mountView()
+      GET = vi.fn().mockResolvedValue({ data: { data: [period({ period_start: '2026-10-01', period_end: '2026-10-31', days: 31, posted_days: 31, blockers: [blocker] }), period({ closable: true })] } })
+      w.unmount()
+      const v = mount(PeriodsView, { global: { plugins: [getActivePinia()!] } })
+      await flushPromises()
+      expect(v.get('[data-testid=period-blocker-2026-10-01]').text()).toBe('Penyusutan aset tetap Okt 2026 belum dijalankan (12 aset).')
+      vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+      POST.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Conflict', status: 409, code: 'PERIOD_NOT_READY', detail: 'a period closes when ...', context: { days: 30, posted_days: 30, blockers: [{ ...blocker, params: { month: '2026-09', assets: '3' } }] } }))
+      await v.get('[data-testid=close-2026-09-01]').trigger('click')
+      await flushPromises()
+      const text = v.get('[data-testid=period-error]').text()
+      expect(text).toContain('penyusutan aset tetap bulan itu')
+      expect(v.get('[data-testid=period-error-blockers]').text()).toBe('Penyusutan aset tetap Sep 2026 belum dijalankan (3 aset).')
+    } finally {
+      setLocale('en')
+    }
   })
 
   it('shows only what the role may do', async () => {

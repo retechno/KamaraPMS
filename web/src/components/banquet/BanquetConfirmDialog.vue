@@ -60,7 +60,7 @@ async function confirmEvent(): Promise<void> {
             <span :class="(s.rank ?? 1) > 1 ? 'text-destructive' : 'text-success-text'">{{ (s.rank ?? 1) > 1 ? t('banquet.confirm.behind', { n: s.rank ?? 1 }) : t('banquet.confirm.first') }}</span>
           </li>
         </ul>
-        <FormField v-if="templates?.length" :label="t('banquet.confirm.policy')">
+        <FormField v-if="templates?.length" :label="t('banquet.confirm.policy')" :error="error?.fieldMessage('policy_template_id')">
           <template #default="{ id }">
             <NativeSelect :id="id" v-model.number="templateId" name="policy_template_id" data-testid="confirm-template">
               <option :value="0">{{ t('banquet.confirm.noPolicy') }}</option>

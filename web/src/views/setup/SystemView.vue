@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { t } from '@/i18n'
 import { useSystemStore, type ComponentStatus } from '@/stores/system'
+import { formatTime } from '@/utils/format'
 
 /**
  * Whether the API and the database answer: for the administrator (the route is for administrators), not for the front desk. Down is said only when nothing answered or the server
@@ -40,12 +41,15 @@ const variant = (s: ComponentStatus) => (s === 'up' ? ('success' as const) : s =
           <dd class="m-0"><Badge :variant="variant(system.databaseStatus)" data-testid="db-status">{{ label(system.databaseStatus) }}</Badge></dd>
         </div>
       </dl>
-      <p v-if="system.lastError" class="m-0 mt-3 text-sm text-destructive" role="alert">
-        {{ system.lastError.message }}
-        <code>{{ system.lastError.code }}</code>
-        <span v-if="system.lastError.requestId"> · {{ t('system.request', { id: system.lastError.requestId }) }}</span>
-      </p>
-      <p v-if="system.checkedAt" class="m-0 mt-3 text-sm text-muted-foreground">{{ t('system.lastChecked', { time: system.checkedAt.toLocaleTimeString() }) }}</p>
+      <div v-if="system.lastError" class="m-0 mt-3 text-sm text-destructive" role="alert">
+        <p class="m-0" data-testid="system-error">{{ system.lastError.message }}</p>
+        <!-- the code and the request are for support, folded away as on every notice of an error -->
+        <details class="mt-1 text-xs">
+          <summary class="cursor-pointer">{{ t('common.technicalDetails') }}</summary>
+          <code>{{ system.lastError.code }}</code><span v-if="system.lastError.requestId"> · {{ t('system.request', { id: system.lastError.requestId }) }}</span>
+        </details>
+      </div>
+      <p v-if="system.checkedAt" class="m-0 mt-3 text-sm text-muted-foreground" data-testid="last-checked">{{ t('system.lastChecked', { time: formatTime(system.checkedAt.toISOString()) }) }}</p>
     </CardContent>
   </Card>
 </template>

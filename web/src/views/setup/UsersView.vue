@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import { ApiError } from '@/api/problem'
 import type { components } from '@/api/schema'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
+import ErrorNotice from '@/components/app/ErrorNotice.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -49,7 +50,7 @@ function access(u: User): string {
       </RouterLink>
     </template>
   </PageHeader>
-  <p v-if="error" class="alert" role="alert">{{ error.message }}</p>
+  <ErrorNotice v-if="error" :error="error" inline />
   <Card>
     <DataTable :columns="columns" :rows="users" row-key="id" :loading="!loaded" :caption="t('users.title')">
       <template #cell-full_name="{ row }"><RouterLink :to="`/setup/users/${row.id}`" class="font-semibold text-primary hover:underline">{{ row.full_name }}</RouterLink></template>

@@ -41,7 +41,7 @@
 
 ## Hasilnya
 
-Tamu tercatat menginap di kamar yang dipilih. KamaraPMS membuat reservasi (dengan sumber `WALK_IN`), masa menginap, dan folio tamu sekaligus. Tamu muncul di tab **Menginap** pada **Tamu hari ini**.
+Tamu tercatat menginap di kamar yang dipilih. KamaraPMS membuat reservasi (dengan sumber **Walk-in**), masa menginap, dan folio tamu sekaligus. Tamu muncul di tab **Menginap** pada **Tamu hari ini**.
 
 ## Perlu diperhatikan
 

@@ -15,6 +15,7 @@ import { t, te } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { addDays } from '@/utils/dates'
+import { permissionName } from '@/utils/permissions'
 import { money } from './reportApi'
 
 const auth = useAuthStore()
@@ -33,9 +34,28 @@ const columns = computed<Column<Control>[]>(() => [
   { key: 'difference', label: t('accounting.rcDifference'), align: 'right', format: 'money' as const },
 ])
 
+/**
+ * A row of the stock (internal/accounting/reports.go:497-508): its key is INVENTORY_ and the code of the account, and the server titles it "Inventory " and the name of the
+ * account, or the bare name for the account of goods received not invoiced. The name comes from the account ("code name"), so the page can say both in its own words.
+ */
+function stockRow(c: Control): { name: string; grni: boolean } | null {
+  if (!c.key.startsWith('INVENTORY_')) return null
+  const code = c.key.slice('INVENTORY_'.length)
+  const name = c.account.startsWith(`${code} `) ? c.account.slice(code.length + 1) : c.account
+  return { name, grni: c.title === name }
+}
+
 /** The name and the explanation of a row are in the language of the page, by the code of the row; the English text of the server is only the fallback for a code this page does not know. */
-const titleOf = (c: Control): string => (te(`accounting.rcControls.${c.key}.title`) ? t(`accounting.rcControls.${c.key}.title`) : c.title)
-const basisOf = (c: Control): string => (te(`accounting.rcControls.${c.key}.basis`) ? t(`accounting.rcControls.${c.key}.basis`) : c.basis)
+function titleOf(c: Control): string {
+  const stock = stockRow(c)
+  if (stock) return stock.grni ? stock.name : t('accounting.rcStock.title', { name: stock.name })
+  return te(`accounting.rcControls.${c.key}.title`) ? t(`accounting.rcControls.${c.key}.title`) : c.title
+}
+function basisOf(c: Control): string {
+  const stock = stockRow(c)
+  if (stock) return stock.grni ? t('accounting.rcStock.grniBasis') : t('accounting.rcStock.basis')
+  return te(`accounting.rcControls.${c.key}.basis`) ? t(`accounting.rcControls.${c.key}.basis`) : c.basis
+}
 
 /** Only the open business day is behind: the books are not wrong, today is not in them yet. Shown as a warning, not as "does not agree". */
 const openDayOnly = computed(() => !!report.value && !report.value.reconciled && report.value.includes_open_day && report.value.pending_days === 0)
@@ -78,7 +98,7 @@ watch(() => [pid.value, lastClosed.value], () => {
   <PageHeader :title="t('accounting.rcTitle')" />
   <ErrorNotice v-if="error" :error="error" inline data-testid="report-error" />
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatReport'), permission: 'accounting.view' }) }}</p>
+  <p v-else-if="!can('accounting.view')" class="muted" data-testid="no-access">{{ t('accounting.noAccessView', { what: t('accounting.whatReport'), permission: permissionName('accounting.view') }) }}</p>
   <template v-else>
     <p class="mb-4 text-sm text-muted-foreground">{{ t('accounting.rcIntro') }}</p>
     <Card class="mb-4">

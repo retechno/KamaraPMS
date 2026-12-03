@@ -11,3 +11,8 @@ export function permissionGroupText(group: string): string {
   const key = `permissionGroup.${group.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`
   return te(key) ? t(key as never) : group
 }
+
+/** The words for a permission named in a sentence ("editing needs …"): its label, or the code itself when it has none. */
+export function permissionName(code: string): string {
+  return permissionText({ code, description: code })
+}

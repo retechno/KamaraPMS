@@ -430,6 +430,27 @@ describe('costing', () => {
     expect(text).not.toContain('could not be deducted')
   })
 
+  it('marks a finding by its severity, never by its code, and writes the codes inside a sentence as words', async () => {
+    setLocale('id')
+    const issues = [
+      { severity: 'WARNING', code: 'COSTING_METHOD_NOT_CHOSEN', message: 'the costing method has not been confirmed' },
+      { severity: 'WARNING', code: 'APPROVAL_CHAIN_EMPTY', ref: 'SR', message: 'the chain of SR has no level', params: { doc: 'SR' } },
+      { severity: 'WARNING', code: 'FB_CLASS_REVENUE_MISMATCH', ref: 'POS:KOPI', message: 'POS KOPI (Kopi) is BEVERAGE but its charge code RESTAURANT posts the revenue to 4220', params: { source: 'POS', ref: 'KOPI', name: 'Kopi', class: 'BEVERAGE', charge_code: 'RESTAURANT', account: '4220' } },
+      { severity: 'ERROR', code: 'INVENTORY_QUEUE_FAILED', message: '2 POS sale(s) could not be deducted', params: { n: '2' } },
+    ]
+    await setup(InventoryCostingView, undefined, '/inventory', (path) => (path.endsWith('/inventory/setup-check')
+      ? { data: { ok: false, costing_method: 'AVERAGE', costing_locked_on: null, warehouses: 1, categories: 1, items: 1, issues } }
+      : path.endsWith('/inventory/consumption-queue') ? { data: { ...queueList, rows: [{ ...queueList.rows[1], quantity: '1.500000' }] } } : ok(path)))
+    const text = body('[data-testid=setup]').text()
+    expect(text).not.toMatch(/COSTING_METHOD_NOT_CHOSEN|APPROVAL_CHAIN_EMPTY|FB_CLASS_REVENUE_MISMATCH|INVENTORY_QUEUE_FAILED|BEVERAGE/)
+    expect(body('[data-testid=issue-COSTING_METHOD_NOT_CHOSEN]').text()).toContain('Peringatan')
+    expect(body('[data-testid=issue-COSTING_METHOD_NOT_CHOSEN]').text()).toContain('Metode harga pokok belum dikonfirmasi: dianggap rata-rata sampai disimpan')
+    expect(body('[data-testid=issue-APPROVAL_CHAIN_EMPTY]').text()).toContain('Rantai persetujuan SR (permintaan barang gudang) tidak punya tingkat')
+    expect(body('[data-testid=issue-FB_CLASS_REVENUE_MISMATCH]').text()).toContain('Produk POS KOPI (Kopi) berkelas minuman, tetapi kode biayanya RESTAURANT')
+    expect(body('[data-testid=issue-INVENTORY_QUEUE_FAILED]').text()).toContain('Harus dikoreksi')
+    expect(body('[data-testid=queue-row-9]').text()).toContain('× 1,5') // the quantity of the sale with the separators of the language
+  })
+
   it('lists what the POS queue holds and lets the manager retry a failed row or cancel it', async () => {
     await setup(InventoryCostingView)
     expect(body('[data-testid=queue-summary]').text()).toContain('Failed 1')

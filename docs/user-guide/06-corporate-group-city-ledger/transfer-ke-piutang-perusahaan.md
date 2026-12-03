@@ -41,7 +41,6 @@
 - **"Pemindahan melebihi saldo folio."**: jumlahnya lebih besar dari saldo.
 - **Membatalkan pemindahan**: pemindahan hari ini bisa di-**Void** dari folio dengan persetujuan, kecuali sudah dilunasi penerimaan dari perusahaan. Pemindahan hari sebelumnya dikoreksi dengan nota kredit. Lihat [Nota kredit dan penghapusan piutang](nota-kredit-dan-penghapusan-piutang.md).
 - **Bukan tombol "Transfer…" atau "Transfer saldo…"** di atas daftar item. Tombol-tombol itu memindahkan biaya antar folio, bukan ke perusahaan. Lihat [Transfer antar folio](../03-kasir-dan-pembayaran/transfer-antar-folio.md).
-- **Label Jumlah** menampilkan saldo tanpa pemisah ribuan, misalnya "saldo folio 450000".
 - **Tab Transfer** hanya muncul untuk peran yang boleh memindahkan ke piutang perusahaan.
 
 ## Terkait

@@ -12,6 +12,7 @@ import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatMoney } from '@/utils/format'
+import { statusText } from '@/utils/status'
 import { newIdempotencyKey } from '@/utils/reservations'
 
 const props = defineProps<{ detail: StayDetail }>()
@@ -94,14 +95,18 @@ const early = computed(() => preview.value ? preview.value.early_departure
 const endsOn = computed(() => preview.value?.departure_date ?? businessDate.value)
 const unbalanced = computed(() => live.value.folios.filter((f) => f.status === 'OPEN' && sign(dueText(f)) !== 0))
 // What is owed is what the preview says (`dueText`): the balance plus the room charges the check-out will post.
-// A guest folio that is not at zero is not checked out: the reason stands by the button (the server refuses it too).
+// A folio that is not at zero is not checked out, a company folio included: the server refuses every open folio of the stay with a balance
+// (folios/stayfolio.go CloseStayFolios, FOLIO_NOT_BALANCED). The reason stands by the button: a guest folio first, as it is settled here.
 const guestDue = computed(() => unbalanced.value.filter((f) => !isCompany(f)))
 const dueReason = computed(() => {
   const f = guestDue.value[0]
-  if (!f) return ''
+  if (!f) {
+    const c = unbalanced.value[0]
+    return c ? t('checkout.companyFirst', { number: c.folio_number }) : ''
+  }
   return owesMoney(f) ? t('checkout.payFirst', { amount: formatMoney(dueText(f)) }) : t('checkout.refundCreditFirst', { amount: formatMoney(refundText(f)) })
 })
-const blocked = computed(() => !previewSettled.value || (early.value && !confirmEarly.value) || busy.value || guestDue.value.length > 0)
+const blocked = computed(() => !previewSettled.value || (early.value && !confirmEarly.value) || busy.value || unbalanced.value.length > 0)
 
 async function submit(): Promise<void> {
   const propertyId = property.currentId
@@ -179,10 +184,10 @@ async function submit(): Promise<void> {
       </template>
 
       <template v-else-if="result">
-        <p class="mt-0" data-testid="checkout-done">{{ t('checkout.done') }} <strong>{{ result.housekeeping }}</strong>.</p>
+        <p class="mt-0" data-testid="checkout-done">{{ t('checkout.done') }} <strong>{{ statusText(result.housekeeping) }}</strong>.</p>
         <ul class="m-0 pl-5 text-sm">
           <li v-for="c in result.posted_room_charges" :key="c.service_date">{{ t('checkout.roomCharge', { date: $date(c.service_date), total: $money(c.total) }) }}</li>
-          <li v-for="f in result.folios" :key="f.id">{{ t('checkout.folioStatus', { number: f.folio_number, status: f.status }) }}</li>
+          <li v-for="f in result.folios" :key="f.id">{{ t('checkout.folioStatus', { number: f.folio_number, status: statusText(f.status) }) }}</li>
         </ul>
       </template>
     </CardContent>

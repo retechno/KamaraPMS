@@ -175,7 +175,7 @@ const mayWork = (task: HousekeepingTask) => can('housekeeping.update') && open(t
 
 const workloadColumns = computed<Column<HousekeepingTaskList['workload'][number]>[]>(() => [
   { key: 'name', label: t('cleaning.housekeeper') },
-  { key: 'total', label: t('cleaning.tasks'), align: 'right', format: 'money' as const },
+  { key: 'total', label: t('cleaning.tasks'), align: 'right' },
   { key: 'pending', label: t('cleaning.todo'), align: 'right' },
   { key: 'in_progress', label: t('cleaning.inProgress'), align: 'right' },
   { key: 'done', label: t('cleaning.done'), align: 'right' },
@@ -261,7 +261,10 @@ watch(() => [filter.view, filter.status], () => void load())
         <p v-if="!list.workload.length" class="m-0 text-sm text-muted-foreground" data-testid="empty">
           {{ t('cleaning.noTasks') }} {{ can('housekeeping.assign') ? t('cleaning.generateToStart') : t('cleaning.supervisorGenerates') }}
         </p>
-        <DataTable v-else :columns="workloadColumns" :rows="list.workload" row-key="name" :row-test-id="(w) => `workload-${w.user_id ?? 'none'}`" :caption="t('cleaning.housekeeper')" />
+        <DataTable v-else :columns="workloadColumns" :rows="list.workload" row-key="name" :row-test-id="(w) => `workload-${w.user_id ?? 'none'}`" :caption="t('cleaning.housekeeper')">
+          <!-- the tasks nobody has yet: the server names that row in English, the page in its own words -->
+          <template #cell-name="{ row: w }">{{ w.user_id == null ? t('cleaning.notAssigned') : w.name }}</template>
+        </DataTable>
       </CardContent>
     </Card>
 

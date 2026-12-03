@@ -4,6 +4,7 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { resetDepartments } from '@/composables/useDepartments'
 import { i18n, setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -229,6 +230,26 @@ describe('an asset', () => {
     expect(has('[data-testid=asset-cancel]')).toBe(false)
     expect(has('[data-testid=asset-label]')).toBe(true)
   })
+
+  // the rules of internal/assets/register.go: UpdateAsset and CancelAsset refuse an asset whose disposal waits (DISPOSAL_PENDING), CancelAsset also one
+  // the register has depreciated or changed (ASSET_HAS_DEPRECIATION, from the rows of its ledger)
+  const withDetail = (over: Record<string, unknown>) => setup(AssetView, SETUP, '/assets/2', (path) => (path.endsWith('/assets/{id}') ? { data: { ...detail, ...over } } : ok(path)))
+  it('offers neither a change of the details nor a cancellation while a disposal waits for approval', async () => {
+    await withDetail({ disposal_pending: true })
+    expect(has('[data-testid=asset-edit]')).toBe(false)
+    expect(has('[data-testid=asset-cancel]')).toBe(false)
+  })
+
+  it('offers no cancellation of an asset the register has depreciated, and offers it again once that is reversed', async () => {
+    const depr = { id: 6, kind: 'DEPRECIATE', event_date: '2026-10-31', cost_delta: '0', accum_delta: '375000', months_delta: 1, source_type: 'FA_DEPR', source_id: 1, reverses_id: null, created_at: '2026-11-01T00:00:00Z' }
+    await withDetail({ ledger: [...detail.ledger, depr] })
+    expect(has('[data-testid=asset-edit]')).toBe(true)
+    expect(has('[data-testid=asset-cancel]')).toBe(false)
+    reset()
+    const back = { ...depr, id: 7, kind: 'REVERSAL', accum_delta: '-375000', months_delta: -1, reverses_id: 6 }
+    await withDetail({ ledger: [...detail.ledger, depr, back] })
+    expect(has('[data-testid=asset-cancel]')).toBe(true)
+  })
 })
 
 describe('the opening balances', () => {
@@ -266,6 +287,44 @@ describe('the opening balances', () => {
     expect(body('[data-testid=result-row-1]').text()).toContain('fiscal accumulation was computed')
     expect(body('[data-testid=result-journal]').text()).toContain('3900')
     expect(body('[data-testid=result-journal]').text()).toContain('5,625,000')
+  })
+
+  it('words the journal and the comparison with the ledger, and keeps the journal date within the business date', async () => {
+    setLocale('id')
+    await setup(AssetOpeningView)
+    usePropertyStore().clock = { business_date: '2026-11-06' } as never
+    await flushPromises()
+    expect(document.body.querySelector('input[name=journal_date]')?.getAttribute('max')).toBe('2026-11-06')
+    await fill()
+    await click('[data-testid=dry-run]')
+    const journal = body('[data-testid=result-journal]').text()
+    expect(journal).toContain('Debit · 1530 FF&E')
+    expect(journal).toContain('Kredit · 3900')
+    expect(journal).not.toMatch(/(Dr|Cr)/)
+    expect(body('[data-testid=result-rows] thead').text()).toContain('Baris')
+    reset()
+    await setup(AssetOpeningView)
+    POST = vi.fn().mockResolvedValue({ data: { ...dry, mode: 'REGISTER_ONLY', journal_preview: [], gl_check: [{ category_code: 'FFE', cost_account_code: '1530', register_cost: '36000000', ledger_cost: '30000000', cost_difference: '6000000', register_accum: '0', ledger_accum: '0', accum_difference: '0' }] } })
+    await fill()
+    await click('input[name=mode][value=REGISTER_ONLY]')
+    await click('[data-testid=dry-run]')
+    expect(body('[data-testid=result-glcheck]').text()).toContain('FF&E · akun 1530 FF&E')
+  })
+
+  it('names the fiscal groups of one old asset instead of a code to type, and words a refusal of the file', async () => {
+    await setup(AssetOpeningView)
+    await click('[data-testid=toggle-single]')
+    const options = [...document.body.querySelectorAll('select[name=fiscal_group] option')].map((o) => o.textContent)
+    expect(options).toEqual(['As the category', 'No fiscal group', 'Group 1', 'Group 2', 'Group 3', 'Group 4', 'Permanent building', 'Non-permanent building'])
+    expect(document.body.querySelector('[placeholder=G1]')).toBeNull()
+    reset()
+    setLocale('id')
+    await setup(AssetOpeningView)
+    POST = vi.fn().mockRejectedValue(new ApiError({ type: 'about:blank', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the file has too many rows', errors: [{ field: 'csv', code: 'TOO_MANY_ROWS', message: '2000 rows at most' }] }))
+    await fill()
+    await click('[data-testid=dry-run]')
+    expect(document.body.textContent).toContain('Paling banyak 2000 baris dalam satu berkas.')
+    expect(document.body.textContent).not.toContain('2000 rows at most')
   })
 
   it('words the findings in the language of the page from their code, field and figures', async () => {
@@ -414,7 +473,17 @@ describe('categories and settings', () => {
     await click('[data-testid=fiscal-save-G1]')
     const call = PUT.mock.calls.find((c) => c[0] === '/api/v1/properties/{propertyId}/assets/fiscal-groups/{code}')!
     expect(call[1].params.path).toEqual({ propertyId: 7, code: 'G1' })
-    expect(call[1].body).toMatchObject({ life_years: 5, sl_rate: '25.000', db_rate: '50.000' })
+    expect(call[1].body).toMatchObject({ life_years: 5, sl_rate: '25', db_rate: '50' })
+  })
+
+  it('shows the rates without trailing zeros and the first month of the tax year by its name', async () => {
+    setLocale('id')
+    await setup(AssetSettingsView)
+    expect((document.body.querySelectorAll('[data-testid=fiscal-G1] input')[1] as HTMLInputElement).value).toBe('25')
+    expect((document.body.querySelectorAll('[data-testid=fiscal-G1] input')[2] as HTMLInputElement).value).toBe('50')
+    const months = [...document.body.querySelectorAll('select[name=tax_year_start_month] option')].map((o) => o.textContent)
+    expect(months[1]).toBe('Januari')
+    expect(months[12]).toBe('Desember')
   })
 
   it('shows who only reads the same page without the buttons', async () => {

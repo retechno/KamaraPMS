@@ -6,27 +6,27 @@
 
 Ada dua jenis blokir:
 
-- **Rusak (OOO)**, singkatan dari *out of order* (rusak): kamar tidak bisa dipakai karena kerusakan, misalnya AC mati atau kebocoran.
-- **Tidak dilayani (OOS)**, singkatan dari *out of service* (tidak dilayani): kamar sebenarnya layak, tetapi sengaja tidak dijual, misalnya untuk pengecatan atau dipakai sebagai gudang sementara.
+- **OOO (perbaikan)**, singkatan dari *out of order*: kamar tidak bisa dipakai karena kerusakan yang sedang diperbaiki, misalnya AC mati atau kebocoran.
+- **OOS (tidak dipakai sementara)**, singkatan dari *out of service*: kamar sebenarnya layak, tetapi sengaja tidak dijual untuk sementara, misalnya untuk pengecatan atau dipakai sebagai gudang.
 
 Keduanya sama-sama membuat kamar tidak bisa dijual. Bedanya hanya label, untuk laporan dan untuk staf.
 
 ## Langkah-langkah
 
-1. Buka **Kamar → Blokir kamar**. Kalender menampilkan semua kamar untuk 14 hari, dimulai dari tanggal bisnis. Geser dengan **‹ Minggu** dan **Minggu →**, kembali dengan **Tanggal bisnis**, atau pilih **28 hari** untuk rentang yang lebih panjang.
+1. Buka **Kamar → Blokir kamar**. Kalender menampilkan semua kamar untuk 14 hari, dimulai dari tanggal bisnis. Geser tujuh hari dengan **‹ 7 hari** dan **7 hari →**, kembali dengan **Tanggal bisnis**, atau pilih **28 hari** untuk rentang yang lebih panjang.
 2. Isi formulir **Blokir baru**. Cara cepatnya: klik sel kosong di kalender pada baris kamar dan tanggal mulainya. Formulir terisi dengan kamar itu dan tanggal tersebut.
 
    | Field | Wajib? | Keterangan |
    |---|---|---|
    | Kamar | Ya | Nomor kamar, misalnya `310`. |
-   | Jenis | Ya | **Rusak (OOO)** atau **Tidak dilayani (OOS)**. |
+   | Jenis | Ya | **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**. |
    | Dari | Ya | Malam pertama kamar tidak dijual. Tidak boleh sebelum tanggal bisnis. |
    | Sampai (tidak termasuk) | Ya | Tanggal kamar bisa dijual lagi. Di bawahnya tertulis **Malam terakhir**, yaitu sehari sebelumnya. |
    | Alasan | Ya | Misalnya `Pengecatan ulang dinding kamar`. Maksimal 500 karakter. |
 
    ![Formulir Blokir baru](../screenshots/housekeeping-blokir-02.png)
 
-3. Klik **Buat blokir**. Formulir kosong kembali, dan blokir muncul sebagai batang **OOO** atau **OOS** di kalender serta di tabel **Blokir aktif dalam tampilan**. Di tabel itu, jenisnya ditulis **Rusak (out of order)** atau **Tidak dipakai (out of service)**.
+3. Klik **Buat blokir**. Formulir kosong kembali, dan blokir muncul sebagai batang **OOO** atau **OOS** di kalender serta di tabel **Blokir aktif dalam tampilan**. Di tabel itu, jenisnya ditulis **OOO (perbaikan)** atau **OOS (tidak dipakai sementara)**.
 
    ![Tabel Blokir aktif dalam tampilan](../screenshots/housekeeping-blokir-03.png)
 

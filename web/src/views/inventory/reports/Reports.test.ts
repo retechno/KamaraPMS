@@ -274,6 +274,14 @@ describe('the inventory page', () => {
     expect(body('[data-testid=dash-waiting]').text()).toContain('3')
     for (const id of ['daily', 'outlet', 'recon', 'card', 'value', 'low', 'neg', 'grni', 'usage', 'gap']) expect(has(`[data-testid=report-${id}]`)).toBe(true)
     expect(body('[data-testid=report-daily]').attributes('href')).toBe('/inventory/reports/daily-cost')
+    expect(has('[data-testid=dash-waiting-link]')).toBe(false) // the inbox is only for the approvers (route /inventory/approvals)
+  })
+
+  it('opens the inbox of approvals from the documents waiting for me, for whoever may approve', async () => {
+    for (const perm of ['inventory.approve', 'inventory.dept_approve', 'inventory.cost_control', 'inventory.final_approve', 'inventory.sr_final_approve']) {
+      await setup(InventoryHomeView, ['inventory.view', perm], () => ({ data: dash }))
+      expect(body('[data-testid=dash-waiting-link]').attributes('href')).toBe('/inventory/approvals')
+    }
   })
 })
 

@@ -139,6 +139,17 @@ describe('UserFormView', () => {
     expect(w.find('[data-testid=form-error]').exists()).toBe(true)
   })
 
+  it('says in Indonesian under the access rows when the server refuses a row', async () => {
+    setLocale('id')
+    const { w } = await mountPage('21')
+    const { ApiError } = await import('@/api/problem')
+    PATCH = vi.fn().mockRejectedValue(new ApiError({ type: 't', title: 'x', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [{ field: 'grants', code: 'INVALID_GRANT', message: 'property_id and role_id are required' }] }))
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(w.text()).toContain('Pilih properti dan peran di setiap baris akses.')
+    expect(w.text()).not.toContain('property_id and role_id')
+  })
+
   it('does not ask for the rows of an administrator, whose access is every property', async () => {
     const { w } = await mountPage()
     await w.get('input[name=email]').setValue('boss@hotel.example')

@@ -128,7 +128,7 @@ describe('CreditNotesView', () => {
   it('needs payables.view, and only payables.post enters or changes anything', async () => {
     const none = await mountView([])
     await flushPromises()
-    expect(none.get('[data-testid=no-access]').text()).toContain('payables.view')
+    expect(none.get('[data-testid=no-access]').text()).toContain('View suppliers, supplier bills, payments and the aging of what is owed') // the name of payables.view, not its code
     const viewer = await mountView(['payables.view'])
     await flushPromises()
     expect(viewer.find('[data-testid=new-credit]').exists()).toBe(false)

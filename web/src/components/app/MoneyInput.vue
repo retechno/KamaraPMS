@@ -2,7 +2,7 @@
 import { computed, type HTMLAttributes } from 'vue'
 import { Input } from '@/components/ui/input'
 import { currentLocale } from '@/i18n'
-import { formatMoney } from '@/utils/format'
+import { formatNumber } from '@/utils/format'
 
 /**
  * An amount typed with the separators of the language of the page ("2.442.000,5" or "2,442,000.5"): the digits are grouped as they are typed, and the value the page keeps is the plain decimal text
@@ -14,8 +14,10 @@ const model = defineModel<string>({ default: '' })
 
 const DECIMAL = { en: '.', id: ',' } as const
 const shown = computed(() => {
-  const [whole = '', frac] = model.value.split('.')
-  return formatMoney(whole) + (frac === undefined ? '' : DECIMAL[currentLocale()] + frac)
+  const [whole = '', typed] = model.value.split('.')
+  // an amount from the server ("250000.000") is shown with the decimals of the currency: zeros beyond them go, a digit that is not zero stays
+  const frac = typed !== undefined && typed.length > props.decimals ? typed.slice(0, props.decimals) + typed.slice(props.decimals).replace(/0+$/, '') : typed
+  return formatNumber(whole) + (frac === undefined || (frac === '' && typed !== '') ? '' : DECIMAL[currentLocale()] + frac)
 })
 
 function type(text: string): void {

@@ -244,7 +244,7 @@ const sourceLabel = computed(() => (po.value ? t('inventory.receipt.forOrder', {
     <p v-if="!po && settings && settings.direct_receipt_limit === null" class="alert warning" data-testid="direct-not-allowed">{{ t('inventory.receipt.directNotAllowed') }}</p>
     <p v-else-if="!po && settings?.direct_receipt_limit && Number(settings.direct_receipt_limit) > 0" class="muted text-sm" data-testid="direct-limit">{{ t('inventory.receipt.directLimit', { limit: formatMoney(settings.direct_receipt_limit) }) }}</p>
     <div class="grid gap-3 sm:grid-cols-4">
-      <FormField :label="t('inventory.receipt.businessDate')"><template #default="{ id }"><Input :id="id" :model-value="property.clock?.business_date ?? ''" readonly name="business_date" /></template></FormField>
+      <FormField :label="t('inventory.receipt.businessDate')"><template #default="{ id }"><Input :id="id" :model-value="formatDate(property.clock?.business_date)" readonly name="business_date" /></template></FormField>
       <FormField :label="t('inventory.receipt.supplier')" :error="fieldError('supplier_id')" required>
         <template #default="{ id, invalid }">
           <Input v-if="po" :id="id" :model-value="po.supplier_name" readonly name="supplier" />
@@ -340,7 +340,7 @@ const sourceLabel = computed(() => (po.value ? t('inventory.receipt.forOrder', {
       <dt v-if="receipt.note" class="text-muted-foreground">{{ t('inventory.receipt.note') }}</dt><dd v-if="receipt.note" class="m-0">{{ receipt.note }}</dd>
       <dt v-if="receipt.draft_id" class="text-muted-foreground">{{ t('inventory.receipt.bill') }}</dt>
       <dd v-if="receipt.draft_id" class="m-0"><RouterLink :to="`/inventory/bill-drafts/${receipt.draft_id}`" class="text-primary hover:underline" data-testid="draft-link">{{ t('inventory.receipt.draftBill') }}</RouterLink> <Badge v-if="receipt.draft_status" :variant="draftVariant(receipt.draft_status)">{{ t(`inventory.draftStatus.${receipt.draft_status}`) }}</Badge></dd>
-      <dt v-if="receipt.status === 'REVERSED'" class="text-muted-foreground">{{ t('inventory.receipt.reverseReason') }}</dt><dd v-if="receipt.status === 'REVERSED'" class="m-0">{{ receipt.reverse_reason }}</dd>
+      <dt v-if="receipt.status === 'REVERSED'" class="text-muted-foreground">{{ t('inventory.receipt.reverseReasonLabel') }}</dt><dd v-if="receipt.status === 'REVERSED'" class="m-0">{{ receipt.reverse_reason }}</dd>
     </dl>
     <div class="overflow-x-auto">
       <table class="w-full min-w-[40rem] text-sm" data-testid="receipt-lines-read">
@@ -387,7 +387,7 @@ const sourceLabel = computed(() => (po.value ? t('inventory.receipt.forOrder', {
     <Dialog :open="reverseOpen" @update:open="(v: boolean) => (reverseOpen = v)">
       <DialogContent class="max-w-md p-5" data-testid="reverse-dialog">
         <DialogTitle>{{ t('inventory.receipt.reverseTitle', { number: receipt.receipt_number }) }}</DialogTitle>
-        <DialogDescription class="mt-2">{{ t('inventory.receipt.reverseReason') }}</DialogDescription>
+        <DialogDescription class="mt-2">{{ t('inventory.receipt.reverseHint') }}</DialogDescription>
         <ErrorNotice v-if="formError" :error="formError" inline class="mt-2" />
         <FormField class="mt-3" :label="t('inventory.receipt.reverseReasonLabel')" required><template #default="{ id }"><Input :id="id" v-model="reverseReason" name="reason" maxlength="300" data-testid="reverse-reason" /></template></FormField>
         <div class="mt-5 flex justify-end gap-2">

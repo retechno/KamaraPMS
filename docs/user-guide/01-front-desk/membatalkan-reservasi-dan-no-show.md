@@ -52,7 +52,7 @@
 ## Hasilnya
 
 - Reservasi yang dibatalkan berstatus **Dibatalkan** dan tidak lagi menahan kamar. Di ringkasan sisi kanan tertulis "Dibatalkan:" diikuti alasannya.
-- Biaya pembatalan atau no-show masuk ke folio reservasi pada tanggal bisnis hari ini. Muncul pesan "Biaya 500000 diposting ke folio FOL…" dengan jumlah dan nomor folionya.
+- Biaya pembatalan atau no-show masuk ke folio reservasi pada tanggal bisnis hari ini. Muncul pesan "Biaya 500.000 diposting ke folio FOL…" dengan jumlah dan nomor folionya.
 
 ## Perlu diperhatikan
 

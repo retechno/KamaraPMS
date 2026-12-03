@@ -2,6 +2,7 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
@@ -25,13 +26,13 @@ const floor = (over: object = {}) => ({
 
 const mounted: VueWrapper[] = []
 const body = (sel: string) => new DOMWrapper(document.body.querySelector(sel) as Element)
-function setup(permissions = ['pos.order', 'pos.cashier', 'pos.report'], data: object = floor()) {
+function setup(permissions = ['pos.order', 'pos.cashier', 'pos.report'], data: object = floor(), outletOver: object = {}) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().me = { user: { id: 5, email: 'k@hotel.test', is_tenant_admin: false }, properties: [{ id: 7, code: 'BALI', name: 'Bali', permissions }] } as never
   usePropertyStore().currentId = 7
   GET = vi.fn(async (path: string) => {
-    if (path.endsWith('/pos/outlets')) return { data: { data: [outlet] } }
+    if (path.endsWith('/pos/outlets')) return { data: { data: [{ ...outlet, ...outletOver }] } }
     if (path.endsWith('/floor')) return { data }
     return { data: null }
   })
@@ -113,6 +114,31 @@ describe('the cashier floor plan', () => {
     expect(call[1].body).toMatchObject({ order_type: 'DINE_IN', table_id: 12, guest_count: 3 })
     expect(call[1].body.client_uuid).toMatch(/\S{8}/)
     expect(push).toHaveBeenCalledWith('/pos/bills/99')
+  })
+
+  it('marks the number of guests required where the outlet asks for it, and says so under the field when it is left empty', async () => {
+    // internal/pos/bills.go:154-155: a table bill of an outlet with guest_count_required needs guest_count
+    await setLocale('id')
+    const free = setup(undefined, undefined, { guest_count_required: false })
+    await flushPromises()
+    await free.w.get('[data-testid=table-T6]').trigger('click')
+    await flushPromises()
+    expect(body('[data-testid=table-dialog] label').text()).not.toContain('*')
+    mounted.pop()!.unmount()
+    document.body.innerHTML = ''
+    const { w } = setup(undefined, undefined, { guest_count_required: true })
+    await flushPromises()
+    await w.get('[data-testid=table-T6]').trigger('click')
+    await flushPromises()
+    expect(body('[data-testid=table-dialog] label').text()).toContain('*')
+    POST = vi.fn(async () => {
+      throw new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the bill is invalid', errors: [{ field: 'guest_count', code: 'REQUIRED', message: 'this outlet asks for the number of guests' }] })
+    })
+    await body('[data-testid=table-dialog] form').trigger('submit')
+    await flushPromises()
+    expect(POST.mock.calls[0]![1].body).not.toHaveProperty('guest_count')
+    expect(body('[data-testid=table-dialog]').text()).toContain('Wajib diisi.')
+    expect(body('[data-testid=guest-count]').attributes('aria-invalid')).toBe('true')
   })
 
   it('opens a bill without a table for a takeaway', async () => {

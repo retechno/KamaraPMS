@@ -65,7 +65,7 @@ Setiap pengguna mendapat **satu peran untuk setiap properti** tempat ia bekerja.
 - **"Tenant harus punya setidaknya satu administrator aktif."**: Anda mencoba menonaktifkan atau mencabut centang administrator terakhir. Jadikan orang lain administrator dulu.
 - **"Pengguna adalah kepala atau wakil sebuah departemen: …"**: pilih kepala atau wakil lain di [Departemen](../07-accounting/departemen.md) sebelum menonaktifkan pengguna itu.
 - **"Batas paket tercapai: …"**: jumlah pengguna aktif sudah mencapai batas langganan. Nonaktifkan pengguna yang sudah tidak bekerja, atau lihat [Langganan dan sistem](langganan-dan-sistem.md).
-- **Kata sandi kurang dari 12 karakter** ditolak dengan pesan berbahasa Inggris `at least 12 characters` (minimal 12 karakter).
+- **Kata sandi kurang dari 12 karakter** ditolak dengan pesan "Kata sandi harus 12 sampai 128 karakter.".
 - **Tombol Atur kata sandi** baru bisa diklik setelah kata sandi minimal 12 karakter.
 - **Kalau Simpan perubahan gagal** setelah Anda mengubah nama dan akses sekaligus, sebagian perubahan mungkin sudah tersimpan. Buka lagi halaman pengguna itu dan periksa isinya sebelum mencoba lagi.
 - **Verifikasi dua langkah** (kode dari ponsel) belum tersedia untuk staf hotel.

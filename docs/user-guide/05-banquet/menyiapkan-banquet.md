@@ -60,7 +60,6 @@ Ruang, item, paket, dan kebijakan siap dipakai saat membuat acara. Lihat [Membua
 - **Perubahan template** tidak mengubah acara yang sudah dikonfirmasi. Acara menyalin template saat dikonfirmasi.
 - **Diskon tanpa persetujuan** `0` berarti setiap diskon perlu persetujuan.
 - **Jam operasional** ruang (untuk laporan pemakaian ruang) belum bisa diubah dari layar. Bawaannya 07.00–23.00.
-- **Kode biaya** di daftar item tampil sebagai kode mentah, misalnya `BQT_FB`.
 
 ## Terkait
 

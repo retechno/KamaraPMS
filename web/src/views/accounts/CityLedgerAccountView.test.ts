@@ -3,8 +3,10 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { setDisplayTimeZone } from '@/utils/format'
 import CityLedgerAccountView from './CityLedgerAccountView.vue'
 
 // The approval dialog is rendered in a portal on the body, not inside the wrapper.
@@ -24,7 +26,7 @@ const aging = { as_of: '2026-09-30', total: '200000', buckets: [{ label: '0-30',
 const statement = {
   company: account, from: null, to: null, opening_balance: '0', total_debit: '300000', total_credit: '100000', closing_balance: '200000',
   lines: [
-    { date: '2026-09-30', kind: 'TRANSFER', number: 'PAY000002', description: 'Folio FOL000001', status: 'POSTED', debit: '300000', credit: '0', balance: '300000', guest_name: 'Siti Nurhaliza' },
+    { date: '2026-09-30', kind: 'TRANSFER', number: 'PAY000002', description: 'Folio FOL000001', status: 'POSTED', debit: '300000', credit: '0', balance: '300000', guest_name: 'Siti Nurhaliza', folio_number: 'FOL000001' },
     { date: '2026-09-30', kind: 'RECEIPT', number: 'CLR000001', description: 'Receipt (BANK_TRANSFER)', status: 'POSTED', debit: '0', credit: '100000', balance: '200000' },
     { date: '2026-09-29', kind: 'RECEIPT', number: 'CLR000000', description: 'Receipt (CASH)', status: 'VOIDED', debit: '0', credit: '5', balance: '200000' },
   ],
@@ -98,6 +100,27 @@ describe('CityLedgerAccountView', () => {
     expect(w.get('[data-testid=line-PAY000002]').text()).toContain('Siti Nurhaliza')
     expect(w.get('[data-testid=line-CLR000000]').text()).toContain('(voided)')
     expect(w.get('[data-testid=line-CLR000000]').classes()).toContain('voided')
+  })
+
+  it('writes the statement lines in the language of the page, with the debit and credit amounts formatted', async () => {
+    const w = mountView()
+    await flushPromises()
+    const transfer = w.get('[data-testid=line-PAY000002]').findAll('td').map((c) => c.text())
+    expect(transfer[2]).toContain('Folio FOL000001')
+    expect(transfer[4]).toBe('300,000') // debit, with the separators of the language
+    expect(transfer[5]).toBe('') // no credit
+    const receipt = w.get('[data-testid=line-CLR000001]').findAll('td').map((c) => c.text())
+    expect(receipt[2]).toContain('Receipt (Bank transfer)')
+    expect(receipt[4]).toBe('')
+    expect(receipt[5]).toBe('100,000')
+    await setLocale('id')
+    try {
+      await flushPromises()
+      expect(w.get('[data-testid=line-CLR000001]').text()).toContain('Penerimaan (Transfer bank)')
+      expect(w.get('[data-testid=line-CLR000001]').text()).toContain('100.000')
+    } finally {
+      await setLocale('en')
+    }
   })
 
   it('records a receipt with an Idempotency-Key and shows a refusal', async () => {
@@ -318,8 +341,15 @@ describe('CityLedgerAccountView', () => {
   })
 
   it('lists what can be invoiced, with guests still in house disabled', async () => {
+    const original = candidates[0]
+    candidates[0] = { ...candidates[0]!, checked_out_at: '2026-09-29T20:00:00Z' } as never // the 30th at 04:00 in Makassar, the 29th in UTC
+    setDisplayTimeZone('Asia/Makassar')
     const w = mountView()
     await flushPromises()
+    candidates[0] = original as never
+    setDisplayTimeZone(null)
+    expect(w.get('[data-testid=candidate-PAY000041]').text()).toContain('30 Sep 2026 04:00') // the check-out on the clock of the property, not the UTC date
+    expect(w.get('[data-testid=candidate-PAY000041]').text()).not.toContain('2026-09-29')
     expect((w.get('[data-testid=candidate-PAY000041] input').element as HTMLInputElement).disabled).toBe(false)
     expect((w.get('[data-testid=candidate-PAY000042] input').element as HTMLInputElement).disabled).toBe(true)
     expect(w.get('[data-testid=candidate-PAY000042]').text()).toContain('in house')
@@ -486,6 +516,53 @@ describe('CityLedgerAccountView', () => {
     })
     expect(w.get('[data-testid=notice]').text()).toContain('The credit note is made')
     expect(w.find('[data-testid=adjust-form]').exists()).toBe(false)
+  })
+
+  it('shows a refused line account under that line, in the language of the page', async () => {
+    await setLocale('id')
+    try {
+      const w = mountView(clerk)
+      await flushPromises()
+      await w.get('[data-testid=credit-CINV000001]').trigger('click')
+      await w.get('input[name=line_description_0]').setValue('Room rate dispute')
+      await w.get('input[name=line_account_0]').setValue('66')
+      await w.get('input[name=line_net_0]').setValue('100000')
+      await w.get('input[name=adjust_reason]').setValue('settled after the invoice')
+      await w.get('[data-testid=adjust-form] form').trigger('submit')
+      // internal/cityledger/adjustments.go: a line of a credit note is booked on a revenue account
+      POST.mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the credit note is invalid', errors: [{ field: 'lines[0].account_id', code: 'NOT_REVENUE', message: 'the allowance is booked on a revenue account, 6100 is not' }] }))
+      await dlg('input[name=approval_password]').setValue('secret')
+      await dlg('[data-testid=approval-dialog]').trigger('submit')
+      await flushPromises()
+      expect(w.get('[data-testid=line-account-error-0]').text()).toBe('Pilih akun pendapatan: nota kredit mengurangi pendapatan.')
+    } finally {
+      await setLocale('en')
+    }
+  })
+
+  it('shows a refused write-off account and a refused allocation under their fields', async () => {
+    await setLocale('id')
+    try {
+      const w = mountView(clerk)
+      await flushPromises()
+      await w.get('[data-testid=writeoff-CINV000001]').trigger('click')
+      await w.get('input[name=writeoff_account]').setValue('41')
+      await w.get('input[name=adjust_reason]').setValue('the company is closed')
+      await w.get('[data-testid=adjust-form] form').trigger('submit')
+      POST.mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the write-off is invalid', errors: [{ field: 'account_id', code: 'NOT_EXPENSE', message: 'an expense account, or the allowance for doubtful accounts 1240' }] }))
+      await dlg('input[name=approval_password]').setValue('secret')
+      await dlg('[data-testid=approval-dialog]').trigger('submit')
+      await flushPromises()
+      expect(w.get('[data-testid=adjust-form]').text()).toContain('Pilih akun beban, atau akun penyisihan piutang (1240).')
+
+      POST.mockRejectedValue(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the receipt is invalid', errors: [{ field: 'allocations', code: 'EXCEEDS_AMOUNT', message: 'the allocations are more than the receipt' }] }))
+      await w.get('input[name=amount]').setValue('50000')
+      await w.get('[data-testid=receipt-form]').trigger('submit')
+      await flushPromises()
+      expect(w.get('[data-testid=receipt-allocations-error]').text()).toBe('Jumlah alokasi lebih besar dari jumlah yang diterima.')
+    } finally {
+      await setLocale('en')
+    }
   })
 
   it('makes a credit note against a transfer that is not on an invoice yet', async () => {

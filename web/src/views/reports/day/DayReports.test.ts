@@ -6,6 +6,7 @@ import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { setMoneyDecimals } from '@/utils/format'
 import ReportsView from '../ReportsView.vue'
 import CancellationsView from './CancellationsView.vue'
 import CorrectionsView from './CorrectionsView.vue'
@@ -142,7 +143,28 @@ describe('the daily flash report', () => {
   it('does not ask the server without the permission to view reports', async () => {
     const w = await setup(DailyFlashView, '/reports/daily-flash', [])
     expect(GET).not.toHaveBeenCalled()
-    expect(w.get('[data-testid=no-access]').text()).toContain('report.view')
+    // the permission by its name in the roles page, not its code
+    expect(w.get('[data-testid=no-access]').text()).toContain('"View and export reports"')
+    expect(w.get('[data-testid=no-access]').text()).not.toContain('report.view')
+  })
+
+  it('writes the amounts of a warning as money and its counts as numbers', async () => {
+    try {
+      GET = vi.fn(async () => ({ data: { ...flash(), warnings: [
+        { code: 'CONTROL_DIFFERENCE', params: { today: '-1500', mtd: '2500.5' } },
+        { code: 'UNMAPPED_REVENUE', params: { rows: '1200' } },
+        { code: 'BILLS_WITHOUT_COVERS', params: { bills: '3' } },
+      ] } }))
+      const w = await setup(DailyFlashView, '/reports/daily-flash')
+      setMoneyDecimals(2) // a currency with cents (the property store sets them; here they are set straight): the counts must not get them
+      await flushPromises()
+      expect(w.get('[data-testid=warn-CONTROL_DIFFERENCE]').text()).toContain('-1,500.00 for the day and 2,500.50 for the month')
+      expect(w.get('[data-testid=warn-UNMAPPED_REVENUE]').text()).toContain('1,200 rows')
+      expect(w.get('[data-testid=warn-BILLS_WITHOUT_COVERS]').text()).toContain('3 POS bills')
+      expect(w.get('[data-testid=warn-BILLS_WITHOUT_COVERS]').text()).not.toContain('3.00')
+    } finally {
+      setMoneyDecimals(null)
+    }
   })
 })
 
@@ -385,7 +407,8 @@ describe('the other reports of the day', () => {
   it('needs the permission to manage the cashier shifts for the Z report, and says which', async () => {
     const w = await setup(ZReportsView, '/reports/z-reports', VIEW)
     expect(GET).not.toHaveBeenCalled()
-    expect(w.get('[data-testid=no-access]').text()).toContain('cashier.shift_manage')
+    expect(w.get('[data-testid=no-access]').text()).toContain('"See every cashier shift of the property and close the shift of another cashier"')
+    expect(w.get('[data-testid=no-access]').text()).not.toContain('cashier.shift_manage')
   })
 })
 
@@ -420,5 +443,33 @@ describe('the reports of the day, what is seen is what is sent', () => {
     await flushPromises()
     expect(GET.mock.calls.length).toBe(before)
     expect(w.text()).toContain('Write as dd/mm/yyyy')
+  })
+})
+
+describe('the reports of the day over a range, as the server checks it', () => {
+  it.each([
+    ['cancellations', CancellationsView, '/reports/cancellations', 'cx'],
+    ['corrections', CorrectionsView, '/reports/corrections', 'co'],
+  ])('does not ask the server for the %s with To before From or over 366 days, and says why under To', async (_name, view, route, prefix) => {
+    GET = vi.fn(async () => ({ data: { from: '2026-10-23', to: '2026-10-29', kind: 'ALL', fees_posted: '0', fee_count: 0, deposits_held: '0', events: [], by_kind: [], by_reason: [], by_source: [], by_company: [], rows: [] } }))
+    const w = await setup(view, route)
+    const before = GET.mock.calls.length
+    await w.get(`[data-testid=${prefix}-from]`).setValue('01/01/2025')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(GET.mock.calls.length).toBe(before)
+    expect(w.text()).toContain('A report covers at most 366 days.')
+    await w.get(`[data-testid=${prefix}-from]`).setValue('30/10/2026')
+    expect(w.text()).not.toContain('A report covers at most 366 days.')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(GET.mock.calls.length).toBe(before)
+    expect(w.text()).toContain('To is on or after From.')
+    // 366 days with both ends is the most the server takes
+    await w.get(`[data-testid=${prefix}-from]`).setValue('29/10/2025')
+    await w.get(`[data-testid=${prefix}-to]`).setValue('29/10/2026')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(GET.mock.calls.length).toBe(before + 1)
   })
 })

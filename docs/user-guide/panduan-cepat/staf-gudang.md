@@ -23,10 +23,10 @@ Ringkasan satu halaman untuk staf gudang, receiving, dan persediaan. Setiap bari
 | Barang pesanan datang | **Pembelian**, tab **Pesanan** → nomor pesanan → **Terima barang** → isi **Surat jalan** dan **Diterima sekarang** → **Posting penerimaan**. | [Penerimaan, tagihan, dan retur](../09-inventory/penerimaan-tagihan-dan-retur.md) |
 | Barang rusak atau salah kirim | Di halaman penerimaan → **Retur ke pemasok** → isi **Alasan** dan **Jumlah** → **Posting retur**. | [Penerimaan, tagihan, dan retur](../09-inventory/penerimaan-tagihan-dan-retur.md) |
 | Penerimaan salah input, belum ditagih | Pada hari yang sama: **Batalkan penerimaan**, isi **Alasan**. Setelah hari itu, kembalikan barangnya dengan retur. | [Penerimaan, tagihan, dan retur](../09-inventory/penerimaan-tagihan-dan-retur.md) |
-| Departemen mengambil barang untuk dipakai | **Persediaan → Pemakaian & waste** → **Pemakaian baru** → isi gudang, departemen, dan barangnya → **Posting pemakaian**. | [Pemakaian dan waste](../09-inventory/pemakaian-dan-waste.md) |
-| Barang basi, kedaluwarsa, atau rusak | **Catat waste** → pilih **Alasan** → **Posting waste**. Catat pada hari yang sama. | [Pemakaian dan waste](../09-inventory/pemakaian-dan-waste.md) |
-| Bahan dipakai untuk makan staf atau jamuan | **Makan karyawan** (isi **Porsi**) atau **Entertainment** → posting dokumennya. | [Pemakaian dan waste](../09-inventory/pemakaian-dan-waste.md) |
-| Dokumen pemakaian atau waste salah, pada hari yang sama | Buka dokumennya → **Balik** → isi **Alasan**. Lalu posting ulang dokumen yang benar. | [Pemakaian dan waste](../09-inventory/pemakaian-dan-waste.md) |
+| Departemen mengambil barang untuk dipakai | **Persediaan → Pemakaian & bahan terbuang** → **Pemakaian baru** → isi gudang, departemen, dan barangnya → **Posting pemakaian**. | [Pemakaian dan bahan terbuang](../09-inventory/pemakaian-dan-waste.md) |
+| Barang basi, kedaluwarsa, atau rusak | **Catat bahan terbuang** → pilih **Alasan** → **Posting bahan terbuang**. Catat pada hari yang sama. | [Pemakaian dan bahan terbuang](../09-inventory/pemakaian-dan-waste.md) |
+| Bahan dipakai untuk makan staf atau jamuan | **Makan karyawan** (isi **Porsi**) atau **Jamuan** → posting dokumennya. | [Pemakaian dan bahan terbuang](../09-inventory/pemakaian-dan-waste.md) |
+| Dokumen pemakaian atau bahan terbuang salah, pada hari yang sama | Buka dokumennya → **Balik** → isi **Alasan**. Lalu posting ulang dokumen yang benar. | [Pemakaian dan bahan terbuang](../09-inventory/pemakaian-dan-waste.md) |
 | Ada barang atau gudang baru | **Persediaan → Barang & stok** → **Barang baru**, atau **Persediaan → Gudang** → **Gudang baru**. | [Barang, gudang, dan saldo awal](../09-inventory/barang-gudang-dan-saldo-awal.md) |
 | Stok amenities housekeeping kurang | Isi lagi gudang housekeeping dengan transfer. Tutup hari tetap jalan, tetapi saldonya jadi minus. | [Amenities otomatis](../09-inventory/amenities-otomatis.md) |
 

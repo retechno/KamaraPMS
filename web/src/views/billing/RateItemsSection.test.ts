@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/problem'
+import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import RateItemsSection from './RateItemsSection.vue'
@@ -26,7 +27,8 @@ function mountSection(kind: 'tax' | 'service', permissions: string[] = ['billing
 }
 
 describe('RateItemsSection', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLocale('en')
     GET = vi.fn()
     POST = vi.fn()
     PATCH = vi.fn()
@@ -143,5 +145,17 @@ describe('RateItemsSection', () => {
     await flushPromises()
     expect(w.find('[data-testid=new-item]').exists()).toBe(false)
     expect(w.find('[data-testid=tax-VAT] button').exists()).toBe(false)
+  })
+
+  it('writes a rate with the decimal separator of the language: 12,5%', async () => {
+    await setLocale('id')
+    vat.rate = '12.5000'
+    try {
+      const w = mountSection('tax')
+      await flushPromises()
+      expect(w.get('[data-testid=tax-VAT]').text()).toContain('12,5%')
+    } finally {
+      vat.rate = '11.0000'
+    }
   })
 })

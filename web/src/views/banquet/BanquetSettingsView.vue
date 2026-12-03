@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/composables/useToast'
 import { t } from '@/i18n'
+import { percentText } from '@/utils/banquetMoney'
 import { usePropertyStore } from '@/stores/property'
 import { useSubscriptionStore } from '@/stores/subscription'
 
@@ -206,7 +207,7 @@ async function saveSmall(): Promise<void> {
         <li v-for="x in templates" :key="x.id" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-2 text-sm" :data-testid="`template-${x.code}`">
           <span>
             <span class="font-medium">{{ x.name }}</span> <span class="text-muted-foreground">{{ x.code }} · {{ t(`banquet.policy.base${x.base}` as never) }}</span>
-            <span class="block text-xs text-muted-foreground">{{ t('banquet.template.summary', { deposits: x.deposits.map((d) => `${d.percent}%`).join(' / '), tiers: x.tiers.length }) }}</span>
+            <span class="block text-xs text-muted-foreground">{{ t('banquet.template.summary', { deposits: x.deposits.map((d) => percentText(d.percent)).join(' / '), tiers: x.tiers.length }) }}</span>
           </span>
           <span class="flex items-center gap-2">
             <Badge v-if="x.is_default" variant="booked">{{ t('banquet.template.isDefault') }}</Badge>

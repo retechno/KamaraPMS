@@ -48,7 +48,7 @@ Halaman **Kategori dan pengaturan aset** punya lima bagian: **Kategori**, **Peng
    | Bulan per batch | Ya | Lama amortisasi satu batch, `1` sampai `120` bulan. Bawaannya `24`. |
    | Batas kapitalisasi | Ya | Misalnya `2500000`. Pembelian di bawah batas ini tetap boleh dijadikan aset, tetapi diberi peringatan di daftar tunggu. `0` berarti tanpa batas. |
    | Register mulai | Tidak | Tanggal 1 bulan pertama register, misalnya `01/11/2026`. Impor saldo awal yang pertama juga mengisinya. |
-   | Bulan pertama tahun pajak | Tidak | **Sama dengan buku**, atau bulan `1` sampai `12`. Dipakai laporan fiskal. |
+   | Bulan pertama tahun pajak | Tidak | **Sama dengan buku**, atau nama bulannya, misalnya **April**. Dipakai laporan fiskal. |
 
    ![Bagian Pengaturan properti dengan batas kapitalisasi](../screenshots/aset-pengaturan-05.png)
 
@@ -82,7 +82,7 @@ Halaman **Kategori dan pengaturan aset** punya lima bagian: **Kategori**, **Peng
 - **Mulai penyusutan (bawaan)** menjadi pilihan awal **Mulai disusutkan** di jendela **Jadikan aset** dan **Selesai dibangun**, dan bisa diganti per aset selama aset itu belum disusutkan. Lihat [Daftar tunggu dan register](daftar-tunggu-dan-register.md) dan [Memindahkan dan mengubah aset](memindahkan-dan-mengubah-aset.md).
 - **Akun beban yang mewajibkan departemen:** isi **Departemen bawaan** kategorinya. Kalau tidak, **Pemeriksaan register** memperingatkan, dan penyusutan tertahan untuk aset tanpa departemen. Lihat [Penyusutan bulanan](penyusutan-bulanan.md).
 - **Peralatan operasional:** perubahan pilihan berlaku untuk pembelian sesudahnya. Batch yang sudah ada tetap diamortisasi.
-- **Tarif fiskal** menunjukkan **Umur (tahun)**, tarif **Garis lurus**, dan tarif **Saldo menurun** setiap kelompok fiskal. Ubah angkanya, lalu klik **Simpan** di baris itu. Tarif ini hanya dipakai laporan fiskal, dan perlu dikonfirmasi konsultan pajak. Lihat [Laporan aset](laporan-aset.md).
+- **Tarif fiskal** menunjukkan **Umur (tahun)**, **Garis lurus (%)**, dan **Saldo menurun (%)** setiap kelompok fiskal, sebagai persen tanpa nol di belakang, misalnya `25` atau `12.5`. Ubah angkanya, lalu klik **Simpan** di baris itu. Tarif ini hanya dipakai laporan fiskal, dan perlu dikonfirmasi konsultan pajak. Lihat [Laporan aset](laporan-aset.md).
 - **Mematikan lokasi:** klik **Matikan** di baris lokasi. Lokasi itu menjadi **Nonaktif** dan tidak lagi ditawarkan di pilihan lokasi, misalnya di **Jadikan aset** dan **Pindahkan**. Aset yang sudah ada di lokasi itu tetap di sana. Klik **Aktifkan** untuk memakainya lagi.
 
 - **Register mulai** bisa diubah selama register belum berisi aset, juga setelah disimpan. Begitu ada aset yang dimasukkan (lewat **Jadikan aset** atau impor saldo awal), keterangannya berbunyi "Terkunci setelah ada aset yang dimasukkan." dan bulannya tidak bisa diubah lagi. Impor saldo awal hanya diterima per tanggal terakhir bulan sebelum **Register mulai**.

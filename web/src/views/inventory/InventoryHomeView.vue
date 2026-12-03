@@ -9,6 +9,7 @@ import KpiCard from '@/components/app/KpiCard.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import ReportIndex from '@/components/inventory/ReportIndex.vue'
 import { t } from '@/i18n'
+import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatDate, formatMoney, formatPercent } from '@/utils/format'
 
@@ -17,7 +18,11 @@ import { formatDate, formatMoney, formatPercent } from '@/utils/format'
  * items below their minimum, documents waiting for a decision) and the list of reports, each one a page of its own.
  */
 const property = usePropertyStore()
+const auth = useAuthStore()
 const pid = computed(() => property.currentId)
+/** The documents waiting for me are in the inbox, which opens to whoever holds one of the approving permissions (the route /inventory/approvals). */
+const APPROVING = ['inventory.approve', 'inventory.dept_approve', 'inventory.cost_control', 'inventory.final_approve', 'inventory.sr_final_approve']
+const canOpenInbox = computed(() => APPROVING.some((p) => auth.can(p, pid.value)))
 const data = ref<InventoryDashboard | null>(null)
 const loaded = ref(false)
 const error = ref<ApiError | null>(null)
@@ -72,7 +77,7 @@ const hint = (p: InventoryFbPart | undefined): string => {
           <RouterLink to="/inventory/reports/low-stock" class="underline">{{ t('inventory.home.seeList') }}</RouterLink>
         </KpiCard>
         <KpiCard :label="t('inventory.home.waiting')" :value="data.waiting_approvals" data-testid="dash-waiting">
-          <RouterLink to="/inventory/purchasing" class="underline">{{ t('inventory.home.seeApprovals') }}</RouterLink>
+          <RouterLink v-if="canOpenInbox" to="/inventory/approvals" class="underline" data-testid="dash-waiting-link">{{ t('inventory.home.seeApprovals') }}</RouterLink>
         </KpiCard>
       </div>
       <p class="m-0 mt-2 text-xs text-muted-foreground">{{ t('inventory.home.mtdNote', { from: formatDate(data.mtd_from) }) }}</p>

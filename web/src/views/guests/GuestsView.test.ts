@@ -142,7 +142,7 @@ describe('GuestsView', () => {
     POST.mockResolvedValue({
       data: {
         id: 9, code: 'GST000009', last_name: 'Nurhaliza',
-        possible_duplicates: [{ guest: siti, reasons: ['SAME_EMAIL'] }], hidden_duplicate_count: 2,
+        possible_duplicates: [{ guest: siti, reasons: ['SAME_EMAIL', 'SAME_ID_DOCUMENT'] }], hidden_duplicate_count: 2,
       },
     })
     await w.get('[data-testid=new-guest]').trigger('click')
@@ -153,7 +153,7 @@ describe('GuestsView', () => {
 
     expect(POST).toHaveBeenCalledWith('/api/v1/guests', { body: { origin_property_id: 7, last_name: 'Nurhaliza', email: 'siti@mail.com' } })
     expect(w.get('[data-testid=created]').text()).toContain('GST000009')
-    expect(w.get('[data-testid=duplicates]').text()).toContain('same email')
+    expect(w.get('[data-testid=duplicates]').text()).toContain('(same email, same ID document)')
     expect(w.get('[data-testid=hidden-duplicates]').text()).toContain('2 similar profile(s)')
   })
 

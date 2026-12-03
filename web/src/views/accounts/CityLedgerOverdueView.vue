@@ -15,6 +15,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { documentPath, openPdf } from '@/utils/documents'
 import { newIdempotencyKey } from '@/utils/reservations'
 
@@ -132,7 +133,7 @@ watch(() => property.currentId, () => {
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canRead" class="muted" data-testid="no-access">{{ t('clOverdue.noAccess', { permission: 'cityledger.read' }) }}</p>
+  <p v-else-if="!canRead" class="muted" data-testid="no-access">{{ t('clOverdue.noAccess', { permission: permissionName('cityledger.read') }) }}</p>
 
   <template v-else-if="overdue">
     <Card class="mb-4" data-testid="overdue-summary">

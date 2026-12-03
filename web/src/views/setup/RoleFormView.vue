@@ -143,6 +143,7 @@ async function save(): Promise<void> {
 
         <h2 class="mb-1 mt-6 text-base font-semibold">{{ t('roles.permissions') }}</h2>
         <p class="mb-3 mt-0 text-sm text-muted-foreground">{{ t('roles.permissionsHint') }}</p>
+        <p v-if="error?.fieldMessage('permissions')" class="mb-3 mt-0 text-sm text-destructive" role="alert" data-testid="permissions-error">{{ error.fieldMessage('permissions') }}</p>
         <section v-for="[group, items] in groups" :key="group" class="mb-3 rounded-lg border border-border" :data-testid="`group-${group}`">
           <div class="flex items-center gap-2 px-3.5 py-2">
             <Checkbox

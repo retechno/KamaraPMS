@@ -13,7 +13,7 @@ import { t } from '@/i18n'
 import { useApprovalRulesStore } from '@/stores/approvalRules'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
-import { permissionText } from '@/utils/permissions'
+import { permissionName } from '@/utils/permissions'
 
 /**
  * The rule of approval of each kind of correction at the property (docs/architecture/32-distinct-approver.md): anyone who may approve (the default), always someone other than the person who makes the
@@ -33,6 +33,12 @@ const saving = ref(false)
 const notice = ref('')
 const error = ref<ApiError | null>(null)
 const limitErrors = reactive<Record<string, boolean>>({})
+// The kinds of the last save in the order they were sent: the server names a refused rule by its place in that list (`rules[1].threshold`).
+const sent = ref<string[]>([])
+const ruleError = (kind: string, field: 'kind' | 'rule' | 'threshold'): string | undefined => {
+  const i = sent.value.indexOf(kind)
+  return i < 0 ? undefined : error.value?.fieldMessage(`rules[${i}].${field}`)
+}
 
 const canManage = computed(() => auth.can('property.manage', property.currentId))
 const decimals = computed(() => property.current?.currency_decimals ?? 0)
@@ -94,6 +100,7 @@ async function save(): Promise<void> {
     return { kind: r.kind, rule: d.rule, threshold: d.rule === 'DISTINCT_ABOVE' ? d.threshold.trim() : null }
   })
   if (blocked || body.length === 0) return
+  sent.value = body.map((r) => r.kind)
   saving.value = true
   try {
     const { data } = await api.PUT('/api/v1/properties/{propertyId}/approval-rules', { params: { path: { propertyId } }, body: { rules: body } })
@@ -117,7 +124,7 @@ watch(() => property.currentId, load, { immediate: true })
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="property.currentId === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('approvalRules.readOnly', { permission: 'property.manage' }) }}</p>
+  <p v-else-if="!canManage" class="muted" data-testid="read-only">{{ t('approvalRules.readOnly', { permission: permissionName('property.manage') }) }}</p>
 
   <Card v-if="property.currentId !== null && loaded" class="mt-3">
     <form novalidate @submit.prevent="save">
@@ -130,7 +137,8 @@ watch(() => property.currentId, load, { immediate: true })
           <div class="min-w-0">
             <strong class="block text-sm">{{ t(`approvalRules.kind_${r.kind}`) }}</strong>
             <small class="block text-xs text-muted-foreground">{{ t('approvalRules.amountOf') }} {{ t(`approvalRules.amount_${r.kind}`).replace(/^./, (c) => c.toLowerCase()) }}</small>
-            <small class="block text-xs text-muted-foreground" :data-testid="`permission-${r.kind}`">{{ t('approvalRules.approver') }}: {{ permissionText({ code: r.permission, description: r.permission }) }}</small>
+            <small class="block text-xs text-muted-foreground" :data-testid="`permission-${r.kind}`">{{ t('approvalRules.approver') }}: {{ permissionName(r.permission) }}</small>
+            <small v-if="ruleError(r.kind, 'kind')" class="block text-xs text-destructive" role="alert" :data-testid="`kind-error-${r.kind}`">{{ ruleError(r.kind, 'kind') }}</small>
           </div>
           <div>
             <label class="sr-only" :for="`rule-select-${r.kind}`">{{ t('approvalRules.rule') }}: {{ t(`approvalRules.kind_${r.kind}`) }}</label>
@@ -139,6 +147,7 @@ watch(() => property.currentId, load, { immediate: true })
               <option value="DISTINCT">{{ t('approvalRules.rule_DISTINCT') }}</option>
               <option v-if="r.has_amount" value="DISTINCT_ABOVE">{{ t('approvalRules.rule_DISTINCT_ABOVE') }}</option>
             </NativeSelect>
+            <small v-if="ruleError(r.kind, 'rule')" class="block text-xs text-destructive" role="alert" :data-testid="`rule-error-${r.kind}`">{{ ruleError(r.kind, 'rule') }}</small>
           </div>
           <div>
             <template v-if="r.has_amount && draft[r.kind]?.rule === 'DISTINCT_ABOVE'">
@@ -147,6 +156,7 @@ watch(() => property.currentId, load, { immediate: true })
               <small v-if="limitErrors[r.kind]" class="block text-xs text-destructive" role="alert">{{ t('approvalRules.limitRequired') }}</small>
             </template>
             <small v-else-if="!r.has_amount" class="text-xs text-muted-foreground">{{ t('approvalRules.noLimit') }}</small>
+            <small v-if="ruleError(r.kind, 'threshold')" class="block text-xs text-destructive" role="alert" :data-testid="`limit-error-${r.kind}`">{{ ruleError(r.kind, 'threshold') }}</small>
           </div>
           <p v-if="warning(r)" class="m-0 rounded-md border border-warning/40 bg-warning/15 px-3 py-2 text-xs text-warning-text sm:col-span-3" role="note" :data-testid="`warning-${r.kind}`">{{ warning(r) }}</p>
         </li>

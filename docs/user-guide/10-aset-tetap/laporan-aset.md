@@ -34,7 +34,6 @@ Laporan hanya membaca register. Tidak ada yang diposting.
 
 - **Rekap** menulis "Daftar aset dan buku besar sama." kalau register cocok dengan buku besar. Kalau tidak, periksa penyebab yang ditampilkan, misalnya baris di daftar tunggu yang belum dijadikan aset.
 - **Tarif fiskal** adalah data, bukan nasihat pajak: "Tarif fiskal adalah data, bukan nasihat: perlu dikonfirmasi konsultan pajak.". Tarifnya diatur di **Aset tetap → Pengaturan aset**.
-- **Laporan register** menampilkan status mentah dalam bahasa Inggris, misalnya `ACTIVE` (aktif). **Laporan fiskal** menampilkan metode sebagai `SL` (garis lurus) dan `DB` (saldo menurun).
 
 ## Terkait
 

@@ -15,15 +15,15 @@
    ![Denah meja restoran](../screenshots/pos-pesanan-01.png)
 
 2. Buka bill:
-   - **Tamu di meja:** klik mejanya. Isi **Jumlah tamu**, lalu klik **Bill baru**. Kalau meja sudah punya satu bill, bill itu langsung terbuka.
-   - **Tanpa meja:** klik **Bawa pulang / bill tanpa meja**. Pilih **Jenis pesanan** (**Bawa pulang**, **Kasir**, atau **Room service**), isi **Nama (opsional)**, lalu klik **Bill baru**.
+   - **Tamu di meja:** klik mejanya. Isi **Jumlah tamu** (bertanda * kalau outlet mewajibkannya), lalu klik **Bill baru**. Kalau meja sudah punya satu bill, bill itu langsung terbuka.
+   - **Tanpa meja:** klik **Bawa pulang / bill tanpa meja**. Pilih **Jenis pesanan** (**Bawa pulang**, **Kasir langsung**, atau **Room service**), isi **Nama (opsional)**, lalu klik **Bill baru**.
 3. Halaman **Bill** terbuka: menu di kiri, bill di kanan. Menu tampil per kategori: klik kategorinya di atas menu (misalnya **Minuman**), atau ketik nama produk di **Cari menu**. Klik produk untuk menambahkannya. Setiap klik menambah satu.
 4. Untuk produk yang punya pilihan, misalnya porsi atau tingkat pedas, jendela pilihan terbuka. Pilih variannya, centang tambahannya, isi **Catatan untuk dapur** kalau perlu (misalnya `tanpa bawang`), lalu klik **Tambahkan ke bill**.
 
    | Field | Wajib? | Keterangan |
    |---|---|---|
    | Varian (misalnya Porsi) | Ya, kalau ada | Pilih satu. Pilihan bawaan sudah tercentang. |
-   | Tambahan (misalnya Lauk tambahan) | Tidak | Boleh lebih dari satu, sampai batasnya. |
+   | Tambahan (misalnya Lauk tambahan) | Tidak, kecuali grupnya punya batas minimum | Boleh lebih dari satu, sampai batasnya. Kalau pilihan di satu grup kurang atau lebih, jendela menyebut grupnya, misalnya "Sambal: pilih 1 sampai 2.", dan item belum ditambahkan. |
    | Jumlah | Ya | Bawaannya `1`. |
    | Catatan untuk dapur | Tidak | Tampil di tiket dapur. Maksimal 200 karakter. |
 
@@ -49,7 +49,7 @@
 - **"Printer belum terhubung ke agen: …"** di atas denah berarti tiket atau struk untuk printer itu belum bisa tercetak. Minta administrator memeriksanya. Lihat [Menyiapkan outlet](menyiapkan-outlet.md).
 - **Minuman dan makanan bisa pergi ke stasiun berbeda**: misalnya makanan ke dapur dan minuman ke bar. Setiap stasiun mendapat tiketnya sendiri.
 - **Pindah meja** memindahkan bill ke meja lain. Tidak ada yang berubah di pembukuan.
-- **"Ada isian yang tidak valid."** saat membuka bill meja biasanya berarti **Jumlah tamu** belum diisi, padahal outlet mewajibkannya.
+- **"Wajib diisi."** di bawah **Jumlah tamu** saat membuka bill meja berarti outlet mewajibkan jumlah tamu. Isi jumlahnya, lalu klik **Bill baru** lagi.
 - **Pesan meja:** klik meja → **Pesan meja**, isi **Nama pemesan**, **Mulai**, dan **Tamu**. Saat rombongan datang, klik **Sudah duduk**. Ini bukan reservasi hotel.
 - **Bill yang dibiarkan terbuka** dengan item terkirim muncul sebagai peringatan saat audit malam, atau menahan audit kalau outlet mencentang **Bill terbuka menghambat audit malam**. Item yang belum dikirim tercatat pada tanggal saat dikirim.
 

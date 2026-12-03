@@ -76,4 +76,42 @@ describe('ApiError in another language', () => {
       await setLocale('en')
     }
   })
+
+  it('has Indonesian words for the field errors of a guest identity, a weak password and a room without the kept bed', async () => {
+    const fields = toApiError({
+      type: 't', title: 'T', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [
+        { field: 'id_number', code: 'INCOMPLETE', message: 'id_type and id_number go together' },
+        { field: 'new_password', code: 'WEAK_PASSWORD', message: 'at least 12 characters' },
+        { field: 'room_id', code: 'ROOM_BED_MISMATCH', message: 'the reservation keeps another bed than this room has' },
+      ],
+    }, 422)
+    expect(fields.fieldMessage('new_password')).toBe('at least 12 characters')
+    try {
+      await setLocale('id')
+      expect(fields.fieldMessage('id_number')).toBe('Isi bersama isian pasangannya, atau kosongkan semuanya.')
+      expect(fields.fieldMessage('new_password')).toBe('Kata sandi harus 12 sampai 128 karakter.')
+      expect(fields.fieldMessage('room_id')).toBe('Reservasi ini mengunci tipe tempat tidur lain dari yang dimiliki kamar ini.')
+    } finally {
+      await setLocale('en')
+    }
+  })
+
+  it('has Indonesian words for the field errors of a folio and an outlet lock (internal/folios charges.go, transfer.go, outletlock.go)', async () => {
+    const fields = toApiError({
+      type: 't', title: 'T', status: 422, code: 'VALIDATION_FAILED', detail: 'invalid', errors: [
+        { field: 'stay_id', code: 'ONLY_ON_MASTER', message: 'only on the master folio of a group' },
+        { field: 'item_ids', code: 'TOO_MANY_ITEMS', message: 'at most 200 charges in a request' },
+        { field: 'outlet_ids', code: 'OUTLET_NOT_FOUND', message: 'no such outlet in this property' },
+      ],
+    }, 422)
+    expect(fields.fieldMessage('item_ids')).toBe('at most 200 charges in a request')
+    try {
+      await setLocale('id')
+      expect(fields.fieldMessage('stay_id')).toBe('Hanya untuk master folio grup.')
+      expect(fields.fieldMessage('item_ids')).toBe('Terlalu banyak baris dalam satu permintaan (paling banyak 200): pilih lebih sedikit.')
+      expect(fields.fieldMessage('outlet_ids')).toBe('Outlet tidak ada di properti ini.')
+    } finally {
+      await setLocale('en')
+    }
+  })
 })

@@ -82,7 +82,6 @@
 - **Halaman ini hanya untuk peran yang berwenang.** Pengguna lain melihat "Peran Anda di properti ini tidak boleh menjalankan audit malam.".
 - **Setelah hari ditutup**, biaya atau pembayaran yang dicoba dicatat ke hari itu ditolak dengan "Hari bisnis sudah ditutup.". Catat pada hari yang sedang terbuka.
 - **PDF paket berbahasa Inggris.** Ini memang disengaja, karena paket bisa dikirim ke pemilik atau kantor pusat.
-- Baris **Paket audit malam** di kartu hasil punya dua tautan **Buka arsip**. Keduanya membuka halaman yang sama.
 
 ## Terkait
 

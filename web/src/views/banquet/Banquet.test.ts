@@ -267,6 +267,14 @@ describe('the masters', () => {
     expect(PUT).toHaveBeenCalledWith('/api/v1/properties/{propertyId}/banquet/rooms/{id}/setups', expect.objectContaining({ body: { setups: [{ setup_style: 'THEATER', capacity: 300 }] } }))
   })
 
+  it('names the charge code of an item, not its code', async () => {
+    const item = { id: 1, code: 'NASI', name: 'Nasi box', kind: 'MENU', unit_basis: 'PER_PAX', charge_code_id: 4, charge_code: 'BQT_FB', charge_code_name: 'Makanan banquet', price_mode: 'EXCLUSIVE', list_price: '75000', fb_class: 'FOOD', pos_product_id: null, description: null, is_active: true }
+    api([], (path) => (path.endsWith('/banquet/items') ? { data: { data: [item] } } : undefined))
+    const { w } = await setup(BanquetCatalogView, ['banquet.read'])
+    expect(w.get('[data-testid=item-charge-code-NASI]').text()).toBe('Makanan banquet')
+    expect(w.get('[data-testid=item-NASI]').text()).not.toContain('BQT_FB')
+  })
+
   it('does not offer to add a room to who may only read', async () => {
     api()
     const { w } = await setup(BanquetRoomsView, ['banquet.read'])

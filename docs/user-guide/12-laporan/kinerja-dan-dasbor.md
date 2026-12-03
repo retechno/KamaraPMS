@@ -31,7 +31,7 @@ Halaman **Kinerja** merangkum keadaan hotel dalam satu layar: okupansi, ADR, Rev
    - **Okupansi {n} hari terakhir**: grafik okupansi hari-hari yang sudah ditutup, dengan rata-rata dan hari tertinggi.
    - **Bulan berjalan**: okupansi, ADR, RevPAR, dan pendapatan kamar bulan ini dibanding hari yang sama bulan lalu.
    - **Diterima hari ini**: pembayaran hari ini per metode (hanya kalau sudah ada pembayaran).
-   - **Kamar**: jumlah kamar **Bersih**, **Sudah diperiksa**, **Sedang dibersihkan**, **Kotor**, dan **Rusak (OOO)**.
+   - **Kamar**: jumlah kamar **Bersih**, **Sudah diperiksa**, **Sedang dibersihkan**, **Kotor**, dan **OOO (perbaikan)**.
 4. Lihat kartu **14 malam ke depan**: kamar yang sudah dipegang reservasi dan tamu menginap untuk setiap malam. Arahkan kursor ke batang untuk melihat angkanya. Batang berwarna **90% atau lebih: pertimbangkan naikkan harga**.
 
    ![Kartu 14 malam ke depan](../screenshots/laporan-kinerja-04.png)

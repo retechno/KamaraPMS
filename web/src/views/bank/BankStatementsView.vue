@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api } from '@/api/client'
@@ -16,10 +17,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { DateInput } from '@/components/ui/date-input'
 import { guardForm } from '@/utils/forms'
+import { formatDate } from '@/utils/format'
 import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 
 const auth = useAuthStore()
 const property = usePropertyStore()
@@ -48,7 +51,11 @@ const columns = computed<Column<BankStatement>[]>(() => [
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
-const rowErrors = computed(() => (error.value?.fieldErrors ?? []).filter((f) => f.field.startsWith('rows[')))
+/** A row of the CSV is named by its line in the file (`rows[3]`: the header is line 1, internal/bankrec/csvimport.go:115). */
+const fieldLabels = computed(() => ({
+  rows: (line: number) => t('fieldPath.csvRow', { n: line }), date: t('reconcile.date'), amount: t('reconcile.amount'),
+  bank_account_id: t('bankStatements.bankAccount'), note: t('bankStatements.note'),
+}))
 
 async function load(): Promise<void> {
   const propertyId = pid.value
@@ -113,7 +120,7 @@ async function runImport(): Promise<void> {
 
 async function remove(s: BankStatement): Promise<void> {
   const propertyId = pid.value
-  if (propertyId === null || !(await confirm({ title: t('bankStatements.deleteTitle', { from: s.period_from, to: s.period_to }), description: t('bankStatements.deleteHint'), destructive: true }))) return
+  if (propertyId === null || !(await confirm({ title: t('bankStatements.deleteTitle', { from: formatDate(s.period_from), to: formatDate(s.period_to) }), description: t('bankStatements.deleteHint'), destructive: true }))) return
   busy.value = true
   error.value = null
   try {
@@ -144,7 +151,7 @@ watch(() => pid.value, () => {
   <ErrorNotice v-if="error && !importing" :error="error" inline data-testid="statement-error" />
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('bankStatements.noAccess', { permission: 'bank.view' }) }}</p>
+  <p v-else-if="!can('bank.view')" class="muted" data-testid="no-access">{{ t('bankStatements.noAccess', { permission: permissionName('bank.view') }) }}</p>
   <template v-else>
     <Card class="mb-4">
       <form class="flex items-end gap-3 p-4" novalidate @submit.prevent="load">
@@ -196,7 +203,7 @@ watch(() => pid.value, () => {
           />
           <small v-if="fieldError('csv')" role="alert" class="text-xs text-destructive" data-testid="csv-error">{{ fieldError('csv') }}</small>
           <ErrorNotice v-if="error" :error="error" inline data-testid="import-error">
-<template v-for="(f, i) in rowErrors.slice(0, 8)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['period_from', 'period_to', 'opening_balance', 'closing_balance', 'currency', 'csv']" :limit="8" />
 </ErrorNotice>
           <div class="mt-4 flex justify-end gap-2">
             <Button type="button" variant="outline" @click="importing = false">{{ t('common.cancel') }}</Button>
@@ -209,7 +216,7 @@ watch(() => pid.value, () => {
     <Card>
       <EmptyState v-if="loaded && !statements.length" :description="t('emptyState.bankStatements')" :action-label="can('bank.reconcile') && bank && !importing ? t('bankStatements.import') : ''" @action="startImport" :title="t('bankStatements.empty')" data-testid="empty" />
       <DataTable v-else :columns="columns" :rows="statements" row-key="id" :row-test-id="(s) => `statement-${s.id}`" :caption="t('bankStatements.title')" data-testid="statements">
-        <template #cell-period="{ row }">{{ row.period_from }} – {{ row.period_to }}</template>
+        <template #cell-period="{ row }">{{ $date(row.period_from) }} – {{ $date(row.period_to) }}</template>
         <template #cell-matched="{ row }">{{ t('bankStatements.matchedOf', { n: row.matched_count, total: row.line_count }) }}</template>
         <template #cell-status="{ row }"><Badge :variant="row.status === 'RECONCILED' ? 'success' : 'warning'">{{ row.status === 'RECONCILED' ? t('bankStatements.reconciled') : t('bankStatements.open') }}</Badge></template>
         <template #cell-actions="{ row }">

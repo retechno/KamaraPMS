@@ -141,7 +141,7 @@ async function savePackage(): Promise<void> {
         <li v-for="x in items" :key="x.id" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3" :data-testid="`item-${x.code}`">
           <div class="min-w-0 flex-1 basis-56">
             <p class="m-0 font-medium">{{ x.name }} <span class="text-muted-foreground">{{ x.code }}</span></p>
-            <p class="m-0 text-sm text-muted-foreground">{{ t(`banquet.kind.${x.kind}`) }} · {{ t(`banquet.basis.${x.unit_basis}`) }} · {{ x.charge_code }}</p>
+            <p class="m-0 text-sm text-muted-foreground">{{ t(`banquet.kind.${x.kind}`) }} · {{ t(`banquet.basis.${x.unit_basis}`) }} · <span :data-testid="`item-charge-code-${x.code}`">{{ x.charge_code_name }}</span></p>
           </div>
           <span class="tabular-nums" :data-testid="`item-price-${x.code}`">{{ formatMoney(x.list_price) }} <span class="text-xs text-muted-foreground">{{ t(`banquet.catalog.mode.${x.price_mode}`) }}</span></span>
           <Badge :variant="x.is_active ? 'success' : 'outline'">{{ x.is_active ? t('common.active') : t('common.inactive') }}</Badge>

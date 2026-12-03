@@ -1,6 +1,8 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@/i18n'
-import { formatBalance, formatDateTime, formatDateWeekday, formatDateWeekdayLong, formatMoney, formatMoneyCompact, formatPercent, localizeDates, setDisplayTimeZone } from './format'
+import { usePropertyStore } from '@/stores/property'
+import { formatBalance, formatDateTime, formatDateWeekday, formatDateWeekdayLong, formatMoney, formatMoneyCompact, formatNumber, formatPercent, localizeDates, setDisplayTimeZone, setMoneyDecimals } from './format'
 
 describe('formatMoney', () => {
   afterEach(() => setLocale('en'))
@@ -19,6 +21,79 @@ describe('formatMoney', () => {
     expect(formatMoney('')).toBe('')
     expect(formatMoney(null)).toBe('')
     expect(formatMoney('n/a')).toBe('n/a')
+  })
+})
+
+describe('formatMoney and the decimals of the currency', () => {
+  afterEach(() => {
+    setLocale('en')
+    setMoneyDecimals(null)
+  })
+
+  it('shows exactly the decimals of the property, without rounding', () => {
+    setLocale('id')
+    setMoneyDecimals(0) // rupiah
+    expect(formatMoney('250000.000')).toBe('250.000')
+    expect(formatMoney('-250000.000')).toBe('-250.000')
+    expect(formatMoney('0.000')).toBe('0')
+    expect(formatMoney('-0.000')).toBe('0')
+    setMoneyDecimals(2)
+    expect(formatMoney('1234.5')).toBe('1.234,50')
+    expect(formatMoney('1234')).toBe('1.234,00')
+    expect(formatMoney('-1234.500')).toBe('-1.234,50')
+    expect(formatMoney(1234.5)).toBe('1.234,50')
+  })
+
+  it('keeps a digit beyond the decimals of the currency that is not zero, as it is: never rounded, never dropped', () => {
+    setLocale('id')
+    setMoneyDecimals(0)
+    expect(formatMoney('100.500')).toBe('100,5')
+    expect(formatMoney('-100.500')).toBe('-100,5')
+    expect(formatMoney('0.001')).toBe('0,001')
+    setMoneyDecimals(2)
+    expect(formatMoney('1234.567')).toBe('1.234,567')
+    expect(formatMoney('1234.5670')).toBe('1.234,567')
+  })
+
+  it('writes the same in English', () => {
+    setMoneyDecimals(0)
+    expect(formatMoney('250000.000')).toBe('250,000')
+    expect(formatMoney('100.500')).toBe('100.5')
+    setMoneyDecimals(2)
+    expect(formatMoney('1234.5')).toBe('1,234.50')
+    expect(formatMoney('-15000')).toBe('-15,000.00')
+  })
+
+  it('takes the decimals from the caller when it names them, and without a property shows no zeros it does not need', () => {
+    setMoneyDecimals(0)
+    expect(formatMoney('1234.5', 2)).toBe('1,234.50')
+    expect(formatMoney('1500000.000', 3)).toBe('1,500,000.000')
+    setMoneyDecimals(null)
+    expect(formatMoney('1500000.000')).toBe('1,500,000')
+    expect(formatMoney('1500000.250')).toBe('1,500,000.25')
+  })
+
+  it('follows the property that is open, also on a page drawn before it was loaded', () => {
+    setActivePinia(createPinia())
+    const property = usePropertyStore()
+    expect(formatMoney('1234.5')).toBe('1,234.5')
+    property.current = { id: 1, currency_decimals: 2 } as never
+    expect(formatMoney('1234.5')).toBe('1,234.50')
+    property.current = { id: 2, currency_decimals: 0 } as never
+    expect(formatMoney('1234.500')).toBe('1,234.5')
+    expect(formatMoney('1234.000')).toBe('1,234')
+    property.current = null
+    expect(formatMoney('1234.000')).toBe('1,234')
+  })
+
+  it('says "credit" with the same decimals, and leaves a number that is not money as the server sent it', () => {
+    setMoneyDecimals(2)
+    expect(formatBalance('-1200000')).toBe('1,200,000.00 credit')
+    expect(formatBalance('1200000.5')).toBe('1,200,000.50')
+    expect(formatBalance('-1200000.000', 0)).toBe('1,200,000 credit')
+    expect(formatNumber('1250.50')).toBe('1,250.50')
+    expect(formatNumber('12')).toBe('12')
+    expect(formatMoneyCompact('999', 'IDR')).toBe('IDR 999')
   })
 })
 

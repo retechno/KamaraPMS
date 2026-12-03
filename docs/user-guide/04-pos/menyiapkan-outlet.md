@@ -54,7 +54,7 @@ Siapkan dengan urutan ini, karena setiap langkah memakai hasil langkah sebelumny
 ### 3. Stasiun dan printer
 
 5. Buka **POS → Stasiun dan printer**. **Stasiun** adalah tempat produksi, misalnya dapur atau bar. Klik **Stasiun baru**, isi **Kode** dan **Nama**, pilih **Printer** dan/atau centang **Tampil di layar dapur**, lalu klik **Simpan**.
-6. Untuk printer, klik **Printer baru** dan isi **Nama**, **Jenis** (**Struk** atau **Dapur**), **Lebar kertas**, dan **Sambungan** (misalnya `192.168.1.50:9100`).
+6. Untuk printer, klik **Printer baru** dan isi **Nama**, **Jenis** (**Struk** atau **Dapur**), **Lebar kertas**, **Sambungan** (misalnya `192.168.1.50:9100`), dan **Set karakter (code page)**. Biarkan bawaannya, `CP437`, kecuali printer memerlukan yang lain.
 7. Printer hanya mencetak lewat **agen cetak**, yaitu program kecil di komputer kasir. Di kartu **Perangkat**, klik **Buat kode pendaftaran**, lalu minta staf IT menjalankan perintah yang tampil di komputer kasir (kode berlaku 15 menit). Setelah agen tersambung, pilih agen itu di **Perangkat (agen cetak)** pada setiap printer.
 8. Periksa kartu **Yang masih kurang pada pengaturan** di atas halaman. Baris bertanda **Memblokir** harus diperbaiki, misalnya "… produk belum punya stasiun, pesanannya tidak akan sampai ke dapur".
 
@@ -66,12 +66,12 @@ Siapkan dengan urutan ini, karena setiap langkah memakai hasil langkah sebelumny
 10. Isi **Nama**, **Kode / SKU**, **Nama pendek** (untuk tiket dapur), **Kategori**, **Kode biaya**, dan **Stasiun**. Di **Harga per outlet**, centang **Dijual** dan isi **Harga** untuk setiap outlet yang menjualnya.
 11. Kalau perlu, tambahkan **Varian** (pilih satu, misalnya porsi reguler atau jumbo) dan **Tambahan** (boleh lebih dari satu, misalnya telur ceplok). Setiap pilihan bisa punya **Selisih harga**. Klik **Simpan**.
 
-    Banyak produk sekaligus bisa diimpor dengan **Impor CSV**: klik **Periksa** dulu, lalu **Impor**.
+    Banyak produk sekaligus bisa diimpor dengan **Impor CSV**: klik **Periksa** dulu, lalu **Impor**. Baris yang ditolak disebut satu per satu dengan kolom dan sebabnya, misalnya "Baris 3: Kategori (category) · Tidak ada kategori aktif dengan kode DRINK.". Tidak ada yang diimpor sampai semua baris diterima.
 
 ### 5. Denah meja
 
 12. Buka **POS → Denah meja**, lalu pilih outletnya. Klik **Area baru** untuk membuat area, misalnya `Dalam ruangan` atau `Teras`.
-13. Klik **Tambah meja**, **Meja bulat**, atau **Meja panjang**. Seret meja ke tempatnya. Klik meja untuk mengubah **Kode** dan **Kursi**.
+13. Klik **Tambah meja**, **Meja bulat**, atau **Meja panjang**. Seret meja ke tempatnya. Klik meja untuk mengubah **Kode** dan **Kursi**, atau untuk menggeser letaknya dengan angka di **X (dari kiri)** dan **Y (dari atas)**.
 14. Klik **Simpan**. Muncul pesan "Denah disimpan.".
 
 ## Hasilnya

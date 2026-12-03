@@ -19,7 +19,9 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { fromMinor, toMinor } from '@/utils/checkin'
 import { formatMoney } from '@/utils/format'
+import { optionLimitIssue } from '@/utils/posOptions'
 import { printReceipt } from '@/utils/posReceipt'
 import { newIdempotencyKey } from '@/utils/reservations'
 import { debounce, usePosEvents } from '@/composables/usePosEvents'
@@ -113,6 +115,9 @@ watch(() => bill.value?.outlet_id, async (id) => {
 const printDialog = ref(false)
 const printReason = ref('')
 const printError = ref<ApiError | null>(null)
+// Print sends the paper to the receipt printer of the outlet, which the server allows the cashier only (internal/pos/print.go:467, pos.cashier in bills.go:84-93). Without a receipt
+// printer the browser prints it and asks the server nothing, so anyone at the bill may; the browser button beside it stays for everyone too.
+const canPrint = computed(() => !outletInfo.value?.receipt_printer_id || can('pos.cashier'))
 async function printPaper(): Promise<void> {
   const b = bill.value
   if (!b) return
@@ -180,6 +185,7 @@ const optionsFor = ref<PosCatalog['products'][number] | null>(null)
 const picked = ref<Record<number, number[]>>({})
 const lineNote = ref('')
 const lineQty = ref('1')
+const optionsIssue = ref('')
 
 function tapProduct(p: PosCatalog['products'][number]): void {
   if (!isOpen.value || soldOut(p.id)) return
@@ -188,6 +194,7 @@ function tapProduct(p: PosCatalog['products'][number]): void {
     for (const g of p.option_groups ?? []) picked.value[g.id ?? 0] = (g.options ?? []).filter((o) => o.is_default && o.is_active !== false).map((o) => o.id ?? 0)
     lineNote.value = ''
     lineQty.value = '1'
+    optionsIssue.value = ''
     optionsFor.value = p
     return
   }
@@ -211,6 +218,8 @@ async function addLine(productId: number, quantity: string, options: { option_id
 async function confirmOptions(): Promise<void> {
   const p = optionsFor.value
   if (!p) return
+  optionsIssue.value = optionLimitIssue(p.option_groups ?? [], picked.value) ?? ''
+  if (optionsIssue.value) return
   const options = Object.values(picked.value).flat().filter((id) => id > 0).map((option_id) => ({ option_id }))
   await addLine(p.id, lineQty.value || '1', options, lineNote.value.trim())
   if (!error.value) optionsFor.value = null
@@ -434,9 +443,14 @@ const approvalAmount = computed(() => {
   if (s?.kind === 'void') return String(Math.abs(Number(s.line.total)))
   if (s?.kind === 'reopen') return totals.value?.sold ?? '0'
   if (s?.kind === 'returnCharge' || s?.kind === 'returnClosed') return s.charge.amount
-  if (s?.kind === 'comp') return totals.value?.payable ?? '0'
+  // the server's amount of a complimentary is the total with tax of the lines given away (internal/pos/bill_ops.go compAmount): the totals of the lines that are not voided or comp already,
+  // before any discount, so it is never under the server's
+  if (s?.kind === 'comp') return fromMinor((bill.value?.lines ?? []).filter((l) => !l.is_comp && l.status !== 'VOID').reduce((sum, l) => sum + toMinor(l.total, 3), 0n), 3)
   return mode.value === 'amount' && figure.value ? figure.value : undefined
 })
+// A void, a complimentary and a reopening let a cashier who holds pos.approve approve their own (Own: callerApproves in internal/pos/bill_ops.go:245, :620, :686): the dialog then asks no
+// credentials when the rule allows it. A discount is not one: its dialog opens only after the server asked for an approver.
+const ownApproval = computed(() => ['void', 'comp', 'reopen'].includes(sheet.value?.kind ?? '') && can('pos.approve'))
 
 // ---- table, merge, split
 async function openTableSheet(): Promise<void> {
@@ -651,7 +665,7 @@ const canReturnClosed = computed(() => (isOpen.value || bill.value?.status === '
         <Button type="button" :disabled="busy || drafts.length === 0" data-testid="send" @click="send">{{ t('posBill.send') }}</Button>
         <Button v-if="can('pos.cashier')" type="button" variant="default" :disabled="busy || bill.lines.length === 0" data-testid="pay" @click="openSheet({ kind: 'pay' })">{{ t('posBill.pay') }}</Button>
         <Button type="button" variant="outline" :disabled="busy || bill.lines.length === 0" data-testid="request" @click="requestBill">{{ t('posBill.request') }}</Button>
-        <Button type="button" variant="outline" :disabled="busy || bill.lines.length === 0" data-testid="print" @click="printPaper">{{ t('posBill.print') }}</Button>
+        <Button v-if="canPrint" type="button" variant="outline" :disabled="busy || bill.lines.length === 0" data-testid="print" @click="printPaper">{{ t('posBill.print') }}</Button>
         <Button v-if="outletInfo?.receipt_printer_id" type="button" variant="ghost" :disabled="bill.lines.length === 0" data-testid="print-browser" @click="printReceipt(bill, t)">{{ t('posBill.printBrowser') }}</Button>
         <Button v-if="can('pos.discount')" type="button" variant="outline" :disabled="busy || bill.lines.length === 0" data-testid="discount" @click="openSheet({ kind: 'discount' })">{{ t('posBill.discountAction') }}</Button>
         <Button v-if="can('pos.comp') && can('pos.cashier')" type="button" variant="outline" :disabled="busy || bill.lines.length === 0" data-testid="comp" @click="openSheet({ kind: 'comp' })">{{ t('posBill.comp') }}</Button>
@@ -661,7 +675,7 @@ const canReturnClosed = computed(() => (isOpen.value || bill.value?.status === '
         <Button v-if="bill.lines.every((l) => l.status === 'DRAFT')" type="button" variant="ghost" :disabled="busy" data-testid="void-bill" @click="voidBill">{{ t('posBill.voidBill') }}</Button>
       </div>
       <div v-else class="mt-3 flex flex-wrap gap-2" data-testid="closed-actions">
-        <Button type="button" variant="outline" :disabled="busy" data-testid="print" @click="printPaper">{{ outletInfo?.receipt_printer_id && can('pos.cashier') ? t('posBill.reprintReceipt') : t('posBill.print') }}</Button>
+        <Button v-if="canPrint" type="button" variant="outline" :disabled="busy" data-testid="print" @click="printPaper">{{ outletInfo?.receipt_printer_id ? t('posBill.reprintReceipt') : t('posBill.print') }}</Button>
         <Button v-if="outletInfo?.receipt_printer_id" type="button" variant="ghost" data-testid="print-browser" @click="printReceipt(bill, t)">{{ t('posBill.printBrowser') }}</Button>
         <Button v-if="bill.status === 'CLOSED' && can('pos.cashier') && can('folio.reopen')" type="button" variant="outline" data-testid="reopen" @click="openSheet({ kind: 'reopen' })">{{ t('posBill.reopen') }}</Button>
       </div>
@@ -691,7 +705,10 @@ const canReturnClosed = computed(() => (isOpen.value || bill.value?.status === '
     <DialogContent class="max-w-lg p-5" data-testid="options-dialog">
       <DialogTitle>{{ optionsFor.name }}</DialogTitle>
       <DialogDescription class="mb-3 mt-1">{{ formatMoney(optionsFor.price ?? '') }}</DialogDescription>
-      <ErrorNotice v-if="error" :error="error" inline />
+      <ErrorNotice v-if="error" :error="error" inline>
+        <p v-if="error.fieldMessage('options')" class="m-0 mt-1 text-sm" data-testid="options-field-error">{{ error.fieldMessage('options') }}</p>
+      </ErrorNotice>
+      <p v-if="optionsIssue" class="m-0 mb-2 text-sm text-destructive" role="alert" data-testid="options-issue">{{ optionsIssue }}</p>
       <form class="flex flex-col gap-4" novalidate @submit.prevent="confirmOptions">
         <fieldset v-for="g in optionsFor.option_groups ?? []" :key="g.id" class="m-0 border-0 p-0" :data-testid="`group-${g.id}`">
           <legend class="mb-1 text-sm font-medium">{{ g.name }} <span class="text-xs font-normal text-muted-foreground">{{ g.kind === 'VARIANT' ? t('posBill.pickOne') : t('posBill.pickUpTo', { n: g.max_select }) }}</span></legend>
@@ -835,8 +852,8 @@ const canReturnClosed = computed(() => (isOpen.value || bill.value?.status === '
     </DialogContent>
   </Dialog>
   <ApprovalDialog
-    v-if="sheet && ['void', 'discount', 'comp', 'reopen', 'returnCharge', 'returnClosed'].includes(sheet.kind) && stage === 'approval'" :title="t(`posBill.sheet_${sheet.kind}`)" :kind="approvalKind" :amount="approvalAmount"
-    :busy="busy" :error="dialogError" @approve="approved" @cancel="closeSheet"
+    v-if="sheet && ['void', 'discount', 'comp', 'reopen', 'returnCharge', 'returnClosed'].includes(sheet.kind) && stage === 'approval'" :title="t(`posBill.sheet_${sheet.kind}`)" :kind="approvalKind" :amount="approvalAmount" :own="ownApproval"
+    :busy="busy" :error="dialogError" @approve="approved" @approve-own="approved(undefined)" @cancel="closeSheet"
   />
 
   <!-- move the table -->

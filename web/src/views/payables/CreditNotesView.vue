@@ -8,6 +8,7 @@ import type { Approval, Bill, SupplierCreditNote, OpenBill, Supplier } from '@/a
 import ApprovalDialog from '@/components/ApprovalDialog.vue'
 import DataTable, { type Column } from '@/components/app/DataTable.vue'
 import EmptyState from '@/components/app/EmptyState.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import FormField from '@/components/app/FormField.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
@@ -21,6 +22,7 @@ import { vAutofocus } from '@/directives/autofocus'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { newIdempotencyKey } from '@/utils/reservations'
 import { fromMilli, toMilli } from '@/views/accounting/accountMeta'
 
@@ -52,6 +54,14 @@ let postKey = newIdempotencyKey()
 const pid = computed(() => property.currentId)
 const can = (p: string) => auth.can(p, pid.value)
 const fieldError = (field: string) => error.value?.fieldMessage(field)
+/** The bills of the last application sent: the server names them by their place in it (`allocations[1].amount`). */
+const appliedBills = ref<string[]>([])
+const fieldLabels = computed(() => ({
+  bill_id: t('payables.bill'), supplier_credit_number: t('supplierCredits.theirNumber'), credit_date: t('supplierCredits.date'), reason: t('supplierCredits.reason'),
+  lines: (i: number) => t('fieldPath.line', { n: form.lines[i]?.bill_line_no ?? i + 1 }), bill_line_no: t('supplierCredits.billLine'),
+  amount: t('payables.amount'), vat_amount: t('payables.vat'),
+  allocations: (i: number) => (appliedBills.value[i] ? t('fieldPath.bill', { number: appliedBills.value[i] }) : t('fieldPath.line', { n: i + 1 })),
+}))
 const statusVariant = (s: string) => ({ POSTED: 'success', VOIDED: 'destructive' })[s] as 'success' | 'destructive'
 const total = computed(() => {
   let sum = 0n
@@ -202,6 +212,8 @@ async function apply(): Promise<void> {
   error.value = null
   try {
     const allocations = Object.entries(applying.value.amounts).filter(([, v]) => v.trim() !== '').map(([bill, v]) => ({ bill_id: Number(bill), amount: v.trim() }))
+    const open = applying.value.open
+    appliedBills.value = allocations.map((a) => open.find((b) => b.bill_id === a.bill_id)?.bill_number ?? '')
     await api.POST('/api/v1/properties/{propertyId}/payables/credit-notes/{id}/apply', { params: { path: { propertyId, id: n.id } }, body: { allocations } })
     notice.value = t('supplierCredits.appliedNotice', { number: n.credit_number })
     applying.value = null
@@ -253,11 +265,11 @@ watch(() => pid.value, () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="credit-error">
-<template v-for="(f, i) in (error.fieldErrors ?? []).slice(0, 6)" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" :shown="['bill_id', 'supplier_credit_number', 'credit_date', 'reason', 'lines', 'lines[].amount', 'lines[].vat_amount']" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('supplierCredits.noAccess', { permission: 'payables.view' }) }}</p>
+  <p v-else-if="!can('payables.view')" class="muted" data-testid="no-access">{{ t('supplierCredits.noAccess', { permission: permissionName('payables.view') }) }}</p>
   <template v-else>
     <Card v-if="creating" class="mb-4">
       <form v-autofocus novalidate data-testid="credit-form" @submit.prevent="guardForm($event) && post()">

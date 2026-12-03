@@ -9,7 +9,7 @@ import ErrorNotice from '@/components/app/ErrorNotice.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import { t } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
-import { formatDate } from '@/utils/format'
+import { formatDateTime } from '@/utils/format'
 
 /** "Perlu saya setujui" (docs/architecture/35-inventory.md 5.8 item 10): the purchase requests and the store requisitions whose active level the signed-in user can decide now. */
 const pathOf = (r: InventoryInboxItem): string => (r.doc_type === 'SR' ? `/inventory/requisitions/${r.doc_id}` : `/inventory/requests/${r.doc_id}`)
@@ -55,7 +55,7 @@ const columns = computed<Column<InventoryInboxItem>[]>(() => [
     :row-to="pathOf" :row-test-id="(r) => `inbox-${r.number}`" data-testid="inbox-table">
     <template #cell-number="{ row }"><RouterLink :to="pathOf(row)" class="text-primary hover:underline">{{ row.number }}</RouterLink> <span class="text-xs text-muted-foreground">{{ t(`inventory.inbox.doc.${row.doc_type}`) }}</span></template>
     <template #cell-department_name="{ row }">{{ row.department_name ?? '—' }}</template>
-    <template #cell-submitted_at="{ row }">{{ row.submitted_at ? formatDate(row.submitted_at.slice(0, 10)) : '' }}</template>
+    <template #cell-submitted_at="{ row }">{{ formatDateTime(row.submitted_at) }}</template>
     <template #cell-level="{ row }">{{ row.level_no }} · {{ row.step_name }}</template>
   </DataTable>
 </template>

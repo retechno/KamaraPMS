@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorNotice from '@/components/app/ErrorNotice.vue'
+import FieldErrorList from '@/components/app/FieldErrorList.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api } from '@/api/client'
@@ -19,8 +20,9 @@ import { loadDepartments } from '@/composables/useDepartments'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { permissionName } from '@/utils/permissions'
 import { downloadCsv } from '../accounting/reportApi'
-import { fromMilli, isAmount, monthLabel, sumAmounts, toMilli } from './budgetMath'
+import { fromMilli, isAmount, monthLabel, sumAmounts, toMilli, yearLabel } from './budgetMath'
 
 /**
  * One version of a budget. A draft is edited as a grid (an account a row, a month a column) and saved as a whole; an active or archived
@@ -65,6 +67,20 @@ const months = computed(() => budget.value?.months ?? [])
 const dirty = computed(() => JSON.stringify(grid.value) !== saved.value)
 const statDirty = computed(() => JSON.stringify(stats.value) !== statsSaved.value)
 const showStats = computed(() => editable.value || (budget.value?.statistics?.length ?? 0) > 0)
+/** What the `rows[i]` of a refusal are: the rows of the grid or the months of the statistics last sent (by their place), or lines of the CSV (by their line in the file). */
+const sentRows = ref<{ csv: boolean; names: string[] }>({ csv: false, names: [] })
+const fieldLabels = computed(() => ({
+  rows: (i: number) => (sentRows.value.csv ? t('fieldPath.csvRow', { n: i }) : (sentRows.value.names[i] ?? t('fieldPath.line', { n: i + 1 }))),
+  amounts: (m: number) => monthLabel(months.value[m]?.start ?? ''), ...Object.fromEntries(months.value.map((mo, i) => [`m${i + 1}`, monthLabel(mo.start)])),
+  account_id: t('budget.account'), code: t('budget.account'), department_id: t('budget.department'), department: t('budget.department'),
+  month: t('budget.period'), rooms_available: t('budget.statsAvailable'), rooms_sold: t('budget.statsSold'), adr: t('budget.statsAdr'),
+  total: t('budget.spreadTotal'), method: t('budget.spreadMethod'), percent_change: t('budget.fillPercent'), name: t('budget.name'), description: t('budget.description'), csv: t('budget.importFile'),
+}))
+/**
+ * A draft another version was copied from cannot be deleted (the foreign key budgets_copied_fk, BUDGET_IN_USE in
+ * internal/platform/db/errors.go:293): the versions of its year tell whether one names it in `copied_from_id`.
+ */
+const copied = ref(false)
 
 const isCount = (v: string): boolean => v.trim() === '' || /^\d{1,7}$/.test(v.trim())
 const isRate = (v: string): boolean => isAmount(v) && !v.trim().startsWith('-')
@@ -141,11 +157,24 @@ async function load(): Promise<void> {
   try {
     const { data } = await api.GET('/api/v1/properties/{propertyId}/budgets/{id}', { params: { path: { propertyId, id: budgetId.value } } })
     if (data) apply(data)
+    if (data) await loadCopied(propertyId, data)
     deptList.value = await loadDepartments(propertyId)
   } catch (e) {
     error.value = e instanceof ApiError ? e : null
   } finally {
     loaded.value = true
+  }
+}
+
+/** Whether a version of the same year was copied from this draft (a copy keeps the year of its source). */
+async function loadCopied(propertyId: number, b: Budget): Promise<void> {
+  copied.value = false
+  if (b.status !== 'DRAFT' || !can('budget.manage')) return
+  try {
+    const { data } = await api.GET('/api/v1/properties/{propertyId}/budgets', { params: { path: { propertyId }, query: { year_start: b.year_start } } })
+    copied.value = (data?.data ?? []).some((x) => x.copied_from_id === b.id)
+  } catch {
+    copied.value = false // unknown: the button stays, and the server still answers BUDGET_IN_USE
   }
 }
 
@@ -171,6 +200,7 @@ async function saveGrid(): Promise<void> {
   const propertyId = pid.value
   if (propertyId === null || budget.value === null) return
   const rows = grid.value.map((r) => ({ account_id: r.account_id, department_id: r.department_id ?? undefined, amounts: r.amounts.map((a) => a.trim()) }))
+  sentRows.value = { csv: false, names: grid.value.map((r) => rowId(r)) }
   const { data } = await api.PUT('/api/v1/properties/{propertyId}/budgets/{id}/grid', { params: { path: { propertyId, id: budget.value.id } }, body: { rows } })
   if (data) {
     budget.value = data
@@ -185,6 +215,7 @@ async function saveStatistics(): Promise<void> {
     .map((c, i) => ({ month: i + 1, c }))
     .filter(({ c }) => c.available.trim() !== '' || c.sold.trim() !== '' || c.adr.trim() !== '')
     .map(({ month, c }) => ({ month, rooms_available: Number(c.available || 0), rooms_sold: Number(c.sold || 0), adr: c.adr.trim() || '0' }))
+  sentRows.value = { csv: false, names: rows.map((r) => monthLabel(months.value[r.month - 1]?.start ?? '')) }
   const { data } = await api.PUT('/api/v1/properties/{propertyId}/budgets/{id}/statistics', { params: { path: { propertyId, id: budget.value.id } }, body: { rows } })
   if (data) {
     budget.value = data
@@ -292,6 +323,7 @@ function readFile(event: Event): void {
 async function importCsv(dryRun: boolean): Promise<void> {
   const propertyId = pid.value
   if (propertyId === null || budget.value === null) return
+  sentRows.value = { csv: true, names: [] }
   const ok = await run(async () => {
     const { data } = await api.POST('/api/v1/properties/{propertyId}/budgets/{id}/import', {
       params: { path: { propertyId, id: budget.value!.id } }, body: { csv: imp.csv, dry_run: dryRun },
@@ -356,7 +388,7 @@ async function activate(approval: Approval): Promise<void> {
   const ok = await run(async () => {
     const { data } = await api.POST('/api/v1/properties/{propertyId}/budgets/{id}/activate', { params: { path: { propertyId, id } }, body: { approval } })
     if (data) apply(data)
-    notice.value = t('budget.activated', { year: data?.year_label ?? '', version: data?.version ?? '' })
+    notice.value = t('budget.activated', { year: data ? yearLabel(data.year_start) : '', version: data?.version ?? '' })
   }, true)
   if (ok) asking.value = false
 }
@@ -371,7 +403,7 @@ watch([() => pid.value, budgetId], () => {
 </script>
 
 <template>
-  <PageHeader :title="budget ? t('budget.versionLabel', { year: budget.year_label, version: budget.version, name: budget.name }) : t('budget.title')">
+  <PageHeader :title="budget ? t('budget.versionLabel', { year: yearLabel(budget.year_start), version: budget.version, name: budget.name }) : t('budget.title')">
     <template v-if="budget" #marks>
       <Badge :variant="budget.status === 'ACTIVE' ? 'success' : budget.status === 'DRAFT' ? 'secondary' : 'outline'" :data-status="budget.status" data-testid="status">{{ t(`budget.status.${budget.status}`) }}</Badge>
     </template>
@@ -384,11 +416,11 @@ watch([() => pid.value, budgetId], () => {
     </template>
   </PageHeader>
   <ErrorNotice v-if="error" :error="error" inline data-testid="budget-error">
-<template v-for="(f, i) in error.fieldErrors ?? []" :key="i"><br /><span class="muted">{{ f.field }}: {{ f.message }}</span></template>
+<FieldErrorList :error="error" :labels="fieldLabels" />
 </ErrorNotice>
   <p v-if="notice" class="notice" role="status" data-testid="notice">{{ notice }}</p>
   <p v-if="pid === null" class="muted">{{ t('setup.selectProperty') }}</p>
-  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: 'budget.view' }) }}</p>
+  <p v-else-if="!can('budget.view')" class="muted" data-testid="no-access">{{ t('budget.noAccess', { permission: permissionName('budget.view') }) }}</p>
   <template v-else-if="budget">
     <p v-if="budget.status === 'ACTIVE'" class="mb-4 text-sm text-muted-foreground" data-testid="active-note">{{ t('budget.activeNote') }}</p>
     <p v-else-if="budget.status === 'ARCHIVED'" class="mb-4 text-sm text-muted-foreground" data-testid="archived-note">{{ t('budget.archivedNote') }}</p>
@@ -527,7 +559,8 @@ watch([() => pid.value, budgetId], () => {
         </div>
         <p v-if="invalidCells" class="alert mt-3" role="alert" data-testid="invalid">{{ t('budget.invalidCells', { n: invalidCells }) }}</p>
         <div v-if="editable" class="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <Button type="button" variant="outline" class="text-destructive" :disabled="busy" data-testid="delete" @click="remove">{{ t('budget.delete') }}</Button>
+          <Button v-if="!copied" type="button" variant="outline" class="text-destructive" :disabled="busy" data-testid="delete" @click="remove">{{ t('budget.delete') }}</Button>
+          <span v-else class="text-sm text-muted-foreground" data-testid="delete-blocked">{{ t('budget.deleteBlocked') }}</span>
           <div class="flex flex-wrap items-center gap-2">
             <span v-if="dirty" class="text-sm text-muted-foreground" data-testid="unsaved">{{ t('budget.unsaved') }}</span>
             <Button type="button" variant="outline" :disabled="busy || !dirty || invalidCells > 0" data-testid="save" @click="save">{{ t('budget.saveGrid') }}</Button>

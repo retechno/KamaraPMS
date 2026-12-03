@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { t } from '@/i18n'
 import { usePropertyStore } from '@/stores/property'
 import { formatMoney } from '@/utils/format'
+import { importFileText, importRowText } from '@/utils/posImport'
 
 /**
  * The products of the outlets (docs/architecture/34-pos.md 3.2, mockup 15): the charge code decides the revenue account and the department, the price is per outlet, variants are "pick one"
@@ -409,13 +410,15 @@ watch(pid, load, { immediate: true })
     <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto p-5" data-testid="csv-dialog" @interact-outside.prevent>
       <DialogTitle>{{ t('pos.products.importCsv') }}</DialogTitle>
       <DialogDescription>{{ t('pos.products.csvHint') }}</DialogDescription>
-      <ErrorNotice v-if="csvError" :error="csvError" inline data-testid="csv-error" />
+      <ErrorNotice v-if="csvError" :error="csvError" inline data-testid="csv-error">
+        <p v-if="importFileText(csvError)" class="m-0 mt-1 text-sm" data-testid="csv-file-error">{{ importFileText(csvError) }}</p>
+      </ErrorNotice>
       <input type="file" accept=".csv,text/csv" class="mt-2 text-sm" data-testid="csv-file" @change="csvFile" />
       <textarea v-model="csvText" name="csv" rows="8" class="mt-2 w-full rounded-lg border border-border bg-background p-2 font-mono text-xs" :placeholder="'code,name,category,charge_code,station,price_list,price'" data-testid="csv-text" />
       <div v-if="csvResult" class="mt-2 text-sm" data-testid="csv-result">
         <p class="m-0 font-semibold">{{ csvResult.errors.length ? t('pos.products.csvErrors', { n: csvResult.errors.length }) : t('pos.products.csvOk', { created: csvResult.created, updated: csvResult.updated }) }}</p>
         <ul v-if="csvResult.errors.length" class="m-0 mt-1 list-none space-y-0.5 p-0 text-destructive">
-          <li v-for="(e, i) in csvResult.errors" :key="i">{{ t('pos.products.csvRow', { row: e.row }) }}: {{ e.field }} · {{ e.code }}<span v-if="e.detail"> — {{ e.detail }}</span></li>
+          <li v-for="(e, i) in csvResult.errors" :key="i" :data-testid="`csv-row-error-${i}`">{{ importRowText(e) }}</li>
         </ul>
       </div>
       <div class="mt-3 flex justify-end gap-2">

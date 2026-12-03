@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { confirm } from '@/composables/useConfirm'
 import { t } from '@/i18n'
-import { revenueByAccount } from '@/utils/banquetMoney'
-import { formatDateShort, formatMoney } from '@/utils/format'
+import { percentText, revenueByAccount } from '@/utils/banquetMoney'
+import { formatDateShort, formatMoney, formatNumber } from '@/utils/format'
 import BanquetLineDialog from './BanquetLineDialog.vue'
 
 /**
@@ -35,9 +35,11 @@ const sessionTotal = (sessionId: number): string => formatMoney(String(linesOf(s
 const modeLabel = (m: string): string => (m === 'INCLUSIVE' ? t('banquet.line.nett') : t('banquet.line.plusPlus'))
 const quantityOf = (l: BanquetLine): string => {
   const pax = estimateOf(l.id)?.pax ?? 0
-  return l.package_id || l.basis === 'PER_PAX' ? t('banquet.line.paxCount', { n: pax }) : formatMoney(l.quantity)
+  return l.package_id || l.basis === 'PER_PAX' ? t('banquet.line.paxCount', { n: pax }) : formatNumber(l.quantity)
 }
-const discountOf = (l: BanquetLine): string => (l.discount_pct ? `${l.discount_pct}%` : l.discount_amount ? formatMoney(l.discount_amount) : '–')
+// The charge code of a component by its name, as the catalog shows it (the line carries only the code): the items hold the name of their code.
+const codeName = (id: number, code: string): string => props.items.find((i) => i.charge_code_id === id)?.charge_code_name ?? code
+const discountOf = (l: BanquetLine): string => (l.discount_pct ? percentText(l.discount_pct) : l.discount_amount ? formatMoney(l.discount_amount) : '–')
 
 function add(sessionId: number | null): void {
   editing.value = null
@@ -90,7 +92,7 @@ async function remove(l: BanquetLine): Promise<void> {
               </span>
             </div>
             <ul v-if="l.components.length" class="m-0 mt-1 flex list-none flex-col gap-0.5 p-0 pl-3 text-xs text-muted-foreground">
-              <li v-for="c in l.components" :key="c.item_id">{{ c.name }} <span v-if="Number(c.qty_per_pax) !== 1">× {{ c.qty_per_pax }}</span> · {{ c.charge_code }}</li>
+              <li v-for="c in l.components" :key="c.item_id">{{ c.name }} <span v-if="Number(c.qty_per_pax) !== 1">× {{ c.qty_per_pax }}</span> · {{ codeName(c.charge_code_id, c.charge_code) }}</li>
             </ul>
             <div v-if="canManage && open && !posted.has(s.id)" class="mt-2 flex gap-2">
               <Button type="button" variant="outline" size="sm" :data-testid="`line-edit-${l.id}`" @click="edit(l)">{{ t('common.edit') }}</Button>

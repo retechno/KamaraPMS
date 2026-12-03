@@ -155,6 +155,8 @@ describe('LostFoundView', () => {
     const none = mountView([])
     await flushPromises()
     expect(none.find('[data-testid=no-access]').exists()).toBe(true)
+    expect(none.get('[data-testid=no-access]').text()).toContain('"Record items found and see the lost and found list"') // the permission in words, not lostfound.report
+    expect(none.get('[data-testid=no-access]').text()).not.toContain('lostfound.report')
   })
 
   it('shows the status as a badge and the category in words, and opens the detail beside the list', async () => {

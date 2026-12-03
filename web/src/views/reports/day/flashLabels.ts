@@ -1,6 +1,6 @@
 import type { FlashLine } from '@/api/types'
 import { t } from '@/i18n'
-import { formatMoney, formatPercent } from '@/utils/format'
+import { formatMoney, formatNumber, formatPercent } from '@/utils/format'
 import { methodName } from './dayLabels'
 
 /** The rows of the daily flash whose name is not data: the server names them in English, the page by their key. */
@@ -24,15 +24,15 @@ export function rowLabel(line: FlashLine): string {
   return line.label
 }
 
-/** A value of a row as its kind says: money and counts grouped, a percent with its sign, a ratio with its decimals. */
+/** A value of a row as its kind says: money with the decimals of the currency, counts grouped, a percent with its sign, a ratio with its decimals. */
 export function flashValue(kind: FlashLine['kind'], v: string | null): string {
   if (v === null || v === '') return '–'
-  return kind === 'PERCENT' ? formatPercent(v) : formatMoney(v)
+  return kind === 'PERCENT' ? formatPercent(v) : kind === 'MONEY' ? formatMoney(v) : formatNumber(v)
 }
 
 /** A variance with its sign ("+141,7"); a percent row is a difference in points. */
 export function flashVariance(line: FlashLine): string {
   if (line.variance === null) return '–'
   const sign = Number(line.variance) > 0 ? '+' : ''
-  return `${sign}${formatMoney(line.variance)}${line.kind === 'PERCENT' ? ` ${t('dayReports.flash.points')}` : ''}`
+  return `${sign}${line.kind === 'MONEY' ? formatMoney(line.variance) : formatNumber(line.variance)}${line.kind === 'PERCENT' ? ` ${t('dayReports.flash.points')}` : ''}`
 }

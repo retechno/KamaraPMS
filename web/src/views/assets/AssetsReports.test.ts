@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
@@ -184,6 +185,7 @@ describe('the stock-take on the phone', () => {
     const input = document.body.querySelector('[data-testid=audit-damaged-note]') as HTMLInputElement
     input.value = 'cracked top'
     input.dispatchEvent(new Event('input'))
+    await flushPromises() // the button waits for the note
     ;(document.body.querySelector('[data-testid=audit-damaged-confirm]') as HTMLElement).click()
     await flushPromises()
     expect(PUT.mock.calls[0]![1].body).toMatchObject({ asset_id: 3, damaged: true, note: 'cracked top' })
@@ -305,5 +307,65 @@ describe('the reports of the assets, what is seen is what is sent', () => {
     await flushPromises()
     expect(GET.mock.calls.length).toBe(before)
     expect(w.text()).toContain('Write as dd/mm/yyyy')
+  })
+})
+
+describe('D2a: words instead of codes, and the note of a damaged asset', () => {
+  beforeEach(() => {
+    GET = vi.fn()
+    PUT = vi.fn()
+    setLocale('en')
+  })
+
+  it('writes the status of the register report in words', async () => {
+    const row = { asset_id: 2, number: 'FA-000012', name: 'Deluxe chairs', category_name: 'FF&E', location_name: 'Lobby', cost: '36000000', accum_depr: '13000000', carrying_value: '23000000', status: 'ACTIVE' }
+    GET = vi.fn(async () => ({ data: { as_of: '2026-11-06', rows: [row], count: 1, cost: '36000000', accum_depr: '13000000', carrying_value: '23000000' } }))
+    const w = await setup(AssetReportView, '/assets/reports/register', '/assets/reports/:kind')
+    expect(w.get('[data-testid=register-row-FA-000012]').text()).toContain('Active')
+    expect(w.get('[data-testid=register-row-FA-000012]').text()).not.toContain('ACTIVE')
+  })
+
+  it('names the methods of the fiscal rates', async () => {
+    const totals = { commercial: '0', fiscal: '0', depreciation_net: '0', positive_correction: '0', negative_correction: '0', disposal_correction: '0', net_correction: '0', partial_year_assets: 0, estimated_fiscal_assets: 0 }
+    GET = vi.fn(async () => ({ data: { tax_year: 2026, year_start: '2026-01-01', year_end: '2026-12-31', rows: [], disposals: [], totals, rates: [{ code: 'G2', life_years: 8, sl_rate: '12.500', db_rate: '25.000' }] } }))
+    const w = await setup(AssetFiscalView, '/assets/reports/fiscal', '/assets/reports/fiscal')
+    const badge = w.get('[data-testid=fiscal-rate-G2]').text()
+    expect(badge).toContain('Straight line 12.5%')
+    expect(badge).toContain('Declining balance 25%')
+    expect(badge).not.toMatch(/(SL|DB)/)
+  })
+
+  it('names the place whose QR was read in a stock-take of the whole property', async () => {
+    const detail = { ...JSON.parse(JSON.stringify(auditBase)), location_id: null, location_name: null }
+    GET = vi.fn(async (path: string) => (path.endsWith('/assets/locations') ? { data: { data: [{ id: 1, code: 'LOBBY', name: 'Lobby', kind: 'AREA', label_code: 'ABCDEFGHJKLM', is_active: true, asset_count: 2 }] } } : { data: detail }))
+    const w = await setup(AssetAuditView, '/assets/audits/5', '/assets/audits/:id', MANAGE)
+    await w.get('[data-testid=audit-code]').setValue('FL:abcdefghjklm')
+    await w.get('[data-testid=audit-manual-form]').trigger('submit')
+    await flushPromises()
+    expect(w.get('[data-testid=audit-place-name]').text()).toBe('Lobby')
+  })
+
+  it('asks for the note of a damaged asset, as the server does, and keeps a refusal in the dialog', async () => {
+    GET = vi.fn(async () => ({ data: JSON.parse(JSON.stringify(auditBase)) }))
+    PUT = vi.fn().mockRejectedValue(new ApiError({ type: 'about:blank', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the scan is invalid', errors: [{ field: 'note', code: 'REQUIRED', message: 'say what is wrong with the asset' }] }))
+    const w = await setup(AssetAuditView, '/assets/audits/5', '/assets/audits/:id', MANAGE)
+    await w.get('[data-testid=audit-damaged-FA-000013]').trigger('click')
+    await flushPromises()
+    const confirm = document.body.querySelector('[data-testid=audit-damaged-confirm]') as HTMLButtonElement
+    expect(confirm.disabled).toBe(true)
+    const input = document.body.querySelector('[data-testid=audit-damaged-note]') as HTMLInputElement
+    input.value = '  '
+    input.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect(confirm.disabled).toBe(true)
+    input.value = 'cracked top'
+    input.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect(confirm.disabled).toBe(false)
+    confirm.click()
+    await flushPromises()
+    expect(PUT).toHaveBeenCalledTimes(1)
+    expect(document.body.querySelector('[role=dialog] [data-testid=audit-damaged-error]')).not.toBeNull()
+    expect(document.body.querySelector('[data-testid=audit-damaged-note]')).not.toBeNull() // the dialog stays open
   })
 })

@@ -64,6 +64,27 @@ describe('PropertyFormView (create)', () => {
     expect(wrapper.text()).toContain('an IANA time zone such as Asia/Jakarta')
   })
 
+  it('shows the time zone and decimals refusals under their fields in Indonesian, and the hint without English', async () => {
+    await setLocale('id')
+    POST.mockRejectedValue(
+      new ApiError({
+        type: 't', title: 'Unprocessable Entity', status: 422, code: 'VALIDATION_FAILED', detail: 'the property is invalid',
+        errors: [
+          { field: 'timezone', code: 'INVALID_TIMEZONE', message: 'an IANA time zone such as Asia/Jakarta' },
+          { field: 'checkin_incidental_deposit', code: 'TOO_MANY_DECIMALS', message: 'more decimals than the property currency has' },
+        ],
+      }),
+    )
+    const { wrapper } = await mountForm()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Pilih zona waktu dari daftar, misalnya Asia/Jakarta.')
+    expect(wrapper.text()).toContain('Desimalnya lebih banyak daripada desimal mata uang properti.')
+    expect(wrapper.text()).not.toContain('an IANA time zone')
+    expect(wrapper.text()).not.toContain('statement bank')
+    await setLocale('en')
+  })
+
   it('submits the property and returns to the list', async () => {
     const created = { id: 7, code: 'BALI', name: 'Hotel Bali', business_date: '2026-09-30' }
     POST.mockResolvedValue({ data: created })
