@@ -172,7 +172,7 @@ func (s *Service) historyPart(ctx context.Context, propertyID, roomID int64, sta
 	}
 	for _, l := range logs {
 		if l.BusinessDate.Equal(bd) {
-			items = append(items, HistoryItem{At: l.ChangedAt, Kind: "CLEANING", From: l.FromStatus, To: l.ToStatus, Notes: l.Notes})
+			items = append(items, HistoryItem{At: l.ChangedAt, Kind: "CLEANING", From: l.FromStatus, To: l.ToStatus, Notes: l.Notes, NoteCode: l.NoteCode})
 		}
 	}
 	canAudit := true

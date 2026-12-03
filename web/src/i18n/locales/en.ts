@@ -406,6 +406,8 @@ export const en = {
     history: 'Today',
     historyEmpty: 'Nothing has happened in this room today.',
     cleaningChanged: 'Cleaning: {from} → {to}',
+    note_TASK_STARTED: 'Cleaning task started',
+    note_TASK_FINISHED: 'Cleaning task finished',
     hkTitle: 'Send housekeeping to room {number}',
     hkSend: 'Send',
     taskSent: 'Sent to housekeeping.',

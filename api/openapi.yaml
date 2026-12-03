@@ -17081,6 +17081,7 @@ components:
               from: { $ref: "#/components/schemas/HousekeepingStatus" }
               to: { $ref: "#/components/schemas/HousekeepingStatus" }
               notes: { type: string }
+              note_code: { type: string, enum: [TASK_STARTED, TASK_FINISHED], description: "What wrote the note of a CLEANING change when the system did: a cleaning task started or finished. Absent for a note typed by a person." }
     HousekeepingBoard:
       type: object
       required: [data]
@@ -17148,6 +17149,7 @@ components:
         source: { type: string, enum: [MANUAL, CHECK_OUT, ROOM_MOVE, NIGHT_AUDIT, CHECK_IN_REVERSAL] }
         business_date: { $ref: "#/components/schemas/Date" }
         notes: { type: string }
+        note_code: { type: string, enum: [TASK_STARTED, TASK_FINISHED], description: "What wrote the note when the system did: a cleaning task started or finished the cleaning. Absent for a note typed by a person." }
         changed_at: { type: string, format: date-time }
         changed_by: { type: integer, format: int64 }
     HousekeepingLogPage:

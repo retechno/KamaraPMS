@@ -16,7 +16,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { openCheckIn } from '@/composables/useCheckInSheet'
 import { toast } from '@/composables/useToast'
-import { t } from '@/i18n'
+import { t, te } from '@/i18n'
 import { partyText } from '@/utils/party'
 import { labelOf } from '@/i18n/labels'
 import { cn } from '@/lib/utils'
@@ -236,7 +236,9 @@ const timeOf = (at: string): string => formatDateTime(at).slice(-5)
 function describe(item: RoomSummary['history'][number]): string {
   if (item.kind === 'CLEANING') {
     const text = t('roomPanel.cleaningChanged', { from: statusText(item.from), to: statusText(item.to) })
-    return item.notes ? `${text} · ${item.notes}` : text
+    // a note the system wrote comes with its code (a cleaning task started or finished): the panel says it in its language
+    const note = item.note_code && te(`roomPanel.note_${item.note_code}`) ? t(`roomPanel.note_${item.note_code}` as never) : item.notes
+    return note ? `${text} · ${note}` : text
   }
   return [labelOf('auditAction', item.action ?? ''), item.label, item.user].filter(Boolean).join(' · ')
 }

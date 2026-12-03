@@ -404,6 +404,8 @@ export const id: Messages = {
     history: 'Hari ini',
     historyEmpty: 'Belum ada kejadian di kamar ini hari ini.',
     cleaningChanged: 'Kebersihan: {from} → {to}',
+    note_TASK_STARTED: 'Tugas pembersihan dimulai',
+    note_TASK_FINISHED: 'Tugas pembersihan selesai',
     hkTitle: 'Kirim housekeeping ke kamar {number}',
     hkSend: 'Kirim',
     taskSent: 'Sudah dikirim ke housekeeping.',

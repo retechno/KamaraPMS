@@ -314,7 +314,7 @@ func (s *Service) Logs(ctx context.Context, propertyID, roomID int64, beforeID *
 func toLog(r housekeepingdb.HousekeepingLog) Log {
 	return Log{
 		ID: r.ID, RoomID: r.RoomID, FromStatus: Status(r.FromStatus), ToStatus: Status(r.ToStatus), Source: Source(r.Source),
-		BusinessDate: r.BusinessDate, Notes: deref(r.Notes), ChangedAt: r.ChangedAt, ChangedBy: r.ChangedBy,
+		BusinessDate: r.BusinessDate, Notes: deref(r.Notes), NoteCode: noteCode(Source(r.Source), deref(r.Notes)), ChangedAt: r.ChangedAt, ChangedBy: r.ChangedBy,
 	}
 }
 

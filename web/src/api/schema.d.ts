@@ -14840,6 +14840,11 @@ export interface components {
                 from?: components["schemas"]["HousekeepingStatus"];
                 to?: components["schemas"]["HousekeepingStatus"];
                 notes?: string;
+                /**
+                 * @description What wrote the note of a CLEANING change when the system did: a cleaning task started or finished. Absent for a note typed by a person.
+                 * @enum {string}
+                 */
+                note_code?: "TASK_STARTED" | "TASK_FINISHED";
             }[];
         };
         HousekeepingBoard: {
@@ -14897,6 +14902,11 @@ export interface components {
             source: "MANUAL" | "CHECK_OUT" | "ROOM_MOVE" | "NIGHT_AUDIT" | "CHECK_IN_REVERSAL";
             business_date: components["schemas"]["Date"];
             notes?: string;
+            /**
+             * @description What wrote the note when the system did: a cleaning task started or finished the cleaning. Absent for a note typed by a person.
+             * @enum {string}
+             */
+            note_code?: "TASK_STARTED" | "TASK_FINISHED";
             /** Format: date-time */
             changed_at: string;
             /** Format: int64 */
