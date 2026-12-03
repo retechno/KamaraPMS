@@ -20557,6 +20557,8 @@ export interface components {
             description?: string;
             /** @description Something refers to the account: children, the system map, a charge code, tax or service charge. */
             in_use: boolean;
+            /** @description The account has journal lines, so it is not deleted or made a header (409 `ACCOUNT_HAS_ENTRIES`). The same function answers it and refuses those. */
+            has_entries?: boolean;
             /** Format: date-time */
             created_at: string;
             /**

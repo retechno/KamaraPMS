@@ -104,19 +104,21 @@ var mapKeys = []struct{ Key, Type, Meaning string }{
 
 // Account is an account of the chart.
 type Account struct {
-	ID             int64     `json:"id"`
-	Code           string    `json:"code"`
-	Name           string    `json:"name"`
-	AccountType    string    `json:"account_type"`
-	NormalSide     string    `json:"normal_side"`
-	ParentID       *int64    `json:"parent_id"`
-	ParentCode     string    `json:"parent_code,omitempty"`
-	IsPostable     bool      `json:"is_postable"`
-	IsActive       bool      `json:"is_active"`
-	StatementGroup string    `json:"statement_group,omitempty"`
-	Description    string    `json:"description,omitempty"`
-	InUse          bool      `json:"in_use"`
-	CreatedAt      time.Time `json:"created_at"`
+	ID             int64  `json:"id"`
+	Code           string `json:"code"`
+	Name           string `json:"name"`
+	AccountType    string `json:"account_type"`
+	NormalSide     string `json:"normal_side"`
+	ParentID       *int64 `json:"parent_id"`
+	ParentCode     string `json:"parent_code,omitempty"`
+	IsPostable     bool   `json:"is_postable"`
+	IsActive       bool   `json:"is_active"`
+	StatementGroup string `json:"statement_group,omitempty"`
+	Description    string `json:"description,omitempty"`
+	InUse          bool   `json:"in_use"`
+	// HasEntries is whether the account has journal lines (Service.accountsWithLines): the very function with which DeleteAccount and the change to a header refuse it (ACCOUNT_HAS_ENTRIES).
+	HasEntries bool      `json:"has_entries"`
+	CreatedAt  time.Time `json:"created_at"`
 	// DepartmentRequirement is NONE, OPTIONAL or REQUIRED: what a line of the account does with the department; DefaultDepartment* is the department it gets when none is named.
 	DepartmentRequirement string `json:"department_requirement"`
 	DefaultDepartmentID   *int64 `json:"default_department_id"`

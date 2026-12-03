@@ -461,15 +461,34 @@ func TestManualJournalRules(t *testing.T) {
 	if n := h.Count(t, `SELECT count(*) FROM audit_logs WHERE action = 'accounting.journal_posted'`); n != 1 {
 		t.Fatalf("%d audit rows", n)
 	}
-	// the account that has entries cannot become a header or be deleted
+	// the account that has entries cannot become a header or be deleted. The chart says it (has_entries) with the function that refuses it (accountsWithLines), in the list and on one account.
 	bank := h.byCode(t, "1140")
+	if bank.HasEntries {
+		t.Fatal("1140 has no lines yet")
+	}
 	in := h.simple("500")
 	in.Lines[0].AccountID = bank.ID
 	_, err = h.Accounting.PostManual(h.admin, h.propID, in, "bank")
 	must(t, err)
+	if !h.byCode(t, "1140").HasEntries {
+		t.Fatal("has_entries in the list of an account with a line")
+	}
+	if one, err := h.Accounting.Account(h.admin, h.propID, bank.ID); err != nil || !one.HasEntries {
+		t.Fatalf("has_entries on one account: %+v %v", one, err)
+	}
 	_, err = h.Accounting.UpdateAccount(h.admin, h.propID, bank.ID, accounting.AccountPatch{IsPostable: ptr(false), StatementGroup: ptr("")})
 	wantCode(t, err, "ACCOUNT_HAS_ENTRIES")
-	wantCode(t, h.Accounting.DeleteAccount(h.admin, h.propID, bank.ID), "ACCOUNT_HAS_ENTRIES")
+	e := code(t, h.Accounting.DeleteAccount(h.admin, h.propID, bank.ID), "ACCOUNT_HAS_ENTRIES")
+	if fmt.Sprint(e.Context["lines"]) != "1" {
+		t.Fatalf("the refusal still counts the lines: %v", e.Context)
+	}
+	// an account without lines says so, and is deleted
+	spare, err := h.Accounting.CreateAccount(h.admin, h.propID, accounting.AccountInput{Code: "6998", Name: "Spare expense", AccountType: "EXPENSE", StatementGroup: "UND_AG"})
+	must(t, err)
+	if spare.HasEntries || h.byCode(t, "6998").HasEntries {
+		t.Fatal("has_entries of an account without lines")
+	}
+	must(t, h.Accounting.DeleteAccount(h.admin, h.propID, spare.ID))
 }
 
 func TestReversal(t *testing.T) {

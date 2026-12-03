@@ -55,7 +55,7 @@
 
 ## Perlu diperhatikan
 
-- **Hapus** hanya untuk akun yang belum pernah dipakai. Akun yang sudah punya jurnal ditolak dengan "Akun ini sudah punya entri jurnal.": nonaktifkan saja. Tombol **Hapus** tetap muncul untuk akun seperti itu.
+- **Hapus** hanya untuk akun yang belum pernah dipakai. Tombol **Hapus** tidak muncul pada akun yang sudah punya baris jurnal, yang dipakai sistem, kode biaya, pajak, atau biaya layanan, atau yang punya akun di bawahnya. Akun yang sudah punya jurnal cukup dinonaktifkan.
 - **Akun yang dipakai sebagai akun sistem** tidak bisa dinonaktifkan: "Akun ini dipakai sistem untuk posting: arahkan dulu ke akun lain.". Ganti dulu di **Akun sistem**.
 - **Departemen Wajib:** kalau ada kode biaya atau akun sistem yang memposting ke akun ini tanpa departemen, perubahan ditolak. Beri akun itu departemen default, atau beri kode biayanya departemen. Lihat [Departemen](departemen.md).
 - **Akun kontrol** (buku tamu, piutang perusahaan, uang muka tamu, utang usaha, persediaan, dan aset tetap) hanya diisi oleh sistem. Jurnal manual tidak menawarkan akun kontrol buku tamu, piutang perusahaan, uang muka tamu, dan utang usaha. Akun kontrol persediaan dan aset tetap masih ditawarkan, tetapi ditolak saat diposting.

@@ -232,6 +232,12 @@ WHERE b.tenant_id = @tenant_id AND b.property_id = @property_id AND b.status = '
 ORDER BY b.business_date
 LIMIT @row_limit;
 
+-- The accounts among @ids that have at least one journal line (the index gl_journal_lines_account_idx answers each): Service.accountsWithLines, with which an account with lines is
+-- refused as a header or a delete (ACCOUNT_HAS_ENTRIES) and with which the chart answers has_entries.
+-- name: AccountsWithLines :many
+SELECT a.id::bigint AS id FROM unnest(@ids::bigint[]) AS a(id)
+WHERE EXISTS (SELECT 1 FROM gl_journal_lines l WHERE l.tenant_id = @tenant_id AND l.property_id = @property_id AND l.account_id = a.id);
+
 -- name: CountAccountLines :one
 SELECT count(*)::int FROM gl_journal_lines WHERE tenant_id = @tenant_id AND property_id = @property_id AND account_id = @account_id;
 
