@@ -72,13 +72,17 @@ describe('RoomBlocksView', () => {
     POST.mockRejectedValue(
       new ApiError({
         type: 't', title: 'Conflict', status: 409, code: 'ROOM_BLOCK_CONFLICT', detail: 'the room is occupied',
-        context: { conflicts: [{ type: 'STAY', id: 3, reference: 'STY000003', from: '2026-10-01', to: '2026-10-03' }] },
+        context: { conflicts: [{ type: 'STAY', id: 3, reference: 'STY000003', from: '2026-10-01', to: '2026-10-03' }, { type: 'RESERVATION', id: 12, reservation_id: 5, confirmation_number: 'RSV000005', from: '2026-10-02', to: '2026-10-04' }, { type: 'RESERVATION', id: 13, from: '2026-10-02', to: '2026-10-04' }] },
       }),
     )
     await w.get('[data-testid=block-form]').trigger('submit')
     await flushPromises()
     expect(w.get('[data-testid=form-error]').text()).toContain('ROOM_BLOCK_CONFLICT')
     expect(w.get('[data-testid=conflicts]').text()).toContain('STY000003')
+    // D2b #9 (_laporan 136): a reservation line says its reservation number, not the internal id of the line; without the number the line id stays
+    expect(w.get('[data-testid=conflicts]').text()).toContain('Reservation RSV000005')
+    expect(w.get('[data-testid=conflicts]').text()).not.toContain('Reservation line 12')
+    expect(w.get('[data-testid=conflicts]').text()).toContain('Reservation line 13')
   })
 
   it('releases a block with a reason', async () => {

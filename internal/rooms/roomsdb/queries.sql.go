@@ -696,12 +696,13 @@ func (q *Queries) ListRoomBlocks(ctx context.Context, arg ListRoomBlocksParams) 
 }
 
 const listRoomConfirmedLineConflicts = `-- name: ListRoomConfirmedLineConflicts :many
-SELECT id AS reservation_room_id, reservation_id, arrival_date, departure_date
-FROM reservation_rooms
-WHERE tenant_id = $1 AND property_id = $2 AND room_id = $3
-  AND status = 'CONFIRMED'
-  AND arrival_date < $4::date AND $5::date < departure_date
-ORDER BY arrival_date, id
+SELECT rr.id AS reservation_room_id, rr.reservation_id, r.confirmation_number, rr.arrival_date, rr.departure_date
+FROM reservation_rooms rr
+JOIN reservations r ON r.property_id = rr.property_id AND r.id = rr.reservation_id
+WHERE rr.tenant_id = $1 AND rr.property_id = $2 AND rr.room_id = $3
+  AND rr.status = 'CONFIRMED'
+  AND rr.arrival_date < $4::date AND $5::date < rr.departure_date
+ORDER BY rr.arrival_date, rr.id
 `
 
 type ListRoomConfirmedLineConflictsParams struct {
@@ -713,10 +714,11 @@ type ListRoomConfirmedLineConflictsParams struct {
 }
 
 type ListRoomConfirmedLineConflictsRow struct {
-	ReservationRoomID int64
-	ReservationID     int64
-	ArrivalDate       civil.Date
-	DepartureDate     civil.Date
+	ReservationRoomID  int64
+	ReservationID      int64
+	ConfirmationNumber string
+	ArrivalDate        civil.Date
+	DepartureDate      civil.Date
 }
 
 func (q *Queries) ListRoomConfirmedLineConflicts(ctx context.Context, arg ListRoomConfirmedLineConflictsParams) ([]ListRoomConfirmedLineConflictsRow, error) {
@@ -737,6 +739,7 @@ func (q *Queries) ListRoomConfirmedLineConflicts(ctx context.Context, arg ListRo
 		if err := rows.Scan(
 			&i.ReservationRoomID,
 			&i.ReservationID,
+			&i.ConfirmationNumber,
 			&i.ArrivalDate,
 			&i.DepartureDate,
 		); err != nil {

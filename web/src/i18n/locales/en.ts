@@ -1660,6 +1660,7 @@ export const en = {
     blockRoomFrom: 'Block room {room} from {date}',
     stayConflict: 'In-house stay {ref}',
     lineConflict: 'Reservation line {id}',
+    reservationConflict: 'Reservation {number}',
     conflictRange: '{from} to {to}',
     newBlock: 'New block',
     room: 'Room',
@@ -1724,6 +1725,7 @@ export const en = {
     type: 'Type',
     stayConflict: 'In-house stay {ref}',
     lineConflict: 'Reservation line {id}',
+    reservationConflict: 'Reservation {number}',
     conflictRange: '{from} to {to}',
   },
   ratePlans: {

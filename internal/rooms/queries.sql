@@ -124,12 +124,13 @@ WHERE sr.tenant_id = @tenant_id AND sr.property_id = @property_id AND sr.room_id
 ORDER BY s.id;
 
 -- name: ListRoomConfirmedLineConflicts :many
-SELECT id AS reservation_room_id, reservation_id, arrival_date, departure_date
-FROM reservation_rooms
-WHERE tenant_id = @tenant_id AND property_id = @property_id AND room_id = @room_id
-  AND status = 'CONFIRMED'
-  AND arrival_date < @end_date::date AND @start_date::date < departure_date
-ORDER BY arrival_date, id;
+SELECT rr.id AS reservation_room_id, rr.reservation_id, r.confirmation_number, rr.arrival_date, rr.departure_date
+FROM reservation_rooms rr
+JOIN reservations r ON r.property_id = rr.property_id AND r.id = rr.reservation_id
+WHERE rr.tenant_id = @tenant_id AND rr.property_id = @property_id AND rr.room_id = @room_id
+  AND rr.status = 'CONFIRMED'
+  AND rr.arrival_date < @end_date::date AND @start_date::date < rr.departure_date
+ORDER BY rr.arrival_date, rr.id;
 
 -- name: CreateRoomBlock :one
 INSERT INTO room_blocks (tenant_id, property_id, room_id, block_type, start_date, end_date, reason, created_by, updated_by)

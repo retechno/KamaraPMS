@@ -1658,6 +1658,7 @@ export const id: Messages = {
     blockRoomFrom: 'Blokir kamar {room} mulai {date}',
     stayConflict: 'Tamu menginap {ref}',
     lineConflict: 'Baris reservasi {id}',
+    reservationConflict: 'Reservasi {number}',
     conflictRange: '{from} sampai {to}',
     newBlock: 'Blokir baru',
     room: 'Kamar',
@@ -1722,6 +1723,7 @@ export const id: Messages = {
     type: 'Tipe',
     stayConflict: 'Tamu menginap {ref}',
     lineConflict: 'Baris reservasi {id}',
+    reservationConflict: 'Reservasi {number}',
     conflictRange: '{from} sampai {to}',
   },
   ratePlans: {

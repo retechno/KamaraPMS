@@ -70,7 +70,7 @@
 - **Tipe kamar baru belum punya harga.** Isi harganya di [Grid tarif](paket-tarif-dan-grid-tarif.md) sebelum dijual.
 - **Pesan saat menonaktifkan atau memindah kamar:**
   - "Tipe kamar ini masih punya kamar aktif atau reservasi mendatang.": nonaktifkan kamarnya dulu, dan pindahkan reservasi mendatang ke tipe lain.
-  - "Kamar sedang ditempati atau sudah ditetapkan ke reservasi mendatang.": pindahkan tamunya atau lepaskan kamar dari reservasi itu dulu. Daftar di bawah pesan menyebut tamu menginap atau baris reservasi yang bentrok, dengan tanggalnya.
+  - "Kamar sedang ditempati atau sudah ditetapkan ke reservasi mendatang.": pindahkan tamunya atau lepaskan kamar dari reservasi itu dulu. Daftar di bawah pesan menyebut tamu menginap atau nomor reservasi yang bentrok, dengan tanggalnya.
   - "Perubahan ini membuat tipe kamar terjual melebihi stok pada beberapa malam.": tipe itu sudah dipesan penuh pada malam tertentu, jadi kamarnya tidak bisa dikurangi.
   - "Ada reservasi yang mengunci bed kamar ini." atau "Tidak ada kamar dengan bed ini pada beberapa malam.": ada reservasi yang meminta tempat tidur kamar ini.
 - **Kamar yang rusak untuk sementara** jangan dinonaktifkan. Blokir dengan [Blokir kamar OOO/OOS](../02-housekeeping/blokir-kamar-ooo-oos.md).

@@ -240,11 +240,20 @@ func TestBlockRules(t *testing.T) {
 	wantCode(t, err, "ROOM_BLOCK_CONFLICT")
 
 	r204 := e.Room(t, ctx, p.ID, dlx.ID, "204")
-	e.Line(t, tn.ID, p.ID, dlx.ID, r204.ID, "2026-10-10", "2026-10-12", "CONFIRMED")
+	lineID := e.Line(t, tn.ID, p.ID, dlx.ID, r204.ID, "2026-10-10", "2026-10-12", "CONFIRMED")
 	_, err = block(r204.ID, "OOS", "2026-10-11", "2026-10-13")
 	conflicts = code(t, err, "ROOM_BLOCK_CONFLICT").Context["conflicts"].([]rooms.Conflict)
 	if len(conflicts) != 1 || conflicts[0].Type != rooms.ConflictReservation {
 		t.Fatalf("conflicts: %+v", conflicts)
+	}
+	// a reservation line names its reservation (id and confirmation number), so the screen says which booking holds the room
+	var resID int64
+	var number string
+	if err := e.Pool.QueryRow(context.Background(), `SELECT r.id, r.confirmation_number FROM reservation_rooms rr JOIN reservations r ON r.id = rr.reservation_id WHERE rr.id = $1`, lineID).Scan(&resID, &number); err != nil {
+		t.Fatal(err)
+	}
+	if c := conflicts[0]; c.ID != lineID || c.ReservationID != resID || c.ConfirmationNumber != number || c.Reference != "" {
+		t.Fatalf("the conflict of a line: %+v, want reservation %d %s", c, resID, number)
 	}
 	if _, err := block(r204.ID, "OOS", "2026-10-12", "2026-10-13"); err != nil { // departure day is free
 		t.Fatalf("block on departure day: %v", err)
