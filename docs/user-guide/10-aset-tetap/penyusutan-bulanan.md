@@ -9,7 +9,7 @@
 1. Buka **Aset tetap → Penyusutan**. Kartu **Bulan** menunjukkan bulan-bulan register dengan statusnya: **Dijalankan**, **Siap**, **Belum berakhir**, atau **Dibalik**.
 2. Klik bulannya. **Pratinjau** menunjukkan jumlah aset yang disusutkan, hambatan (kalau ada), dan jurnalnya per akun, departemen, dan aset.
 
-   ![Pratinjau penyusutan November 2026 dengan hambatannya](../screenshots/aset-penyusutan-02.png)
+   ![Pratinjau penyusutan Desember 2026 dengan hambatannya](../screenshots/aset-penyusutan-02.png)
 
 3. Kalau ada hambatan, selesaikan dulu. Contoh:
    - "{bulan} belum berakhir.": tunggu sampai bulan berakhir.

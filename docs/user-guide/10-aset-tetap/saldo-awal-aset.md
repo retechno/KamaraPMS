@@ -13,7 +13,7 @@
 
    | Field | Wajib? | Keterangan |
    |---|---|---|
-   | Per tanggal (akhir bulan) | Ya | Akhir bulan posisi saldo, misalnya `31/10/2026`. Register menyusutkan mulai bulan berikutnya. |
+   | Per tanggal (akhir bulan) | Ya | Akhir bulan posisi saldo, misalnya `30/11/2026`. Register menyusutkan mulai bulan berikutnya. |
    | Tanggal jurnal | Tidak | Tidak boleh setelah tanggal bisnis. Kosong berarti sehari setelah tanggal "per", dimajukan ke tanggal mulai akuntansi bila lebih awal, dan tidak pernah setelah tanggal bisnis. Tanggal yang dipakai tampil di judul pratinjau jurnal. |
    | Dengan jurnal / Register saja | Ya | **Dengan jurnal**: buku besar belum berisi aset ini, jadi jurnal dibuat (harga di debit, akumulasi di kredit, selisihnya ke ekuitas saldo awal 3900). **Register saja**: buku besar sudah berisi saldonya, jadi tanpa jurnal, dan total per kategori harus sama dengan buku besar. |
 
@@ -25,7 +25,7 @@
    | Kategori | Ya | Misalnya `FFE · …`. Di berkas CSV, tulis kodenya, misalnya `FFE`. |
    | Harga | Ya | Harga perolehan, misalnya `15000000`. |
    | Tanggal perolehan | Tidak | Tidak boleh setelah tanggal mulai pakai. |
-   | Mulai pakai | Ya | Misalnya `02/01/2024`. |
+   | Mulai pakai | Ya | Misalnya `02/02/2024`. |
    | Akumulasi penyusutan | Tidak | Penyusutan yang sudah berjalan sampai tanggal "per", misalnya `5312500`. |
    | Bulan berjalan | Tidak | Jumlah bulan yang sudah disusutkan, misalnya `34`. |
    | Kolom lain | Tidak | Lokasi, departemen, nilai sisa, umur, metode, jumlah buah, nomor seri, garansi, dan buku fiskal. |
