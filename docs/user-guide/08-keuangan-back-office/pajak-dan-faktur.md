@@ -34,8 +34,6 @@
    | Dilaporkan (menerima SPT) | Tidak | Tercentang. |
    | Mengkreditkan PPN masukan dari tagihan supplier | Tidak | Hanya untuk pajak PPN, satu pajak per hotel. |
 
-   ![Formulir Atur pajak](../screenshots/pajak-profil-04.png)
-
 ### SPT bulanan
 
 5. Buka **Pajak → SPT Masa PPN**. Halaman ini dipakai untuk setiap pajak yang dilaporkan, termasuk PB1.
@@ -52,7 +50,7 @@
 10. Faktur pajak tidak dibuat dari halaman **Faktur pajak**. Mulailah dari folio yang sudah ditutup (tautan **Faktur pajak**) atau dari invoice piutang perusahaan (tautan **Faktur pajak** pada barisnya).
 11. Periksa atau isi **Pembeli**, **NPWP atau NIK pembeli**, dan **Alamat pembeli**, lalu klik **Terbitkan faktur pajak**.
 
-    <!-- SCREENSHOT: kartu terbitkan faktur pajak untuk folio (butuh hotel PKP dengan pajak PPN; hotel contoh bukan PKP) -->
+    ![Kartu Faktur pajak untuk folio dengan pembeli dan baris PPN](../screenshots/pajak-faktur-11.png)
 
 12. Setelah faktur diunggah ke sistem DJP, buka faktur itu di **Pajak → Faktur pajak**, isi **Nomor resmi**, lalu klik **Catat nomor**.
 
