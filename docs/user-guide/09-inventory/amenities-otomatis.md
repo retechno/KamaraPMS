@@ -42,7 +42,7 @@
 > ⚠️ Penting: pembalikan berlaku untuk seluruh dokumen, hanya sekali, dan bertanggal hari bisnis yang terbuka. Untuk mengoreksi sebagian barang, catat [pemakaian](pemakaian-dan-waste.md) ke arah sebaliknya, bukan pembalikan.
 
 - **Stok kurang tidak menghentikan tutup hari.** Stoknya menjadi minus dan muncul di laporan **Stok di bawah nol**: "{item}: butuh {need} {unit} malam ini, di rak {on_hand}. Tutup hari tetap jalan dan saldo jadi minus.". Isi lagi gudang housekeeping dengan [transfer](permintaan-barang-dan-transfer.md).
-- **Paket yang tidak bisa jalan menahan tutup hari**, misalnya gudang atau akun tidak aktif: "Paket amenities tidak bisa jalan: periksa gudang, akun, departemen, dan barangnya.". Kotak **Malam ini** menulis "Paket tidak bisa jalan malam ini. Periksa gudang, akun, dan barangnya:", lalu rincian penyebabnya. Rincian itu masih bisa tampil dalam bahasa Inggris.
+- **Paket yang tidak bisa jalan menahan tutup hari**, misalnya gudang atau akun tidak aktif: "Paket amenities tidak bisa jalan: periksa gudang, akun, departemen, dan barangnya.". Kotak **Malam ini** menulis "Paket tidak bisa jalan malam ini. Periksa gudang, akun, dan barangnya:", lalu setiap penyebabnya, misalnya "Gudang paket dinonaktifkan.", "Barang SOAP dinonaktifkan.", atau "Akun biaya paket membutuhkan departemen: pilih departemennya.".
 - **Gudang yang sedang diopname**: amenities malam itu ditahan, lalu diterapkan setelah opname selesai ("Gudang dibekukan oleh opname {number}: …").
 - **Setiap simpan membuat versi baru.** Versi lama tidak pernah diedit, dan dokumen yang sudah dibuat tetap memakai versinya.
 

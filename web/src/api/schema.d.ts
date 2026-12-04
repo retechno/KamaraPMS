@@ -568,6 +568,8 @@ export interface paths {
          * Edit a room, change its type or deactivate it (room.manage)
          * @description Changing the type or deactivating is rejected with 409 `ROOM_IN_USE` (with `context.conflicts`)
          *     while a stay occupies the room or a CONFIRMED reservation line is assigned to it from the business date on.
+         *     The conflicts have the same shape as those of `ROOM_BLOCK_CONFLICT` (a reservation line names its
+         *     `reservation_id` and `confirmation_number`).
          */
         patch: operations["updateRoom"];
         trace?: never;
@@ -588,7 +590,9 @@ export interface paths {
          * Take a room out of order (OOO) or out of service (OOS) (room_block.manage)
          * @description Both types make the room unsellable for the half-open range [start_date, end_date).
          *     Rejected with 409 `ROOM_BLOCK_CONFLICT` when an active block overlaps, or (with `context.conflicts`)
-         *     when a stay or a CONFIRMED assigned reservation line holds the room in the range.
+         *     when a stay or a CONFIRMED assigned reservation line holds the room in the range. Each conflict has
+         *     `type` (STAY or RESERVATION), `id` (the stay, or the reservation line), `from`, `to` (exclusive); a stay
+         *     also its `reference` (stay number), a reservation line also its `reservation_id` and `confirmation_number`.
          */
         post: operations["createRoomBlock"];
         delete?: never;
@@ -1943,7 +1947,7 @@ export interface paths {
         put?: never;
         /**
          * Reverse an item posted on the current business date (folio.reverse, needs approval)
-         * @description Debit and credit are swapped and every signed column and component is negated. A payment is voided instead (409 `USE_PAYMENT_CORRECTION`); an item of an earlier date is corrected with an adjustment (409 `CORRECTION_REQUIRES_ADJUSTMENT`); an item is reversed once (409 `ALREADY_REVERSED`). A line of the transfer code `TRF` is not reversed (409 `FOLIO_TRANSFER_INVALID`), and neither is the copy a transfer made on the target folio (409 `TRANSFER_COPY_USE_RETURN`): it goes back with a return, from the folio it left.
+         * @description Debit and credit are swapped and every signed column and component is negated. A payment is voided instead (409 `USE_PAYMENT_CORRECTION`); an item of an earlier date is corrected with an adjustment (409 `CORRECTION_REQUIRES_ADJUSTMENT`); an item is reversed once (409 `ALREADY_REVERSED`). A line of the transfer code `TRF` is not reversed (409 `FOLIO_TRANSFER_INVALID` with `context.subject` `TRANSFER_LINE`; a move of that line gets the same answer), and neither is the copy a transfer made on the target folio (409 `TRANSFER_COPY_USE_RETURN`): it goes back with a return, from the folio it left.
          */
         post: operations["reverseFolioItem"];
         delete?: never;
@@ -14836,6 +14840,11 @@ export interface components {
                 from?: components["schemas"]["HousekeepingStatus"];
                 to?: components["schemas"]["HousekeepingStatus"];
                 notes?: string;
+                /**
+                 * @description What wrote the note of a CLEANING change when the system did: a cleaning task started or finished. Absent for a note typed by a person.
+                 * @enum {string}
+                 */
+                note_code?: "TASK_STARTED" | "TASK_FINISHED";
             }[];
         };
         HousekeepingBoard: {
@@ -14893,6 +14902,11 @@ export interface components {
             source: "MANUAL" | "CHECK_OUT" | "ROOM_MOVE" | "NIGHT_AUDIT" | "CHECK_IN_REVERSAL";
             business_date: components["schemas"]["Date"];
             notes?: string;
+            /**
+             * @description What wrote the note when the system did: a cleaning task started or finished the cleaning. Absent for a note typed by a person.
+             * @enum {string}
+             */
+            note_code?: "TASK_STARTED" | "TASK_FINISHED";
             /** Format: date-time */
             changed_at: string;
             /** Format: int64 */
@@ -17976,6 +17990,11 @@ export interface components {
             total_expense: string;
             /** @description Revenue less expense. */
             total_result: string;
+            /**
+             * Format: int64
+             * @description Only with one budget. How many active users other than the tenant administrators hold budget.approve at the property (the count of the screen of the approval rules). Zero means only a tenant administrator can approve the activation; the activation is not refused for it.
+             */
+            approvers?: number;
             /** @description Only on one budget. */
             months?: components["schemas"]["BudgetMonth"][];
             /** @description Only on one budget (absent when the grid is empty). */
@@ -20499,6 +20518,11 @@ export interface components {
                 status: components["schemas"]["HousekeepingStatus"];
                 /** @description When the room entered this status (UTC). */
                 since: string;
+                /**
+                 * Format: date-time
+                 * @description The same instant as `since`, as RFC 3339 in UTC, for a screen to show on the clock of the property.
+                 */
+                since_at?: string;
                 hours: number;
                 occupancy: components["schemas"]["Occupancy"];
                 priority: components["schemas"]["HousekeepingPriority"];
@@ -20552,6 +20576,10 @@ export interface components {
             description?: string;
             /** @description Something refers to the account: children, the system map, a charge code, tax or service charge. */
             in_use: boolean;
+            /** @description The account has journal lines, so it is not deleted or made a header (409 `ACCOUNT_HAS_ENTRIES`). The same function answers it and refuses those. */
+            has_entries?: boolean;
+            /** @description A manual journal is refused on the account (field code `CONTROL_ACCOUNT`): a control account of the system map, a stock account from the first stock movement or an accumulated depreciation account of the register. The same function answers it and refuses the line. */
+            is_control?: boolean;
             /** Format: date-time */
             created_at: string;
             /**
@@ -21062,6 +21090,10 @@ export interface components {
             created_at: string;
             /** @description Only when one bill is read or created. */
             lines?: components["schemas"]["BillLine"][];
+            /** @description Only with one bill. The bill is matched to goods received, so a void is refused with 409 `BILL_HAS_STOCK_MATCH` (unmatch it in the inventory instead). It is the guard the void asks (inventory CheckVoid). */
+            stock_matched?: boolean;
+            /** @description Only with one bill. A line of the bill is an asset of the register, so a void is refused with 409 `BILL_LINE_IS_ASSET` (cancel the asset first). It is the guard the void asks (fixed assets CheckBillLine). */
+            asset_line?: boolean;
         };
         SupplierCreditLine: {
             line_no: number;
@@ -21424,7 +21456,17 @@ export interface components {
             /** @description The adjusted bank balance less the book balance. */
             difference: string;
             blockers: string[];
+            /** @description Each sentence of `blockers` as a code with its params, in the same order. 409 `STATEMENT_NOT_READY` carries them in `context.blocker_details` too. */
+            blocker_details?: components["schemas"]["BankReconciliationBlocker"][];
             can_reconcile: boolean;
+        };
+        BankReconciliationBlocker: {
+            /** @enum {string} */
+            code: "PREVIOUS_NOT_RECONCILED" | "LINES_UNMATCHED" | "CLEARED_NOT_CLOSING";
+            /** @description CLEARED_NOT_CLOSING: `cleared` (what the cleared journal lines add up to) and `closing` (the closing balance of the bank). */
+            params?: {
+                [key: string]: string;
+            };
         };
         BankStatementDetail: components["schemas"]["BankStatement"] & {
             lines: components["schemas"]["BankStatementLine"][];
@@ -21870,7 +21912,17 @@ export interface components {
             posted_days: number;
             ready: boolean;
             blockers: string[];
+            /** @description Each sentence of `blockers` as a code with its params, in the same order. 409 `TAX_MONTH_NOT_READY` carries them in `context.blocker_details` too. */
+            blocker_details?: components["schemas"]["TaxFilingBlocker"][];
             return: components["schemas"]["TaxFilingReturn"] | null;
+        };
+        TaxFilingBlocker: {
+            /** @enum {string} */
+            code: "BEFORE_ACCOUNTING" | "ACCOUNTING_NOT_SET_UP" | "MONTH_NOT_OVER" | "DAYS_NOT_CLOSED" | "TAX_NEGATIVE" | "TAX_DIFFERS";
+            /** @description BEFORE_ACCOUNTING: `start` (the date accounting started). DAYS_NOT_CLOSED: `posted` and `days`. TAX_DIFFERS: `folios` and `books` (amounts). */
+            params?: {
+                [key: string]: string;
+            };
         };
         TaxFilingPeriod: {
             /** Format: date */
@@ -23329,6 +23381,8 @@ export interface components {
             by?: string;
             approved_by?: string;
             kind?: string;
+            /** @description In the complimentary list, the product a 100% discount (kind DISCOUNT_100) gave away; absent for a comp payment, which covers the bill. */
+            product_name?: string;
         };
         PosReportPerson: {
             name: string;
@@ -25122,8 +25176,20 @@ export interface components {
             held: components["schemas"]["InventoryHeldDocument"] | null;
             held_by_count: string | null;
             invalid: string[];
+            /** @description Each sentence of `invalid` as a code, in the same order. */
+            causes?: components["schemas"]["InventoryAmenityCause"][];
             types: components["schemas"]["InventoryAmenityRunType"][];
             lines: components["schemas"]["InventoryAmenityRunLine"][];
+        };
+        InventoryAmenityCause: {
+            /** @enum {string} */
+            code: "NO_WAREHOUSE_OR_ACCOUNT" | "WAREHOUSE_INACTIVE" | "ACCOUNT_RULE" | "ITEM_INACTIVE";
+            /** @description The code of the item */
+            item?: string;
+            /** @description For ACCOUNT_RULE, the code the account and department rule refused with: ACCOUNT_NOT_FOUND, WRONG_ACCOUNT_TYPE, DEPARTMENT_NOT_ALLOWED or DEPARTMENT_REQUIRED. */
+            rule?: string;
+            /** @description The sentence of the server */
+            message: string;
         };
         InventoryAmenityRunBrief: {
             business_date: components["schemas"]["Date"];

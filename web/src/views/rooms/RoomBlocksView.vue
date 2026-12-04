@@ -65,7 +65,7 @@ const form = reactive(blank())
 const fieldError = (field: string) => error.value?.fieldMessage(field)
 const conflicts = computed(() => {
   const c = error.value?.context.conflicts
-  return Array.isArray(c) ? (c as { type: string; id: number; reference?: string; from: string; to: string }[]) : []
+  return Array.isArray(c) ? (c as { type: string; id: number; reference?: string; confirmation_number?: string; from: string; to: string }[]) : []
 })
 
 // Blocks per room that are visible in the window, with their grid columns (one extra column holds the room label).
@@ -196,7 +196,7 @@ watch(businessDate, (bd) => {
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error">
 <ul v-if="conflicts.length" class="m-0 mt-1.5 pl-5" data-testid="conflicts">
       <li v-for="c in conflicts" :key="`${c.type}-${c.id}`">
-        {{ c.type === 'STAY' ? t('roomBlocks.stayConflict', { ref: c.reference ?? c.id }) : t('roomBlocks.lineConflict', { id: c.id }) }}: {{ t('roomBlocks.conflictRange', { from: $date(c.from), to: $date(c.to) }) }}
+        {{ c.type === 'STAY' ? t('roomBlocks.stayConflict', { ref: c.reference ?? c.id }) : (c.confirmation_number ? t('roomBlocks.reservationConflict', { number: c.confirmation_number }) : t('roomBlocks.lineConflict', { id: c.id })) }}: {{ t('roomBlocks.conflictRange', { from: $date(c.from), to: $date(c.to) }) }}
       </li>
     </ul>
 </ErrorNotice>

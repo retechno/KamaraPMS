@@ -59,7 +59,7 @@
 - **Baris rekening koran** hanya bisa diimpor dari CSV, dan tidak bisa diubah satu per satu. Kalau salah, **Hapus** rekening koran yang masih terbuka, lalu impor lagi.
 - **Rekening koran diimpor berurutan**: periodenya tidak boleh tumpang tindih, dan saldo awal harus sama dengan saldo akhir sebelumnya.
 - **Membatalkan pencocokan** ("batalkan") hanya melepas pasangannya. Jurnal dari **Posting dan cocokkan** atau settlement kartu tetap ada. Untuk menghapusnya, balik jurnalnya. Lihat [Jurnal manual dan pembalikan](../07-accounting/jurnal-manual-dan-pembalikan.md).
-- **Alasan yang menghalangi rekonsiliasi** tampil dalam bahasa Inggris, misalnya `Some statement lines are not matched with the books.` (ada baris rekening koran yang belum dicocokkan).
+- **Alasan yang menghalangi rekonsiliasi** tampil di bawah ringkasan, misalnya "Ada baris rekening koran yang belum dicocokkan dengan pembukuan." atau "Rekening koran sebelum ini belum direkonsiliasi.".
 - **Rincian jurnal** dalam bahasa Inggris, misalnya `Bank statement line 2` (baris 2 rekening koran).
 
 ## Terkait

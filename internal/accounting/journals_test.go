@@ -450,6 +450,12 @@ func TestManualJournalRules(t *testing.T) {
 	bad("unknown", func(in *accounting.ManualInput) { in.Lines[0].AccountID = 999999 }, "lines[0].account_id")
 	bad("control", func(in *accounting.ManualInput) { in.Lines[0].AccountID = h.byCode(t, "1210").ID }, "lines[0].account_id")
 	bad("deposits", func(in *accounting.ManualInput) { in.Lines[0].AccountID = h.byCode(t, "2310").ID }, "lines[0].account_id")
+	// the chart says which accounts the manual journal refuses (is_control): the control accounts of the system map, never the accounts it posts to
+	for code, want := range map[string]bool{"1210": true, "2310": true, "1220": true, "2110": true, "1140": false, "7110": false} {
+		if got := h.byCode(t, code).IsControl; got != want {
+			t.Fatalf("is_control of %s: %v, want %v", code, got, want)
+		}
+	}
 	off := h.byCode(t, "7110")
 	_, err = h.Accounting.UpdateAccount(h.admin, h.propID, off.ID, accounting.AccountPatch{IsActive: ptr(false)})
 	must(t, err)
@@ -461,15 +467,34 @@ func TestManualJournalRules(t *testing.T) {
 	if n := h.Count(t, `SELECT count(*) FROM audit_logs WHERE action = 'accounting.journal_posted'`); n != 1 {
 		t.Fatalf("%d audit rows", n)
 	}
-	// the account that has entries cannot become a header or be deleted
+	// the account that has entries cannot become a header or be deleted. The chart says it (has_entries) with the function that refuses it (accountsWithLines), in the list and on one account.
 	bank := h.byCode(t, "1140")
+	if bank.HasEntries {
+		t.Fatal("1140 has no lines yet")
+	}
 	in := h.simple("500")
 	in.Lines[0].AccountID = bank.ID
 	_, err = h.Accounting.PostManual(h.admin, h.propID, in, "bank")
 	must(t, err)
+	if !h.byCode(t, "1140").HasEntries {
+		t.Fatal("has_entries in the list of an account with a line")
+	}
+	if one, err := h.Accounting.Account(h.admin, h.propID, bank.ID); err != nil || !one.HasEntries {
+		t.Fatalf("has_entries on one account: %+v %v", one, err)
+	}
 	_, err = h.Accounting.UpdateAccount(h.admin, h.propID, bank.ID, accounting.AccountPatch{IsPostable: ptr(false), StatementGroup: ptr("")})
 	wantCode(t, err, "ACCOUNT_HAS_ENTRIES")
-	wantCode(t, h.Accounting.DeleteAccount(h.admin, h.propID, bank.ID), "ACCOUNT_HAS_ENTRIES")
+	e := code(t, h.Accounting.DeleteAccount(h.admin, h.propID, bank.ID), "ACCOUNT_HAS_ENTRIES")
+	if fmt.Sprint(e.Context["lines"]) != "1" {
+		t.Fatalf("the refusal still counts the lines: %v", e.Context)
+	}
+	// an account without lines says so, and is deleted
+	spare, err := h.Accounting.CreateAccount(h.admin, h.propID, accounting.AccountInput{Code: "6998", Name: "Spare expense", AccountType: "EXPENSE", StatementGroup: "UND_AG"})
+	must(t, err)
+	if spare.HasEntries || h.byCode(t, "6998").HasEntries {
+		t.Fatal("has_entries of an account without lines")
+	}
+	must(t, h.Accounting.DeleteAccount(h.admin, h.propID, spare.ID))
 }
 
 func TestReversal(t *testing.T) {

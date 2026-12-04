@@ -62,7 +62,7 @@
 - **Selisih** adalah realisasi dikurangi anggaran. "untung" berarti baik bagi hasil (pendapatan di atas anggaran atau biaya di bawahnya), "rugi" sebaliknya.
 - **Hapus draf** hanya untuk draf yang belum pernah disalin, dan tidak bisa dibatalkan. Draf yang sudah disalin tidak menampilkan tombol itu, melainkan "Versi lain sudah disalin dari draf ini: draf ini tidak bisa dihapus lagi.".
 - **Realisasi** hanya memuat hari yang sudah ditutup audit malam beserta jurnalnya.
-- **Tombol Aktifkan** tampil walaupun tidak ada penyetuju yang tersedia. Pastikan ada orang yang boleh menyetujui anggaran.
+- **Tidak ada penyetuju selain admin?** Tombol **Aktifkan** tetap tampil, karena admin tenant selalu boleh menyetujui. Di bawahnya tertulis "Selain admin, tidak ada yang memegang izin menyetujui anggaran: hanya admin yang bisa menyetujui aktivasi ini.". Minta admin menyetujuinya, atau beri izin menyetujui anggaran kepada peran general manager atau pemilik di [Peran dan hak akses](../00-memulai/peran-dan-hak-akses.md).
 
 ## Terkait
 

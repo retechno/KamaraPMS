@@ -247,6 +247,22 @@ describe('RoomPanel', () => {
     expect($('[data-testid=rp-history-empty]')).not.toBeNull()
   })
 
+  // D2b (_laporan 134): the notes a cleaning task writes come with a code, so the panel says them in its language; a note typed by a person stays as it is
+  it('says the changes of a cleaning task in the language of the page', async () => {
+    await setLocale('id')
+    answer = summary({ history: [
+      { at: '2026-09-30T03:30:00Z', kind: 'CLEANING', from: 'CLEANING', to: 'CLEAN', notes: 'Cleaning finished (task)', note_code: 'TASK_FINISHED' },
+      { at: '2026-09-30T03:00:00Z', kind: 'CLEANING', from: 'DIRTY', to: 'CLEANING', notes: 'Cleaning started (task)', note_code: 'TASK_STARTED' },
+      { at: '2026-09-30T02:42:00Z', kind: 'CLEANING', from: 'CLEAN', to: 'DIRTY', notes: 'tamu minta dibersihkan' },
+    ] })
+    await openPanel()
+    const items = [...body().querySelectorAll('[data-testid=rp-history] li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim())
+    expect(items[0]).toContain('· Tugas pembersihan selesai')
+    expect(items[1]).toContain('· Tugas pembersihan dimulai')
+    expect(items[2]).toContain('· tamu minta dibersihkan')
+    expect(items.join(' ')).not.toContain('(task)')
+  })
+
   it('draws the room it was given at once and keeps it when the summary cannot be read', async () => {
     GET = vi.fn(async () => {
       throw new Error('offline')

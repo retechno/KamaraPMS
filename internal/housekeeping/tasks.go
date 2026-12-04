@@ -500,7 +500,7 @@ func (s *Service) StartTask(ctx context.Context, propertyID, taskID int64) (Task
 		if from == Dirty {
 			if _, err := s.apply(ctx, change{
 				TenantID: p.TenantID, PropertyID: propertyID, RoomID: task.RoomID, From: from, To: Cleaning, Source: SourceManual,
-				Notes: "Cleaning started (task)", BusinessDate: day.BusinessDate, ActorID: p.ActorID(),
+				Notes: noteTaskStarted, BusinessDate: day.BusinessDate, ActorID: p.ActorID(),
 			}); err != nil {
 				return err
 			}
@@ -544,7 +544,7 @@ func (s *Service) CompleteTask(ctx context.Context, propertyID, taskID int64, no
 		if from == Dirty || from == Cleaning {
 			if _, err := s.apply(ctx, change{
 				TenantID: p.TenantID, PropertyID: propertyID, RoomID: task.RoomID, From: from, To: Clean, Source: SourceManual,
-				Notes: "Cleaning finished (task)", BusinessDate: day.BusinessDate, ActorID: p.ActorID(),
+				Notes: noteTaskFinished, BusinessDate: day.BusinessDate, ActorID: p.ActorID(),
 			}); err != nil {
 				return err
 			}

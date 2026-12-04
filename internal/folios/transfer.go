@@ -69,7 +69,8 @@ func errTransferCodeNotManual(code string) *apperr.Error {
 	return apperr.Conflict("TRANSFER_CODE_NOT_MANUAL", "the code "+code+" is posted by the transfer of a balance between folios, not by hand")
 }
 
-// refuseTransferLine refuses a line of the code TRF where a charge is reversed or moved: such a line goes back with a return.
+// refuseTransferLine refuses a line of the code TRF where a charge is reversed or moved: such a line goes back with a return. The refusal names its subject TRANSFER_LINE
+// (context.subject), so a screen can say that the line goes back with Return rather than the general text of FOLIO_TRANSFER_INVALID.
 func (s *Service) refuseTransferLine(ctx context.Context, propertyID int64, chargeCodeID *int64) error {
 	if chargeCodeID == nil {
 		return nil
@@ -79,7 +80,7 @@ func (s *Service) refuseTransferLine(ctx context.Context, propertyID int64, char
 		return orNotFound(err, nil)
 	}
 	if ct == "TRANSFER" {
-		return errTransferInvalid("a line of the transfer code TRF cannot be reversed or moved as a charge: send the balance back with a return")
+		return errTransferInvalid("a line of the transfer code TRF cannot be reversed or moved as a charge: send the balance back with a return").WithContext("subject", "TRANSFER_LINE")
 	}
 	return nil
 }

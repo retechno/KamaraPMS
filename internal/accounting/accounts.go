@@ -278,9 +278,40 @@ func (s *Service) list(ctx context.Context, tenantID, propertyID int64, f Accoun
 	if err != nil {
 		return nil, err
 	}
+	ids := make([]int64, len(rows))
+	for i, r := range rows {
+		ids[i] = r.ID
+	}
+	withLines, err := s.accountsWithLines(ctx, tenantID, propertyID, ids)
+	if err != nil {
+		return nil, err
+	}
+	control, err := s.manualControlAccounts(ctx, tenantID, propertyID)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]Account, len(rows))
 	for i, r := range rows {
 		out[i] = toAccount(r)
+		out[i].HasEntries = withLines[r.ID]
+		out[i].IsControl = control[r.ID] != ""
+	}
+	return out, nil
+}
+
+// accountsWithLines answers which of the accounts have journal lines (AccountsWithLines). requireNoLines refuses with it and the chart answers has_entries with it, so the screen and the
+// refusal never disagree.
+func (s *Service) accountsWithLines(ctx context.Context, tenantID, propertyID int64, ids []int64) (map[int64]bool, error) {
+	out := map[int64]bool{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := s.q(ctx).AccountsWithLines(ctx, accountingdb.AccountsWithLinesParams{TenantID: tenantID, PropertyID: propertyID, Ids: ids})
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range rows {
+		out[id] = true
 	}
 	return out, nil
 }
@@ -604,14 +635,15 @@ func (s *Service) requireNoLines(ctx context.Context, propertyID int64, a accoun
 	if !strict {
 		return nil
 	}
-	n, err := s.q(ctx).CountAccountLines(ctx, accountingdb.CountAccountLinesParams{TenantID: a.TenantID, PropertyID: propertyID, AccountID: a.ID})
+	withLines, err := s.accountsWithLines(ctx, a.TenantID, propertyID, []int64{a.ID})
+	if err != nil || !withLines[a.ID] {
+		return err
+	}
+	n, err := s.q(ctx).CountAccountLines(ctx, accountingdb.CountAccountLinesParams{TenantID: a.TenantID, PropertyID: propertyID, AccountID: a.ID}) // the context of the refusal, as before
 	if err != nil {
 		return err
 	}
-	if n > 0 {
-		return apperr.Conflict("ACCOUNT_HAS_ENTRIES", "the account has journal entries").WithContext("lines", n)
-	}
-	return nil
+	return apperr.Conflict("ACCOUNT_HAS_ENTRIES", "the account has journal entries").WithContext("lines", n)
 }
 
 // settingsErr turns a missing settings row into the error of a property without accounting.

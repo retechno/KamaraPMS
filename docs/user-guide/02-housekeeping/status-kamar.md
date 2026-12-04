@@ -30,7 +30,7 @@ Setiap kamar punya dua keterangan yang berbeda:
    | Cari kamar | Nomor kamar, misalnya `305`. |
 
    Contoh: untuk mencari kamar yang belum siap bagi tamu yang tiba hari ini, pilih Hunian **Dipesan** dan Kebersihan **Kotor**. Klik **Hapus saringan** untuk menampilkan semua kamar lagi.
-4. Klik sebuah kamar untuk membuka panel kamar di sisi kanan. Panel ini menampilkan hunian, kebersihan, blokir, tanda dari petugas, saldo tamu yang menginap, dan kejadian di kamar itu hari ini.
+4. Klik sebuah kamar untuk membuka panel kamar di sisi kanan. Panel ini menampilkan hunian, kebersihan, blokir, tanda dari petugas, saldo tamu yang menginap, dan kejadian di kamar itu hari ini. Perubahan kebersihan dari tugas pembersihan ditulis "Kebersihan: Kotor → Dibersihkan · Tugas pembersihan dimulai" dan "… · Tugas pembersihan selesai"; catatan yang diketik petugas tampil apa adanya.
 
    ![Panel kamar](../screenshots/housekeeping-status-kamar-04.png)
 

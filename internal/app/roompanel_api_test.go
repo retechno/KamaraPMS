@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -219,6 +220,36 @@ func TestRoomPanelAPI(t *testing.T) {
 		ubud := idOf(abc.do(http.MethodPost, "/api/v1/properties", other))
 		if r := abc.do(http.MethodGet, "/api/v1/properties/"+ubud+"/rooms/"+r101+"/summary", nil); r.status != 404 {
 			t.Fatalf("another property: %d %v", r.status, r.body)
+		}
+	})
+
+	// D2b (_laporan 134): the changes a cleaning task makes carry a code beside their note, so the panel says them in its language; a change by hand carries none
+	t.Run("the changes of a cleaning task say so with a code", func(t *testing.T) {
+		if r := abc.do(http.MethodPost, base+"/rooms/"+r102+"/housekeeping", map[string]any{"status": "DIRTY"}); r.status != 200 {
+			t.Fatalf("housekeeping: %d %v", r.status, r.body)
+		}
+		task := abc.do(http.MethodPost, base+"/housekeeping/tasks", map[string]any{"room_id": mustInt(r102), "task_type": "DIRTY"})
+		if task.status != http.StatusCreated {
+			t.Fatalf("task: %d %v", task.status, task.body)
+		}
+		for _, step := range []string{"start", "complete"} {
+			if r := abc.do(http.MethodPost, base+"/housekeeping/tasks/"+idOf(task)+"/"+step, map[string]any{}); r.status != 200 {
+				t.Fatalf("%s: %d %v", step, r.status, r.body)
+			}
+		}
+		codes := map[string]any{}
+		for _, h := range summary(abc, r102).body["history"].([]any) {
+			item := objectOf(t, h)
+			if item["kind"] == "CLEANING" {
+				codes[fmt.Sprint(item["to"])] = item["note_code"]
+			}
+		}
+		if codes["CLEANING"] != "TASK_STARTED" || codes["CLEAN"] != "TASK_FINISHED" || codes["DIRTY"] != nil {
+			t.Fatalf("the codes of the cleaning changes: %v", codes)
+		}
+		logs := abc.do(http.MethodGet, base+"/rooms/"+r102+"/housekeeping/logs", nil)
+		if first := objectOf(t, logs.body["data"].([]any)[0]); first["note_code"] != "TASK_FINISHED" || first["notes"] != "Cleaning finished (task)" {
+			t.Fatalf("the log of the room: %v", logs.body)
 		}
 	})
 }

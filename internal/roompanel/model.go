@@ -73,6 +73,8 @@ type HistoryItem struct {
 	From  housekeeping.Status `json:"from,omitempty"`
 	To    housekeeping.Status `json:"to,omitempty"`
 	Notes string              `json:"notes,omitempty"`
+	// NoteCode is the code of a note the system wrote (housekeeping.Log.NoteCode): TASK_STARTED or TASK_FINISHED.
+	NoteCode string `json:"note_code,omitempty"`
 }
 
 // Summary is the room panel.

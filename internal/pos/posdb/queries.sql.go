@@ -4385,14 +4385,14 @@ func (q *Queries) ReportCashiers(ctx context.Context, arg ReportCashiersParams) 
 
 const reportComps = `-- name: ReportComps :many
 SELECT COALESCE(b.bill_number, '')::text AS bill_number, p.amount::numeric AS amount, COALESCE(p.remarks, '')::text AS remarks, COALESCE(au.full_name, '')::text AS approved_by,
-       p.business_date, 'PAYMENT_COMP'::text AS treatment
+       p.business_date, 'PAYMENT_COMP'::text AS treatment, ''::text AS product_name
 FROM payments p
 JOIN folios f ON f.property_id = p.property_id AND f.id = p.folio_id AND f.folio_type = 'OUTLET' AND f.outlet_id = $1
 LEFT JOIN pos_bills b ON b.property_id = f.property_id AND b.folio_id = f.id
 LEFT JOIN users au ON au.id = p.approved_by
 WHERE p.tenant_id = $2 AND p.property_id = $3 AND p.payment_method = 'COMP' AND p.status = 'POSTED' AND p.business_date BETWEEN $4 AND $5
 UNION ALL
-SELECT COALESCE(b.bill_number, '')::text, (i.debit - i.credit)::numeric, COALESCE(l.discount_reason, '')::text, COALESCE(cu.full_name, '')::text, i.business_date, 'DISCOUNT_100'::text
+SELECT COALESCE(b.bill_number, '')::text, (i.debit - i.credit)::numeric, COALESCE(l.discount_reason, '')::text, COALESCE(cu.full_name, '')::text, i.business_date, 'DISCOUNT_100'::text, l.product_name::text
 FROM pos_bill_lines l
 JOIN pos_bills b ON b.property_id = l.property_id AND b.id = l.bill_id AND b.outlet_id = $1 AND b.comp_treatment = 'DISCOUNT_100'
 JOIN folio_items i ON i.property_id = l.property_id AND i.id = l.folio_item_id
@@ -4416,6 +4416,7 @@ type ReportCompsRow struct {
 	ApprovedBy   string
 	BusinessDate civil.Date
 	Treatment    string
+	ProductName  string
 }
 
 // Complimentary: the payments of the method COMP and the lines made complimentary by a 100% discount.
@@ -4441,6 +4442,7 @@ func (q *Queries) ReportComps(ctx context.Context, arg ReportCompsParams) ([]Rep
 			&i.ApprovedBy,
 			&i.BusinessDate,
 			&i.Treatment,
+			&i.ProductName,
 		); err != nil {
 			return nil, err
 		}

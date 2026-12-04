@@ -66,10 +66,15 @@ const methodRows = computed(() => {
 })
 
 // What a line of the voids, discounts and complimentary says. A discount given after the send is a folio adjustment the server describes as "Discount: " + the line
-// (internal/folios/outletbill.go): under the heading Discounts the prefix says nothing, so only the line is shown. A complimentary has no description: its kind says how it was given.
+// (internal/folios/outletbill.go): under the heading Discounts the prefix says nothing, so only the line is shown. A complimentary has no description: its kind says how it was given,
+// and a 100% discount also its product.
 type ReportEvent = PosOutletReport['comps'][number]
 function eventWhat(block: 'voids' | 'discounts' | 'comps', e: ReportEvent): string {
-  if (block === 'comps') return e.kind && te(`posReport.compKind.${e.kind}`) ? t(`posReport.compKind.${e.kind}` as never) : e.what
+  if (block === 'comps') {
+    const how = e.kind && te(`posReport.compKind.${e.kind}`) ? t(`posReport.compKind.${e.kind}` as never) : e.what
+    // a 100% discount names the product it gave away (product_name); a comp payment covers the bill and names none
+    return e.product_name ? t('posReport.compProduct', { kind: how, product: e.product_name }) : how
+  }
   if (block === 'discounts' && e.kind === 'ADJUSTMENT') return e.what.replace(/^Discount: /, '')
   return e.what
 }

@@ -44,7 +44,7 @@ Keduanya sama-sama membuat kamar tidak bisa dijual. Bedanya hanya label, untuk l
 ## Perlu diperhatikan
 
 - **Blokir ditolak** kalau:
-  - ada tamu yang menginap di kamar itu, atau reservasi terkonfirmasi yang sudah ditetapkan ke kamar itu, pada malam-malam tersebut. Di bawah pesan "Kamar sudah punya blokir aktif pada tanggal ini." tercantum penyebabnya, misalnya "Tamu menginap …". Pindahkan tamu atau lepas kamarnya dari reservasi dulu.
+  - ada tamu yang menginap di kamar itu, atau reservasi terkonfirmasi yang sudah ditetapkan ke kamar itu, pada malam-malam tersebut. Di bawah pesan "Kamar sudah punya blokir aktif pada tanggal ini." tercantum penyebabnya, misalnya "Tamu menginap …" atau "Reservasi …" dengan nomor reservasinya. Pindahkan tamu atau lepas kamarnya dari reservasi dulu.
   - kamar sudah punya blokir lain pada tanggal yang sama. Pesannya juga "Kamar sudah punya blokir aktif pada tanggal ini.".
   - tipe kamar itu akan kekurangan kamar: "Perubahan ini membuat tipe kamar terjual melebihi stok pada beberapa malam.". Artinya reservasi yang belum mendapat nomor kamar sudah memakai semua kamar tipe itu. Pilih tanggal lain, atau pindahkan reservasinya ke tipe lain.
   - kamarnya tidak aktif: "Kamar yang tidak aktif tidak bisa diblokir.".

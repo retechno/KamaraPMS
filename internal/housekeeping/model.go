@@ -81,8 +81,31 @@ type Log struct {
 	Source       Source     `json:"source"`
 	BusinessDate civil.Date `json:"business_date"`
 	Notes        string     `json:"notes,omitempty"`
-	ChangedAt    time.Time  `json:"changed_at"`
-	ChangedBy    *int64     `json:"changed_by,omitempty"`
+	// NoteCode says what wrote the note when the system did: TASK_STARTED or TASK_FINISHED for the changes a cleaning task makes (noteCode), so a screen says it in its language.
+	NoteCode  string    `json:"note_code,omitempty"`
+	ChangedAt time.Time `json:"changed_at"`
+	ChangedBy *int64    `json:"changed_by,omitempty"`
+}
+
+// The notes the cleaning tasks write on the changes they make (StartTask, CompleteTask), and their codes.
+const (
+	noteTaskStarted  = "Cleaning started (task)"
+	noteTaskFinished = "Cleaning finished (task)"
+)
+
+// noteCode is the code of a note the system writes, "" for any other note: the changes of a cleaning task are MANUAL changes with a fixed note (the report of the work per person counts them
+// as MANUAL), so their note is what tells them apart.
+func noteCode(source Source, notes string) string {
+	if source != SourceManual {
+		return ""
+	}
+	switch notes {
+	case noteTaskStarted:
+		return "TASK_STARTED"
+	case noteTaskFinished:
+		return "TASK_FINISHED"
+	}
+	return ""
 }
 
 // Occupancy is derived, never stored.

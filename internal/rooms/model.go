@@ -219,6 +219,9 @@ type Conflict struct {
 	Reference string     `json:"reference,omitempty"`
 	From      civil.Date `json:"from"`
 	To        civil.Date `json:"to"` // exclusive
+	// ReservationID and ConfirmationNumber name the reservation of a RESERVATION conflict (ID is its line), so a screen says which booking holds the room.
+	ReservationID      int64  `json:"reservation_id,omitempty"`
+	ConfirmationNumber string `json:"confirmation_number,omitempty"`
 }
 
 // Conflict types.

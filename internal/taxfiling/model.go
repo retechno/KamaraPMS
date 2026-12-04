@@ -130,7 +130,22 @@ type Worksheet struct {
 	PostedDays  int             `json:"posted_days"`
 	Ready       bool            `json:"ready"`
 	Blockers    []string        `json:"blockers"`
-	Return      *Return         `json:"return"`
+	// BlockerDetails is each sentence of Blockers as a code with its params, in the same order (block appends both), so a screen says it in its language: BEFORE_ACCOUNTING {start},
+	// ACCOUNTING_NOT_SET_UP, MONTH_NOT_OVER, DAYS_NOT_CLOSED {posted, days}, TAX_NEGATIVE, TAX_DIFFERS {folios, books}.
+	BlockerDetails []Blocker `json:"blocker_details"`
+	Return         *Return   `json:"return"`
+}
+
+// Blocker is why a month cannot be filed yet, as a code and its params.
+type Blocker struct {
+	Code   string            `json:"code"`
+	Params map[string]string `json:"params,omitempty"`
+}
+
+// block adds a reason the month cannot be filed: the sentence to Blockers and its code to BlockerDetails.
+func (w *Worksheet) block(code string, params map[string]string, sentence string) {
+	w.Blockers = append(w.Blockers, sentence)
+	w.BlockerDetails = append(w.BlockerDetails, Blocker{Code: code, Params: params})
 }
 
 // Period is a month of a tax in the list of its returns.

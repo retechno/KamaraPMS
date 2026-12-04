@@ -20,6 +20,7 @@ import { t } from '@/i18n'
 import DepartmentSelect from '@/components/app/DepartmentSelect.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
+import { blockerTexts } from '@/utils/blockers'
 import { permissionName } from '@/utils/permissions'
 import { listAccounts } from '@/views/accounting/accountApi'
 import { fromMilli, toMilli } from '@/views/accounting/accountMeta'
@@ -352,7 +353,7 @@ watch([() => pid.value, sid], () => {
         </dl>
         <p v-if="statement.status === 'RECONCILED'" class="notice mt-3" data-testid="reconciled">{{ statement.reconciled_at ? t('reconcile.reconciledOn', { date: $dateTime(statement.reconciled_at) }) : t('reconcile.reconciledNoDate') }}</p>
         <ul v-else-if="statement.summary.blockers.length" class="mb-0 mt-3 text-destructive" data-testid="blockers">
-          <li v-for="b in statement.summary.blockers" :key="b">{{ b }}</li>
+          <li v-for="b in blockerTexts('reconcile.blocker_', statement.summary.blockers, statement.summary.blocker_details)" :key="b">{{ b }}</li>
         </ul>
         <p v-else class="notice mt-3" data-testid="ready">{{ t('reconcile.ready') }}</p>
         <div class="mt-4 flex flex-wrap justify-end gap-2">

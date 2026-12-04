@@ -746,6 +746,8 @@ paths:
       description: |
         Changing the type or deactivating is rejected with 409 `ROOM_IN_USE` (with `context.conflicts`)
         while a stay occupies the room or a CONFIRMED reservation line is assigned to it from the business date on.
+        The conflicts have the same shape as those of `ROOM_BLOCK_CONFLICT` (a reservation line names its
+        `reservation_id` and `confirmation_number`).
       tags: [rooms]
       requestBody:
         required: true
@@ -790,7 +792,9 @@ paths:
       description: |
         Both types make the room unsellable for the half-open range [start_date, end_date).
         Rejected with 409 `ROOM_BLOCK_CONFLICT` when an active block overlaps, or (with `context.conflicts`)
-        when a stay or a CONFIRMED assigned reservation line holds the room in the range.
+        when a stay or a CONFIRMED assigned reservation line holds the room in the range. Each conflict has
+        `type` (STAY or RESERVATION), `id` (the stay, or the reservation line), `from`, `to` (exclusive); a stay
+        also its `reference` (stay number), a reservation line also its `reservation_id` and `confirmation_number`.
       tags: [room-blocks]
       requestBody:
         required: true
@@ -2465,7 +2469,7 @@ paths:
       operationId: reverseFolioItem
       summary: Reverse an item posted on the current business date (folio.reverse, needs approval)
       description: |
-        Debit and credit are swapped and every signed column and component is negated. A payment is voided instead (409 `USE_PAYMENT_CORRECTION`); an item of an earlier date is corrected with an adjustment (409 `CORRECTION_REQUIRES_ADJUSTMENT`); an item is reversed once (409 `ALREADY_REVERSED`). A line of the transfer code `TRF` is not reversed (409 `FOLIO_TRANSFER_INVALID`), and neither is the copy a transfer made on the target folio (409 `TRANSFER_COPY_USE_RETURN`): it goes back with a return, from the folio it left.
+        Debit and credit are swapped and every signed column and component is negated. A payment is voided instead (409 `USE_PAYMENT_CORRECTION`); an item of an earlier date is corrected with an adjustment (409 `CORRECTION_REQUIRES_ADJUSTMENT`); an item is reversed once (409 `ALREADY_REVERSED`). A line of the transfer code `TRF` is not reversed (409 `FOLIO_TRANSFER_INVALID` with `context.subject` `TRANSFER_LINE`; a move of that line gets the same answer), and neither is the copy a transfer made on the target folio (409 `TRANSFER_COPY_USE_RETURN`): it goes back with a return, from the folio it left.
       tags: [folios]
       requestBody:
         required: true
@@ -17077,6 +17081,7 @@ components:
               from: { $ref: "#/components/schemas/HousekeepingStatus" }
               to: { $ref: "#/components/schemas/HousekeepingStatus" }
               notes: { type: string }
+              note_code: { type: string, enum: [TASK_STARTED, TASK_FINISHED], description: "What wrote the note of a CLEANING change when the system did: a cleaning task started or finished. Absent for a note typed by a person." }
     HousekeepingBoard:
       type: object
       required: [data]
@@ -17144,6 +17149,7 @@ components:
         source: { type: string, enum: [MANUAL, CHECK_OUT, ROOM_MOVE, NIGHT_AUDIT, CHECK_IN_REVERSAL] }
         business_date: { $ref: "#/components/schemas/Date" }
         notes: { type: string }
+        note_code: { type: string, enum: [TASK_STARTED, TASK_FINISHED], description: "What wrote the note when the system did: a cleaning task started or finished the cleaning. Absent for a note typed by a person." }
         changed_at: { type: string, format: date-time }
         changed_by: { type: integer, format: int64 }
     HousekeepingLogPage:
@@ -20131,6 +20137,7 @@ components:
         total_revenue: { type: string }
         total_expense: { type: string }
         total_result: { type: string, description: Revenue less expense. }
+        approvers: { type: integer, format: int64, description: "Only with one budget. How many active users other than the tenant administrators hold budget.approve at the property (the count of the screen of the approval rules). Zero means only a tenant administrator can approve the activation; the activation is not refused for it." }
         months: { type: array, items: { $ref: "#/components/schemas/BudgetMonth" }, description: Only on one budget. }
         rows: { type: array, items: { $ref: "#/components/schemas/BudgetRow" }, description: "Only on one budget (absent when the grid is empty)." }
         available_accounts: { type: array, items: { $ref: "#/components/schemas/BudgetAccountRef" }, description: "Only on one budget: the accounts a budget may cover." }
@@ -22769,6 +22776,7 @@ components:
               room_type: { type: string }
               status: { $ref: "#/components/schemas/HousekeepingStatus" }
               since: { type: string, description: When the room entered this status (UTC). }
+              since_at: { type: string, format: date-time, description: "The same instant as `since`, as RFC 3339 in UTC, for a screen to show on the clock of the property." }
               hours: { type: integer }
               occupancy: { $ref: "#/components/schemas/Occupancy" }
               priority: { $ref: "#/components/schemas/HousekeepingPriority" }
@@ -22820,6 +22828,8 @@ components:
         statement_group: { type: string, description: What the balance sheet and the income statement add up (USALI sections such as REV_ROOMS, EXP_FB, UND_AG). }
         description: { type: string }
         in_use: { type: boolean, description: "Something refers to the account: children, the system map, a charge code, tax or service charge." }
+        has_entries: { type: boolean, description: "The account has journal lines, so it is not deleted or made a header (409 `ACCOUNT_HAS_ENTRIES`). The same function answers it and refuses those." }
+        is_control: { type: boolean, description: "A manual journal is refused on the account (field code `CONTROL_ACCOUNT`): a control account of the system map, a stock account from the first stock movement or an accumulated depreciation account of the register. The same function answers it and refuses the line." }
         created_at: { type: string, format: date-time }
         department_requirement: { type: string, enum: [NONE, OPTIONAL, REQUIRED], description: "What a journal line of the account does with the department. NONE: no department (a department named is 422 `DEPARTMENT_NOT_ALLOWED`). OPTIONAL: it may have one (the default). REQUIRED: every new line has one, the one named or the default of the account, or the posting is refused (422 `DEPARTMENT_REQUIRED`). A line keeps what it was posted with." }
         default_department_id: { type: [integer, "null"], format: int64, description: "The department a line gets when none is named (an automatic posting, or a form that leaves it empty). Not on an account that takes none. A department that is the default of an account cannot be switched off." }
@@ -23306,6 +23316,12 @@ components:
         void_reason: { type: string }
         created_at: { type: string, format: date-time }
         lines: { type: array, items: { $ref: "#/components/schemas/BillLine" }, description: Only when one bill is read or created. }
+        stock_matched:
+          type: boolean
+          description: Only with one bill. The bill is matched to goods received, so a void is refused with 409 `BILL_HAS_STOCK_MATCH` (unmatch it in the inventory instead). It is the guard the void asks (inventory CheckVoid).
+        asset_line:
+          type: boolean
+          description: Only with one bill. A line of the bill is an asset of the register, so a void is refused with 409 `BILL_LINE_IS_ASSET` (cancel the asset first). It is the guard the void asks (fixed assets CheckBillLine).
     SupplierCreditLine:
       type: object
       required: [line_no, bill_line_no, account_id, account_code, account_name, amount, vat_amount, department_id]
@@ -23655,7 +23671,20 @@ components:
         adjusted_bank: { type: string, description: The closing balance plus money in transit less outstanding payments. }
         difference: { type: string, description: The adjusted bank balance less the book balance. }
         blockers: { type: array, items: { type: string } }
+        blocker_details:
+          type: array
+          items: { $ref: "#/components/schemas/BankReconciliationBlocker" }
+          description: Each sentence of `blockers` as a code with its params, in the same order. 409 `STATEMENT_NOT_READY` carries them in `context.blocker_details` too.
         can_reconcile: { type: boolean }
+    BankReconciliationBlocker:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, enum: [PREVIOUS_NOT_RECONCILED, LINES_UNMATCHED, CLEARED_NOT_CLOSING] }
+        params:
+          type: object
+          additionalProperties: { type: string }
+          description: "CLEARED_NOT_CLOSING: `cleared` (what the cleared journal lines add up to) and `closing` (the closing balance of the bank)."
     BankStatementDetail:
       allOf:
         - $ref: "#/components/schemas/BankStatement"
@@ -24050,7 +24079,20 @@ components:
         posted_days: { type: integer }
         ready: { type: boolean }
         blockers: { type: array, items: { type: string } }
+        blocker_details:
+          type: array
+          items: { $ref: "#/components/schemas/TaxFilingBlocker" }
+          description: Each sentence of `blockers` as a code with its params, in the same order. 409 `TAX_MONTH_NOT_READY` carries them in `context.blocker_details` too.
         return: { allOf: [{ $ref: "#/components/schemas/TaxFilingReturn" }], nullable: true }
+    TaxFilingBlocker:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, enum: [BEFORE_ACCOUNTING, ACCOUNTING_NOT_SET_UP, MONTH_NOT_OVER, DAYS_NOT_CLOSED, TAX_NEGATIVE, TAX_DIFFERS] }
+        params:
+          type: object
+          additionalProperties: { type: string }
+          description: "BEFORE_ACCOUNTING: `start` (the date accounting started). DAYS_NOT_CLOSED: `posted` and `days`. TAX_DIFFERS: `folios` and `books` (amounts)."
     TaxFilingPeriod:
       type: object
       required: [period_start, period_end, due_date, tax_amount, payable, credit_carried_forward, status, return_id, paid, outstanding, overdue]
@@ -25348,6 +25390,7 @@ components:
         by: { type: string }
         approved_by: { type: string }
         kind: { type: string }
+        product_name: { type: string, description: "In the complimentary list, the product a 100% discount (kind DISCOUNT_100) gave away; absent for a comp payment, which covers the bill." }
     PosReportPerson:
       type: object
       required: [name, cash, other, total]
@@ -27014,8 +27057,20 @@ components:
         held: { oneOf: [{ $ref: "#/components/schemas/InventoryHeldDocument" }, { type: "null" }] }
         held_by_count: { type: [string, "null"] }
         invalid: { type: array, items: { type: string } }
+        causes:
+          type: array
+          items: { $ref: "#/components/schemas/InventoryAmenityCause" }
+          description: Each sentence of `invalid` as a code, in the same order.
         types: { type: array, items: { $ref: "#/components/schemas/InventoryAmenityRunType" } }
         lines: { type: array, items: { $ref: "#/components/schemas/InventoryAmenityRunLine" } }
+    InventoryAmenityCause:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, enum: [NO_WAREHOUSE_OR_ACCOUNT, WAREHOUSE_INACTIVE, ACCOUNT_RULE, ITEM_INACTIVE] }
+        item: { type: string, description: The code of the item, for ITEM_INACTIVE. }
+        rule: { type: string, description: "For ACCOUNT_RULE, the code the account and department rule refused with: ACCOUNT_NOT_FOUND, WRONG_ACCOUNT_TYPE, DEPARTMENT_NOT_ALLOWED or DEPARTMENT_REQUIRED." }
+        message: { type: string, description: The sentence of the server, the same as in `invalid`. }
     InventoryAmenityRunBrief:
       type: object
       required: [business_date, iss_number, rooms, guests, comp_rooms, house_use_rooms, total_value, status, plan_version, held_lines]

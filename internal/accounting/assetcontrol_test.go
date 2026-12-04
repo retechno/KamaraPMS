@@ -40,16 +40,30 @@ func TestTheAccumulatedDepreciationAccountsBelongToTheRegister(t *testing.T) {
 		return accounting.ManualInput{Date: d("2026-09-30"), Description: "by hand", Lines: []accounting.LineInput{line(h.cashAccount, "0", "100"), line(acct, "100", "0")}}
 	}
 
+	// is_control of the chart is what the manual journal refuses (manualControlAccounts), in the list and on one account
+	wantControl := func(acct int64, code string, want bool) {
+		t.Helper()
+		if got := h.byCode(t, code).IsControl; got != want {
+			t.Fatalf("is_control of %s in the list: %v, want %v", code, got, want)
+		}
+		if one, err := h.Accounting.Account(h.admin, h.propID, acct); err != nil || one.IsControl != want {
+			t.Fatalf("is_control of %s: %v %v, want %v", code, one.IsControl, err, want)
+		}
+	}
+
 	// without the register wired nothing is a control account of it
+	wantControl(accum, "1592", false)
 	if _, err := h.Accounting.PostManual(h.admin, h.propID, manual(accum), "a0"); err != nil {
 		t.Fatalf("no register: %v", err)
 	}
 
 	h.Accounting.SetAssetSource(fakeAssets{ids: []int64{accum}})
+	wantControl(accum, "1592", true)
 	_, err := h.Accounting.PostManual(h.admin, h.propID, manual(accum), "a1")
 	if got := fieldCode(err, "lines[1].account_id"); got != "CONTROL_ACCOUNT" {
 		t.Fatalf("a manual journal to the accumulated account: %v (%q)", err, got)
 	}
+	wantControl(cost, "1530", false)
 	if _, err := h.Accounting.PostManual(h.admin, h.propID, manual(cost), "a2"); err != nil {
 		t.Fatalf("the cost account stays open to a manual journal: %v", err)
 	}

@@ -165,6 +165,27 @@ describe('payables views', () => {
     }
   })
 
+  // D2b #7: the bill says what the guards of the void answer (internal/payables/bills.go voidGuarded, the same CheckVoid and CheckBillLine the void asks)
+  it.each([
+    [{ stock_matched: true, asset_line: false }, 'matched to goods received'],
+    [{ stock_matched: false, asset_line: true }, 'cancel the asset first'],
+  ])('offers no void on a bill that the inventory or the fixed assets hold (%o)', async (over, why) => {
+    const w = await mountView(BillsView, undefined, '/', (path) => (path.endsWith('/bills/{id}') ? { data: bill(1, 'BILL000001', { paid: '0', credited: '0', ...over, lines: [] }) } : undefined))
+    await flushPromises()
+    await w.get('[data-testid=bill-BILL000001]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid=void]').exists()).toBe(false)
+    expect(w.get('[data-testid=void-blocked]').text()).toContain(why)
+  })
+
+  it('offers the void when neither guard holds the bill', async () => {
+    const w = await mountView(BillsView, undefined, '/', (path) => (path.endsWith('/bills/{id}') ? { data: bill(1, 'BILL000001', { paid: '0', credited: '0', stock_matched: false, asset_line: false, lines: [] }) } : undefined))
+    await flushPromises()
+    await w.get('[data-testid=bill-BILL000001]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid=void]').exists()).toBe(true)
+  })
+
   it('names a refused field of a line by its line and label, in the language of the page, never by its path', async () => {
     const w = await mountView(BillsView)
     await flushPromises()

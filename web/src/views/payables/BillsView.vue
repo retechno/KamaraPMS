@@ -56,8 +56,13 @@ const fieldLabels = computed(() => ({
   description: t('payables.description'), lines: (i: number) => t('fieldPath.line', { n: i + 1 }), account_id: t('payables.chargedTo'), department_id: t('payables.department'),
   amount: t('payables.amount'), vat_amount: t('payables.vat'),
 }))
-/** The server refuses to void a bill that has live payments or credit notes (internal/payables/bills.go:399-412): paid or credited is above zero then. */
-const voidable = (b: Bill) => b.status === 'POSTED' && !(Number(b.paid) > 0) && !(Number(b.credited) > 0)
+/**
+ * Why the server refuses to void a posted bill (internal/payables/bills.go voidBill), or '' when it voids it: live payments or credit notes (paid or credited above zero), or the guards the
+ * server answers on the bill with the same functions the void asks (stock_matched: the inventory, BILL_HAS_STOCK_MATCH; asset_line: the fixed assets, BILL_LINE_IS_ASSET).
+ */
+const voidBlock = (b: Bill): string =>
+  Number(b.paid) > 0 || Number(b.credited) > 0 ? 'payables.voidBlocked' : b.stock_matched ? 'payables.voidBlockedStock' : b.asset_line ? 'payables.voidBlockedAsset' : ''
+const voidable = (b: Bill) => b.status === 'POSTED' && voidBlock(b) === ''
 const chargeable = computed(() => accounts.value.filter((a) => a.is_postable && a.is_active && a.account_type !== 'REVENUE'))
 const total = computed(() => {
   let sum = 0n
@@ -358,7 +363,7 @@ watch(() => pid.value, () => {
               <div v-if="can('payables.post') && opened.status === 'POSTED' && row.id === opened.id" class="mt-2" @click.stop>
                 <RouterLink v-if="!voiding" class="mr-2 text-sm" :to="{ path: '/payables/credit-notes', query: { bill: String(opened.id) } }" data-testid="credit-note">{{ t('supplierCredits.creditNote') }}</RouterLink>
                 <Button v-if="!voiding && voidable(opened)" type="button" variant="outline" size="sm" data-testid="void" @click="voiding = { reason: '', asking: false }">{{ t('payables.voidEllipsis') }}</Button>
-                <small v-else-if="!voiding" class="text-xs text-muted-foreground" data-testid="void-blocked">{{ t('payables.voidBlocked') }}</small>
+                <small v-else-if="!voiding" class="text-xs text-muted-foreground" data-testid="void-blocked">{{ t(voidBlock(opened)) }}</small>
                 <form v-else class="flex flex-wrap items-end gap-3" novalidate @submit.prevent="voiding.asking = true">
                   <FormField class="w-80" :label="t('payables.reason')">
                     <template #default="{ id }"><Input :id="id" v-model="voiding.reason" name="reason" maxlength="500" /></template>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -212,9 +213,11 @@ func TestTheWorksheetReadsTheTaxCollectedAndChecksItAgainstTheBooks(t *testing.T
 	if ws.Ready || len(ws.Blockers) == 0 || ws.Return != nil {
 		t.Fatalf("the month is not over: %+v", ws)
 	}
+	wantBlockerCodes(t, ws, "MONTH_NOT_OVER")
 	f.busyMonth(t)
 	ws, err = f.Tax.Worksheet(f.admin, f.propID, pr.TaxID, sep)
 	must(t, err)
+	wantBlockerCodes(t, ws)
 	if !ws.Ready || len(ws.Blockers) != 0 || ws.PostedDays != 1 || ws.Days != 1 || ws.DueDate != d("2026-10-15") || ws.PeriodEnd != d("2026-09-30") {
 		t.Fatalf("worksheet: %+v", ws)
 	}
@@ -246,6 +249,19 @@ func TestTheWorksheetReadsTheTaxCollectedAndChecksItAgainstTheBooks(t *testing.T
 	must(t, err)
 	if oct.Ready {
 		t.Fatalf("October is not over: %+v", oct.Blockers)
+	}
+	wantBlockerCodes(t, oct, "MONTH_NOT_OVER")
+}
+
+// wantBlockerCodes checks blocker_details: one code (with its params) for each sentence of blockers, in the same order, so a screen can say each in its language.
+func wantBlockerCodes(t *testing.T, ws taxfiling.Worksheet, codes ...string) {
+	t.Helper()
+	got := make([]string, len(ws.BlockerDetails))
+	for i, b := range ws.BlockerDetails {
+		got[i] = b.Code
+	}
+	if len(ws.BlockerDetails) != len(ws.Blockers) || strings.Join(got, ",") != strings.Join(codes, ",") {
+		t.Fatalf("blocker codes %v for %v, want %v", got, ws.Blockers, codes)
 	}
 }
 

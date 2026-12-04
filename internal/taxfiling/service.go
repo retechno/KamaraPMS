@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -299,7 +300,7 @@ func (s *Service) worksheet(ctx context.Context, tenantID, propertyID int64, pro
 	if err != nil {
 		return Worksheet{}, err
 	}
-	w := Worksheet{Profile: prof, PeriodStart: start, PeriodEnd: end, DueDate: dueDate(start, prof.DueDay), Lines: []WorksheetLine{}, Input: []InputClaim{}, ClaimsInputVAT: prof.ClaimsInputVAT, Blockers: []string{}}
+	w := Worksheet{Profile: prof, PeriodStart: start, PeriodEnd: end, DueDate: dueDate(start, prof.DueDay), Lines: []WorksheetLine{}, Input: []InputClaim{}, ClaimsInputVAT: prof.ClaimsInputVAT, Blockers: []string{}, BlockerDetails: []Blocker{}}
 	for _, r := range rows {
 		w.Lines = append(w.Lines, WorksheetLine{ChargeCode: r.ChargeCode, ChargeName: r.ChargeName, Rate: r.Rate, Items: int(r.Items), Base: r.Base, Tax: r.Tax})
 		w.Base, w.Tax = w.Base.Add(r.Base), w.Tax.Add(r.Tax)
@@ -336,15 +337,15 @@ func (s *Service) worksheet(ctx context.Context, tenantID, propertyID int64, pro
 			first = st
 		}
 		if end.Before(st) {
-			w.Blockers = append(w.Blockers, "The month is before accounting started on "+st.String()+".")
+			w.block("BEFORE_ACCOUNTING", map[string]string{"start": st.String()}, "The month is before accounting started on "+st.String()+".")
 		}
 	} else if isNoRows(err) {
-		w.Blockers = append(w.Blockers, "Accounting is not set up for this property.")
+		w.block("ACCOUNTING_NOT_SET_UP", nil, "Accounting is not set up for this property.")
 	} else {
 		return Worksheet{}, err
 	}
 	if !end.Before(today) {
-		w.Blockers = append(w.Blockers, "The month is not over yet.")
+		w.block("MONTH_NOT_OVER", nil, "The month is not over yet.")
 	} else if !first.After(end) {
 		w.Days = first.DaysUntil(end) + 1
 		posted, err := q.CountPostedDays(ctx, taxfilingdb.CountPostedDaysParams{TenantID: tenantID, PropertyID: propertyID, FromDate: first, ToDate: end})
@@ -353,14 +354,14 @@ func (s *Service) worksheet(ctx context.Context, tenantID, propertyID int64, pro
 		}
 		w.PostedDays = int(posted)
 		if w.PostedDays != w.Days {
-			w.Blockers = append(w.Blockers, fmt.Sprintf("Only %d of %d business days are closed with their journal.", w.PostedDays, w.Days))
+			w.block("DAYS_NOT_CLOSED", map[string]string{"posted": strconv.Itoa(w.PostedDays), "days": strconv.Itoa(w.Days)}, fmt.Sprintf("Only %d of %d business days are closed with their journal.", w.PostedDays, w.Days))
 		}
 	}
 	if w.Tax.IsNegative() {
-		w.Blockers = append(w.Blockers, "The tax of the month is negative: reversals exceed what was charged.")
+		w.block("TAX_NEGATIVE", nil, "The tax of the month is negative: reversals exceed what was charged.")
 	}
 	if !w.Difference.IsZero() && len(w.Blockers) == 0 {
-		w.Blockers = append(w.Blockers, "The tax on the folios ("+w.Tax.String()+") differs from the books ("+w.GLCollected.String()+").")
+		w.block("TAX_DIFFERS", map[string]string{"folios": w.Tax.String(), "books": w.GLCollected.String()}, "The tax on the folios ("+w.Tax.String()+") differs from the books ("+w.GLCollected.String()+").")
 	}
 	w.Ready = len(w.Blockers) == 0
 	return w, nil
@@ -638,7 +639,7 @@ func (s *Service) fileReturn(ctx context.Context, p auth.Principal, propertyID i
 			return err
 		}
 		if !w.Ready {
-			return apperr.Conflict("TAX_MONTH_NOT_READY", "the month cannot be filed yet").WithContext("blockers", w.Blockers)
+			return apperr.Conflict("TAX_MONTH_NOT_READY", "the month cannot be filed yet").WithContext("blockers", w.Blockers).WithContext("blocker_details", w.BlockerDetails)
 		}
 		// the months go in order: the month before is filed, unless this is the first month of the books
 		if st, err := q.AccountingStart(ctx, taxfilingdb.AccountingStartParams{TenantID: p.TenantID, PropertyID: propertyID}); err == nil && in.PeriodStart.After(periodStart(st)) {

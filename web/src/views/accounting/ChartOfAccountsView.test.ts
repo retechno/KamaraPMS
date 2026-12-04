@@ -182,6 +182,21 @@ describe('ChartOfAccountsView', () => {
     expect(w.get('[data-testid=notice]').text()).toContain('4110 deleted')
   })
 
+  // D2b #7 (_laporan 381): an account with journal lines is not deleted (ACCOUNT_HAS_ENTRIES), and the server says which ones have lines (has_entries)
+  it('offers no delete on an account that has journal lines', async () => {
+    const plain = accounts[2] as Record<string, unknown>
+    plain.has_entries = true
+    try {
+      const w = mountView()
+      await flushPromises()
+      expect(w.find('[data-testid=account-4110]').exists()).toBe(true)
+      expect(w.find('[data-testid=delete-4110]').exists()).toBe(false)
+      expect(w.find('[data-testid=edit-4110]').exists()).toBe(true)
+    } finally {
+      delete plain.has_entries
+    }
+  })
+
   it('checks and imports a CSV file, and lists the rows that are wrong', async () => {
     const w = mountView()
     await flushPromises()

@@ -276,7 +276,7 @@ func (s *Service) Reconcile(ctx context.Context, propertyID, statementID int64) 
 			return err
 		}
 		if !d.Summary.CanReconcile {
-			e := apperr.Conflict("STATEMENT_NOT_READY", "the statement cannot be reconciled yet").WithContext("blockers", d.Summary.Blockers)
+			e := apperr.Conflict("STATEMENT_NOT_READY", "the statement cannot be reconciled yet").WithContext("blockers", d.Summary.Blockers).WithContext("blocker_details", d.Summary.BlockerDetails)
 			return e
 		}
 		if err := s.q(ctx).MarkReconciled(ctx, bankrecdb.MarkReconciledParams{TenantID: p.TenantID, PropertyID: propertyID, ID: statementID, Now: ptr(s.clock.Now()), ActorID: p.ActorID()}); err != nil {

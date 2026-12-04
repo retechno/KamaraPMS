@@ -82,7 +82,7 @@ describe('RoomsView', () => {
     PATCH.mockRejectedValue(
       new ApiError({
         type: 't', title: 'Conflict', status: 409, code: 'ROOM_IN_USE', detail: 'the room is occupied or assigned to future reservations',
-        context: { conflicts: [{ type: 'STAY', id: 4, reference: 'STY000004', from: '2026-09-30', to: '2026-10-02' }] },
+        context: { conflicts: [{ type: 'STAY', id: 4, reference: 'STY000004', from: '2026-09-30', to: '2026-10-02' }, { type: 'RESERVATION', id: 12, reservation_id: 5, confirmation_number: 'RSV000005', from: '2026-10-02', to: '2026-10-04' }, { type: 'RESERVATION', id: 13, from: '2026-10-02', to: '2026-10-04' }] },
       }),
     )
     await w.get('[data-testid=room-201] button').trigger('click')
@@ -91,6 +91,10 @@ describe('RoomsView', () => {
     await flushPromises()
     expect(w.get('[data-testid=form-error]').text()).toContain('ROOM_IN_USE')
     expect(w.get('[data-testid=conflicts]').text()).toContain('STY000004')
+    // D2b #9 (_laporan 136): a reservation line says its reservation number, not the internal id of the line; without the number the line id stays
+    expect(w.get('[data-testid=conflicts]').text()).toContain('Reservation RSV000005')
+    expect(w.get('[data-testid=conflicts]').text()).not.toContain('Reservation line 12')
+    expect(w.get('[data-testid=conflicts]').text()).toContain('Reservation line 13')
   })
 
   it('hides editing without room.manage', async () => {

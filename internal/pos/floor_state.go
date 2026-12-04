@@ -314,6 +314,8 @@ type ReportEvent struct {
 	By         string          `json:"by,omitempty"`
 	ApprovedBy string          `json:"approved_by,omitempty"`
 	Kind       string          `json:"kind,omitempty"`
+	// ProductName is, in the complimentary list, the product a 100% discount (DISCOUNT_100) gave away; a comp payment covers the bill and names none.
+	ProductName string `json:"product_name,omitempty"`
 }
 
 // ReportPerson is the figures of a cashier or a waiter.
@@ -417,7 +419,7 @@ func (s *Service) Report(ctx context.Context, propertyID, outletID int64, from, 
 		return OutletReport{}, err
 	}
 	for _, r := range comps {
-		out.Comps = append(out.Comps, ReportEvent{Date: r.BusinessDate, Bill: r.BillNumber, Amount: r.Amount, Reason: r.Remarks, By: r.ApprovedBy, Kind: r.Treatment})
+		out.Comps = append(out.Comps, ReportEvent{Date: r.BusinessDate, Bill: r.BillNumber, Amount: r.Amount, Reason: r.Remarks, By: r.ApprovedBy, Kind: r.Treatment, ProductName: r.ProductName})
 	}
 	cashiers, err := q.ReportCashiers(ctx, posdb.ReportCashiersParams{TenantID: p.TenantID, PropertyID: propertyID, OutletID: &outletID, FromDate: from, ToDate: to})
 	if err != nil {

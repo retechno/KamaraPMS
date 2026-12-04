@@ -67,7 +67,7 @@ const fieldError = (field: string) => error.value?.fieldMessage(field)
 /** Stays and reservations that block a type change or deactivation (from the ROOM_IN_USE problem). */
 const conflicts = computed(() => {
   const c = error.value?.context.conflicts
-  return Array.isArray(c) ? (c as { type: string; id: number; reference?: string; from: string; to: string }[]) : []
+  return Array.isArray(c) ? (c as { type: string; id: number; reference?: string; confirmation_number?: string; from: string; to: string }[]) : []
 })
 
 async function load(): Promise<void> {
@@ -163,7 +163,7 @@ watch(() => property.currentId, load, { immediate: true })
   <ErrorNotice v-if="error" :error="error" inline data-testid="form-error">
 <ul v-if="conflicts.length" class="m-0 mt-1.5 pl-5" data-testid="conflicts">
       <li v-for="c in conflicts" :key="`${c.type}-${c.id}`">
-        {{ c.type === 'STAY' ? t('rooms.stayConflict', { ref: c.reference ?? c.id }) : t('rooms.lineConflict', { id: c.id }) }}: {{ t('rooms.conflictRange', { from: $date(c.from), to: $date(c.to) }) }}
+        {{ c.type === 'STAY' ? t('rooms.stayConflict', { ref: c.reference ?? c.id }) : (c.confirmation_number ? t('rooms.reservationConflict', { number: c.confirmation_number }) : t('rooms.lineConflict', { id: c.id })) }}: {{ t('rooms.conflictRange', { from: $date(c.from), to: $date(c.to) }) }}
       </li>
     </ul>
 </ErrorNotice>

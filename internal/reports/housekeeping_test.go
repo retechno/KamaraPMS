@@ -2,7 +2,10 @@ package reports_test
 
 import (
 	"context"
+	"encoding/json"
+	"strings"
 	"testing"
+	"time"
 
 	"kamarapms/internal/housekeeping"
 	"kamarapms/internal/maintenance"
@@ -149,6 +152,18 @@ func TestHousekeepingDirtyRooms(t *testing.T) {
 	}
 	if rep.Rows[1].RoomNumber != "102" || rep.Rows[1].Occupancy != "RESERVED" || rep.Rows[1].Hours != 5 || rep.Rows[2].Occupancy != "VACANT" {
 		t.Fatalf("order and occupancy: %+v", rep.Rows)
+	}
+	// since_at is the same instant as the text since, sent as RFC 3339 in UTC, for the screen to show on the clock of the property
+	js, err := json.Marshal(rep.Rows[0])
+	must(t, err)
+	var row struct {
+		Since   string `json:"since"`
+		SinceAt string `json:"since_at"`
+	}
+	must(t, json.Unmarshal(js, &row))
+	at, err := time.Parse(time.RFC3339, row.SinceAt)
+	if err != nil || !strings.HasSuffix(row.SinceAt, "Z") || at.UTC().Format("2006-01-02 15:04")+" UTC" != row.Since {
+		t.Fatalf("since_at %q beside since %q: %v", row.SinceAt, row.Since, err)
 	}
 	old, err := f.Reports.HousekeepingDirty(f.admin, f.propID, 4)
 	if err != nil || len(old.Rows) != 2 || old.MinHours != 4 {

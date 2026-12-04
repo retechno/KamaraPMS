@@ -527,7 +527,7 @@ func (s *Service) roomConflicts(ctx context.Context, tenantID, propertyID, roomI
 		out = append(out, Conflict{Type: ConflictStay, ID: sg.StayID, Reference: sg.StayNumber, From: bd, To: to})
 	}
 	for _, l := range lines {
-		out = append(out, Conflict{Type: ConflictReservation, ID: l.ReservationRoomID, From: l.ArrivalDate, To: l.DepartureDate})
+		out = append(out, Conflict{Type: ConflictReservation, ID: l.ReservationRoomID, From: l.ArrivalDate, To: l.DepartureDate, ReservationID: l.ReservationID, ConfirmationNumber: l.ConfirmationNumber})
 	}
 	return out, nil
 }

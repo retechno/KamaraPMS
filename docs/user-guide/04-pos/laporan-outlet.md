@@ -21,7 +21,7 @@
    - **Bill terbuka dengan item terjual**;
    - **Per produk**;
    - **Laci dibuka tanpa penjualan**;
-   - **Void**, **Diskon**, dan **Komplimen**, masing-masing dengan alasan, pelaku, dan penyetujunya. **Diskon** menyebut item yang didiskon, misalnya `Es Teh Manis`. **Komplimen** menyebut caranya: **Pembayaran komplimen** atau **Diskon 100%**, sesuai pengaturan outlet.
+   - **Void**, **Diskon**, dan **Komplimen**, masing-masing dengan alasan, pelaku, dan penyetujunya. **Diskon** menyebut item yang didiskon, misalnya `Es Teh Manis`. **Komplimen** menyebut caranya: **Pembayaran komplimen** atau **Diskon 100%**, sesuai pengaturan outlet. Diskon 100% juga menyebut item yang digratiskan, misalnya `Diskon 100%: Nasi Goreng`; pembayaran komplimen menutup seluruh bill, jadi tidak menyebut item.
 
    ![Laporan outlet](../screenshots/pos-laporan-03.png)
 

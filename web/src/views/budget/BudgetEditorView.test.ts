@@ -242,6 +242,15 @@ describe('BudgetEditorView', () => {
     expect(free.find('[data-testid=delete]').exists()).toBe(true)
   })
 
+  // D2b #7 (_laporan 379): the budget says how many people besides the administrators can approve it (iam CountApprovers); none means only an administrator can, and Activate stays.
+  it('says that only an administrator can approve the activation when no one else holds budget.approve', async () => {
+    const { w } = await mountView(undefined, budget({ approvers: 0 }))
+    expect(w.find('[data-testid=activate]').exists()).toBe(true)
+    expect(w.get('[data-testid=activate-admin-only]').text()).toContain('only an administrator can approve the activation')
+    const { w: other } = await mountView(undefined, budget({ approvers: 2 }))
+    expect(other.find('[data-testid=activate-admin-only]').exists()).toBe(false)
+  })
+
   it('names a refused cell by its row and month, never by its path', async () => {
     const { w } = await mountView()
     PUT.mockRejectedValueOnce(new ApiError({ type: 't', title: 'Invalid', status: 422, code: 'VALIDATION_FAILED', detail: 'the grid is invalid', errors: [{ field: 'rows[1].amounts[8]', code: 'INVALID_AMOUNT', message: 'at most the decimals of the currency' }] } as never))

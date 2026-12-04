@@ -454,7 +454,11 @@ func (s *Service) planRunnable(ctx context.Context, p auth.Principal, propertyID
 	if _, err := s.resolveDepartment(ctx, p, propertyID, *plan.ExpenseAccountID, plan.DepartmentID, false, "expense_account_id"); err != nil {
 		var ae *apperr.Error
 		if errors.As(err, &ae) {
-			why = append(why, planCause{Code: "ACCOUNT_RULE", Message: ae.Message})
+			rule := ae.Code
+			if len(ae.Fields) > 0 {
+				rule = ae.Fields[0].Code
+			}
+			why = append(why, planCause{Code: "ACCOUNT_RULE", Rule: rule, Message: ae.Message})
 		} else {
 			return nil, err
 		}
@@ -468,7 +472,12 @@ func (s *Service) planRunnable(ctx context.Context, p auth.Principal, propertyID
 }
 
 // planCause is a reason the plan cannot run tonight: a code for the screens to translate, the item it is about, and the sentence.
-type planCause struct{ Code, Item, Message string }
+type planCause struct {
+	Code    string `json:"code"`           // NO_WAREHOUSE_OR_ACCOUNT, WAREHOUSE_INACTIVE, ACCOUNT_RULE, ITEM_INACTIVE
+	Item    string `json:"item,omitempty"` // the code of the item, for ITEM_INACTIVE
+	Rule    string `json:"rule,omitempty"` // for ACCOUNT_RULE, the code the account and department rule refused with (ACCOUNT_NOT_FOUND, WRONG_ACCOUNT_TYPE, DEPARTMENT_NOT_ALLOWED, DEPARTMENT_REQUIRED)
+	Message string `json:"message"`
+}
 
 // ---------------------------------------------------------------------------------------------- the preview
 
@@ -496,7 +505,7 @@ type AmenityPreview struct {
 	Held       *HeldDocument    `json:"held"`
 	HeldCount  *string          `json:"held_by_count"`
 	Invalid    []string         `json:"invalid"`
-	Causes     []planCause      `json:"-"`
+	Causes     []planCause      `json:"causes"` // each sentence of Invalid as a code, in the same order
 	Types      []AmenityRunType `json:"types"`
 	Lines      []AmenityRunLine `json:"lines"`
 }
@@ -515,7 +524,7 @@ func (s *Service) AmenityPreview(ctx context.Context, propertyID int64) (Amenity
 }
 
 func (s *Service) amenityPreview(ctx context.Context, p auth.Principal, propertyID int64, bd civil.Date) (AmenityPreview, error) {
-	out := AmenityPreview{Date: bd, Short: []AmenityShort{}, Invalid: []string{}, Types: []AmenityRunType{}, Lines: []AmenityRunLine{}, Value: decimal.Zero}
+	out := AmenityPreview{Date: bd, Short: []AmenityShort{}, Invalid: []string{}, Causes: []planCause{}, Types: []AmenityRunType{}, Lines: []AmenityRunLine{}, Value: decimal.Zero}
 	plan, err := s.planOf(ctx, p, propertyID, bd)
 	if err != nil || plan == nil || !plan.IsEnabled {
 		return out, err
@@ -528,7 +537,10 @@ func (s *Service) amenityPreview(ctx context.Context, p auth.Principal, property
 	if out.Causes, err = s.planRunnable(ctx, p, propertyID, plan, lines); err != nil {
 		return out, err
 	}
-	out.Invalid = []string{} // a list in the JSON, never null
+	out.Invalid = []string{} // lists in the JSON, never null
+	if out.Causes == nil {
+		out.Causes = []planCause{}
+	}
 	for _, c := range out.Causes {
 		out.Invalid = append(out.Invalid, c.Message)
 	}

@@ -652,14 +652,14 @@ ORDER BY 7, 1;
 -- Complimentary: the payments of the method COMP and the lines made complimentary by a 100% discount.
 -- name: ReportComps :many
 SELECT COALESCE(b.bill_number, '')::text AS bill_number, p.amount::numeric AS amount, COALESCE(p.remarks, '')::text AS remarks, COALESCE(au.full_name, '')::text AS approved_by,
-       p.business_date, 'PAYMENT_COMP'::text AS treatment
+       p.business_date, 'PAYMENT_COMP'::text AS treatment, ''::text AS product_name
 FROM payments p
 JOIN folios f ON f.property_id = p.property_id AND f.id = p.folio_id AND f.folio_type = 'OUTLET' AND f.outlet_id = @outlet_id
 LEFT JOIN pos_bills b ON b.property_id = f.property_id AND b.folio_id = f.id
 LEFT JOIN users au ON au.id = p.approved_by
 WHERE p.tenant_id = @tenant_id AND p.property_id = @property_id AND p.payment_method = 'COMP' AND p.status = 'POSTED' AND p.business_date BETWEEN @from_date AND @to_date
 UNION ALL
-SELECT COALESCE(b.bill_number, '')::text, (i.debit - i.credit)::numeric, COALESCE(l.discount_reason, '')::text, COALESCE(cu.full_name, '')::text, i.business_date, 'DISCOUNT_100'::text
+SELECT COALESCE(b.bill_number, '')::text, (i.debit - i.credit)::numeric, COALESCE(l.discount_reason, '')::text, COALESCE(cu.full_name, '')::text, i.business_date, 'DISCOUNT_100'::text, l.product_name::text
 FROM pos_bill_lines l
 JOIN pos_bills b ON b.property_id = l.property_id AND b.id = l.bill_id AND b.outlet_id = @outlet_id AND b.comp_treatment = 'DISCOUNT_100'
 JOIN folio_items i ON i.property_id = l.property_id AND i.id = l.folio_item_id

@@ -41,6 +41,9 @@ const rowId = (r: Pick<GridRow, 'code' | 'department_code'>): string => (r.depar
 interface StatCell { available: string; sold: string; adr: string }
 
 const budget = ref<Budget | null>(null)
+// How many people besides the tenant administrators hold budget.approve (GET one budget, internal/budget/service.go Get -> iam CountApprovers). Kept from the read, because a save answers
+// the budget without it. Zero: only an administrator can approve the activation, which the screen says; the server does not refuse the activation for it.
+const approvers = ref<number | null>(null)
 const stats = ref<StatCell[]>([])
 const statsSaved = ref('')
 const grid = ref<GridRow[]>([])
@@ -145,6 +148,7 @@ function applyStats(b: Budget): void {
 
 function apply(b: Budget): void {
   budget.value = b
+  if (b.approvers !== undefined) approvers.value = b.approvers
   applyGrid(b)
   applyStats(b)
   details.name = b.name
@@ -567,6 +571,7 @@ watch([() => pid.value, budgetId], () => {
             <Button type="button" :disabled="busy || invalidCells > 0 || !grid.length" data-testid="activate" @click="askApproval">{{ t('budget.activate') }}</Button>
           </div>
         </div>
+        <p v-if="editable && approvers === 0" class="mb-0 mt-2 text-right text-sm text-muted-foreground" data-testid="activate-admin-only">{{ t('budget.activateAdminOnly') }}</p>
       </CardContent>
     </Card>
 

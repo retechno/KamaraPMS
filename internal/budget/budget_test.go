@@ -306,12 +306,23 @@ func TestPermissionsAndIsolation(t *testing.T) {
 	_, err = f.Budget.VsActual(nobody, f.propID, budget.VsActualQuery{})
 	wantCode(t, err, "PERMISSION_DENIED")
 
-	// Activating needs an approver who holds budget.approve.
+	// Activating needs an approver who holds budget.approve. The budget says how many besides the tenant administrators hold it (approvers, the count of the screen of the rules): with none,
+	// only an administrator can approve, which the screen says; the activation is not refused for it.
+	approvers := func(want int64) {
+		t.Helper()
+		got, err := f.Budget.Get(f.manager, f.propID, b.ID)
+		must(t, err)
+		if got.Approvers == nil || *got.Approvers != want {
+			t.Fatalf("approvers: %v, want %d", got.Approvers, want)
+		}
+	}
 	f.save(t, b.ID, row(f.rooms, "100", 1))
 	_, clerkEmail := f.Account(t, f.tenantID, f.propID, auth.PermBudgetView)
+	approvers(0)
 	_, err = f.Budget.Activate(f.manager, f.propID, b.ID, budget.ActivateInput{Approval: &iam.ApprovalInput{Email: clerkEmail, Password: roomstest.Password}})
 	wantCode(t, err, "APPROVAL_NOT_PERMITTED")
 	_, boss := f.Account(t, f.tenantID, f.propID, auth.PermBudgetApprove)
+	approvers(1)
 	if _, err := f.Budget.Activate(f.manager, f.propID, b.ID, budget.ActivateInput{Approval: &iam.ApprovalInput{Email: boss, Password: roomstest.Password}}); err != nil {
 		t.Fatalf("an approver with budget.approve: %v", err)
 	}

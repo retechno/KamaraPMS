@@ -6,7 +6,7 @@ import { ref, watch } from 'vue'
 import { t, te } from '@/i18n'
 import { labelOf } from '@/i18n/labels'
 import { percentText } from '@/utils/banquetMoney'
-import { formatDate, formatMoney, formatNumber, formatPercent } from '@/utils/format'
+import { formatDate, formatDateTime, formatMoney, formatNumber, formatPercent } from '@/utils/format'
 import { statusText } from '@/utils/status'
 import { methodName } from './day/dayLabels'
 
@@ -232,8 +232,8 @@ export const reports: ReportDef[] = [
   {
     key: 'housekeeping-dirty-rooms', title: () => r('dirtyRooms'), input: 'hours', hint: () => r('dirtyRoomsHint'),
     table: (d: HousekeepingDirtyRoomsReport) => ({
-      columns: [r('room'), r('floor'), r('type'), r('status'), r('sinceUtc'), r('hours'), r('occupancy'), r('priority'), 'DND', r('block')], kinds: ['text', 'text', 'text', 'text', 'text', 'count', 'text', 'text', 'text', 'text'],
-      rows: d.rows.map((x) => [x.room_number, s(x.floor), x.room_type, statusText(x.status), x.since, s(x.hours), statusText(x.occupancy), named('maintenance.pr', x.priority), x.dnd ? r('yes') : '', labelOf('blockType', x.block)]),
+      columns: [r('room'), r('floor'), r('type'), r('status'), r('sinceLocal'), r('hours'), r('occupancy'), r('priority'), 'DND', r('block')], kinds: ['text', 'text', 'text', 'text', 'text', 'count', 'text', 'text', 'text', 'text'],
+      rows: d.rows.map((x) => [x.room_number, s(x.floor), x.room_type, statusText(x.status), x.since_at ? formatDateTime(x.since_at) : x.since, s(x.hours), statusText(x.occupancy), named('maintenance.pr', x.priority), x.dnd ? r('yes') : '', labelOf('blockType', x.block)]),
     }),
   },
   {

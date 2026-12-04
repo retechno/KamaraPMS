@@ -3,6 +3,7 @@ package reports
 import (
 	"context"
 	"sort"
+	"time"
 
 	"github.com/shopspring/decimal"
 
@@ -167,11 +168,13 @@ type DirtyRoom struct {
 	RoomType   string `json:"room_type"`
 	Status     string `json:"status"`
 	Since      string `json:"since"`
-	Hours      int    `json:"hours"`
-	Occupancy  string `json:"occupancy"`
-	Priority   string `json:"priority"`
-	DND        bool   `json:"dnd"`
-	Block      string `json:"block,omitempty"`
+	// SinceAt is the same instant as Since, as RFC 3339 in UTC: the screen shows it on the clock of the property. Since stays the text the CSV writes.
+	SinceAt   time.Time `json:"since_at"`
+	Hours     int       `json:"hours"`
+	Occupancy string    `json:"occupancy"`
+	Priority  string    `json:"priority"`
+	DND       bool      `json:"dnd"`
+	Block     string    `json:"block,omitempty"`
 }
 
 // DirtyRooms lists the rooms that are DIRTY or CLEANING, longest first.
@@ -213,7 +216,7 @@ func (s *Service) HousekeepingDirty(ctx context.Context, propertyID int64, minHo
 	out := DirtyRooms{MinHours: minHours, Rows: []DirtyRoom{}}
 	for _, r := range rows {
 		out.Rows = append(out.Rows, DirtyRoom{
-			RoomNumber: r.RoomNumber, Floor: deref(r.Floor), RoomType: r.RoomTypeCode, Status: r.Status, Since: r.Since.UTC().Format("2006-01-02 15:04") + " UTC",
+			RoomNumber: r.RoomNumber, Floor: deref(r.Floor), RoomType: r.RoomTypeCode, Status: r.Status, Since: r.Since.UTC().Format("2006-01-02 15:04") + " UTC", SinceAt: r.Since.UTC(),
 			Hours: int(r.Hours), Occupancy: r.Occupancy, Priority: r.Priority, DND: r.Dnd, Block: deref(r.BlockType),
 		})
 	}

@@ -43,13 +43,18 @@ const importResult = ref<{ dry_run: boolean; created: number; updated: number } 
 
 const typeLabel = (k: string): string => t(`accountingBooks.type_${k}` as 'accountingBooks.type_ASSET')
 const groupLabel = (k: string): string => t(`accountingBooks.g_${k}` as 'accountingBooks.g_CASH')
+/**
+ * Whether the server deletes the account: nothing refers to it (in_use: children, the system map, a charge code, tax or service charge, ACCOUNT_IN_USE) and it has no journal lines
+ * (has_entries, answered by the function that refuses the delete with ACCOUNT_HAS_ENTRIES, internal/accounting/accounts.go accountsWithLines).
+ */
+const deletable = (a: GlAccount): boolean => !a.in_use && !a.has_entries
 /** The actions of an account as a card of a phone shows them: edit is the main button, the others are in the "..." menu. */
 const cardActions = (r: TreeRow): RowAction[] =>
   can('accounting.manage')
     ? [
         { key: 'edit', label: t('common.edit'), primary: true, testId: `edit-${r.account.code}`, onSelect: () => startEdit(r.account) },
         ...(!r.account.is_postable ? [{ key: 'addUnder', label: t('accountingBooks.addUnder'), testId: `add-under-${r.account.code}`, onSelect: () => startNew(r.account) }] : []),
-        ...(!r.account.in_use ? [{ key: 'delete', label: t('common.delete'), destructive: true, testId: `delete-${r.account.code}`, onSelect: () => void remove(r.account) }] : []),
+        ...(deletable(r.account) ? [{ key: 'delete', label: t('common.delete'), destructive: true, testId: `delete-${r.account.code}`, onSelect: () => void remove(r.account) }] : []),
       ]
     : []
 
@@ -389,7 +394,7 @@ watch(() => pid.value, () => {
             <div class="flex justify-end gap-1.5">
               <Button v-if="!row.account.is_postable" type="button" variant="outline" size="sm" :data-testid="`add-under-${row.account.code}`" @click="startNew(row.account)">{{ t('accountingBooks.addUnder') }}</Button>
               <Button type="button" variant="outline" size="sm" :data-testid="`edit-${row.account.code}`" @click="startEdit(row.account)">{{ t('common.edit') }}</Button>
-              <Button v-if="!row.account.in_use" type="button" variant="outline" size="sm" :data-testid="`delete-${row.account.code}`" @click="remove(row.account)">{{ t('common.delete') }}</Button>
+              <Button v-if="deletable(row.account)" type="button" variant="outline" size="sm" :data-testid="`delete-${row.account.code}`" @click="remove(row.account)">{{ t('common.delete') }}</Button>
             </div>
           </template>
         </DataTable>

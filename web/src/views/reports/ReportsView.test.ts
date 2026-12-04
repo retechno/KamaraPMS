@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { setDisplayTimeZone } from '@/utils/format'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/api/problem'
 import { setLocale } from '@/i18n'
@@ -116,10 +117,12 @@ describe('ReportsView', () => {
   })
 
   it('asks for the hours for the rooms that are not clean yet', async () => {
+    setDisplayTimeZone('Asia/Makassar')
+    onTestFinished(() => setDisplayTimeZone(null))
     const w = mountView()
     await flushPromises()
     GET.mockResolvedValue({ data: { min_hours: 4, rows: [
-      { room_number: '101', floor: '1', room_type: 'DLX', status: 'DIRTY', since: '2026-09-30 01:00 UTC', hours: 30, occupancy: 'OCCUPIED', priority: 'HIGH', dnd: true, block: 'OOO' },
+      { room_number: '101', floor: '1', room_type: 'DLX', status: 'DIRTY', since: '2026-09-30 01:00 UTC', since_at: '2026-09-30T01:00:00Z', hours: 30, occupancy: 'OCCUPIED', priority: 'HIGH', dnd: true, block: 'OOO' },
     ] } })
     await w.get('select[name=report]').setValue('housekeeping-dirty-rooms')
     expect(w.find('input[name=from]').exists()).toBe(false)
@@ -132,6 +135,9 @@ describe('ReportsView', () => {
     // the status, the occupancy, the priority and the block in words, not their codes
     for (const words of ['Dirty', 'Occupied', 'High', 'yes', 'Out of order']) expect(text).toContain(words)
     for (const code of ['DIRTY', 'OCCUPIED', 'HIGH', 'OOO']) expect(text).not.toContain(code)
+    // D2b #8 (_laporan 359): since_at (RFC 3339, UTC) on the clock of the property (Asia/Makassar, UTC+8), never the UTC text
+    expect(text).toContain('30 Sep 2026 09:00')
+    expect(text).not.toContain('UTC')
   })
 
   it('shows the maintenance summary with its backlog', async () => {

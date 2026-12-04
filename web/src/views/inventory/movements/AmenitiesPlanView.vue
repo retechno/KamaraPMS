@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { departmentLabel, loadDepartments } from '@/composables/useDepartments'
-import { t } from '@/i18n'
+import { i18n, t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/property'
 import { formatDate, formatMoney } from '@/utils/format'
@@ -39,6 +39,20 @@ const canManage = computed(() => can('inventory.manage'))
 
 const plan = ref<InventoryAmenityPlan | null>(null)
 const preview = ref<InventoryAmenityPreview | null>(null)
+/**
+ * Why the plan cannot run tonight, in the language of the page: each cause comes with its code beside its sentence (causes and invalid, internal/inventory/amenities.go planRunnable), and an
+ * account rule names the code it was refused with. A code the page has no text for keeps the sentence of the server.
+ */
+const causeTexts = computed((): string[] => {
+  const pv = preview.value
+  if (!pv?.causes?.length) return pv?.invalid ?? []
+  return pv.causes.map((c) => {
+    for (const key of [c.rule ? `inventory.amenities.cause_${c.code}_${c.rule}` : '', `inventory.amenities.cause_${c.code}`]) {
+      if (key && i18n.global.te(key)) return t(key as never, { item: c.item ?? '' } as never)
+    }
+    return c.message
+  })
+})
 const runs = ref<InventoryAmenityRunBrief[]>([])
 const warehouses = ref<InventoryWarehouse[]>([])
 const departments = ref<Department[]>([])
@@ -220,7 +234,7 @@ const base = computed(() => costOf(roomTypes.value[0]?.id ?? 0))
         <h2 class="m-0 text-sm font-semibold">{{ t('inventory.amenities.tonight') }}</h2>
         <template v-if="preview && preview.enabled">
           <p class="muted mt-1 text-sm">{{ t('inventory.amenities.tonightText', { rooms: preview.rooms, guests: preview.guests, value: formatMoney(preview.value) }) }}</p>
-          <p v-if="preview.invalid.length" class="alert warning mt-2 text-sm" data-testid="preview-invalid">{{ t('inventory.amenities.invalidLead') }}<span class="mt-1 block text-xs">{{ preview.invalid[0] }}</span></p>
+          <p v-if="preview.invalid.length" class="alert warning mt-2 text-sm" data-testid="preview-invalid">{{ t('inventory.amenities.invalidLead') }}<span v-for="(c, i) in causeTexts" :key="i" class="mt-1 block text-xs">{{ c }}</span></p>
           <p v-if="preview.held_by_count" class="alert warning mt-2 text-sm" data-testid="preview-held">{{ t('inventory.amenities.heldByCount', { number: preview.held_by_count }) }}</p>
           <ul v-if="preview.short.length" class="m-0 mt-2 list-none p-0 text-sm" data-testid="preview-short">
             <li v-for="s in preview.short" :key="s.item_id" class="text-muted-foreground">{{ t('inventory.amenities.shortLine', { item: s.item_name, need: formatQty(s.need), have: formatQty(s.on_hand), unit: s.stock_unit_code }) }}</li>

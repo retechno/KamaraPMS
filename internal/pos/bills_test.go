@@ -567,6 +567,24 @@ func TestAComplimentaryBillInBothTreatments(t *testing.T) {
 					t.Fatalf("a 100%% discount leaves nothing: %v", net)
 				}
 			}
+			// the complimentary list of the outlet report: a 100% discount is a line of the bill and names its product; a comp payment covers the bill and names none
+			reporter := b.User(t, b.tenantID, b.propID, auth.PermPOSReport)
+			r, err := b.svc.Report(reporter, b.propID, b.resto.ID, roomstest.BD, roomstest.BD)
+			must(t, err)
+			js, err := json.Marshal(r.Comps)
+			must(t, err)
+			var comps []struct {
+				Kind        string `json:"kind"`
+				ProductName string `json:"product_name"`
+			}
+			must(t, json.Unmarshal(js, &comps))
+			want := "Nasi goreng"
+			if treatment == "PAYMENT_COMP" {
+				want = ""
+			}
+			if len(comps) != 1 || comps[0].Kind != treatment || comps[0].ProductName != want {
+				t.Fatalf("the comps of the report: %s", js)
+			}
 		})
 	}
 }

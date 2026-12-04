@@ -69,7 +69,7 @@
 
 > ⚠️ Penting: riwayat status PKP hanya bertambah ke depan. Perubahan yang sudah disimpan tidak bisa diubah atau dihapus. Tambahkan perubahan baru dengan tanggal yang lebih baru.
 
-- **Bulan baru bisa dilaporkan** setelah bulan itu berakhir, setiap hari bisnisnya ditutup dengan jurnalnya, pajak di folio sama dengan buku besar, dan bulan sebelumnya sudah dilaporkan. Alasan yang menghalangi tampil dalam bahasa Inggris, misalnya `The month is not over yet.` (bulan belum berakhir).
+- **Bulan baru bisa dilaporkan** setelah bulan itu berakhir, setiap hari bisnisnya ditutup dengan jurnalnya, pajak di folio sama dengan buku besar, dan bulan sebelumnya sudah dilaporkan. Alasan yang menghalangi tampil di lembar kerja, misalnya "Bulan ini belum berakhir." atau "Baru 3 dari 31 hari bisnis yang ditutup dengan jurnalnya.".
 - **Membatalkan SPT** hanya bisa kalau belum ada pembayaran dan tidak ada SPT bulan yang lebih baru: klik **Batalkan SPT…**, isi **Alasan**, lalu **Lanjutkan** ke persetujuan. Pada SPT yang bukan terakhir, tombol itu tidak tampil; yang tampil "Hanya SPT terakhir yang dilaporkan untuk pajak ini yang bisa dibatalkan: batalkan dulu SPT bulan sesudahnya.".
 - **Kredit PPN masukan awal** di **Profil pajak** hanya bisa diisi atau di-void selama belum ada SPT pajak itu yang dilaporkan. Setelah itu tombolnya hilang, dan tampil "Kredit awal sudah tetap: SPT pajak ini sudah dilaporkan.".
 - **Faktur pajak yang salah** di-void (**Void…**, dengan persetujuan), lalu klik **Terbitkan faktur pengganti**.

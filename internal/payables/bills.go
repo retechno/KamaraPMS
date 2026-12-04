@@ -93,7 +93,32 @@ func (s *Service) loadBill(ctx context.Context, tenantID, propertyID, id int64) 
 		b.Lines = append(b.Lines, BillLine{LineNo: l.LineNo, AccountID: l.AccountID, AccountCode: l.AccountCode, AccountName: l.AccountName, Description: deref(l.Description), Amount: l.Amount, VATAmount: l.VatAmount, VATTreatment: deref(l.VatTreatment),
 			DepartmentID: l.DepartmentID, DepartmentCode: deref(l.DepartmentCode), DepartmentName: deref(l.DepartmentName)})
 	}
+	stock, asset, err := s.voidGuarded(ctx, tenantID, propertyID, id)
+	if err != nil {
+		return Bill{}, err
+	}
+	b.StockMatched, b.AssetLine = &stock, &asset
 	return b, nil
+}
+
+// voidGuarded asks the guards of voidBill, the very functions it calls, whether they refuse to void the bill: the inventory (VoidGuard.CheckVoid, 409 BILL_HAS_STOCK_MATCH) and the fixed assets
+// (AssetGuard.CheckBillLine with line 0, 409 BILL_LINE_IS_ASSET). Without a guard nothing is refused, as in voidBill. Another error of a guard is returned.
+func (s *Service) voidGuarded(ctx context.Context, tenantID, propertyID, id int64) (stock, asset bool, err error) {
+	if s.guard != nil {
+		if err := s.guard.CheckVoid(ctx, tenantID, propertyID, id); apperr.IsCode(err, "BILL_HAS_STOCK_MATCH") {
+			stock = true
+		} else if err != nil {
+			return false, false, err
+		}
+	}
+	if s.assets != nil {
+		if err := s.assets.CheckBillLine(ctx, tenantID, propertyID, id, 0); apperr.IsCode(err, "BILL_LINE_IS_ASSET") {
+			asset = true
+		} else if err != nil {
+			return false, false, err
+		}
+	}
+	return stock, asset, nil
 }
 
 func validateBill(in BillInput, decimals int32) (decimal.Decimal, []apperr.FieldError) {

@@ -3,6 +3,7 @@ package iam
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -160,7 +161,7 @@ func (r *Rules) List(ctx context.Context, propertyID int64, decimals int32) ([]A
 		}
 		n, seen := count[ki.Permission]
 		if !seen {
-			n, err = q.CountApproversWith(ctx, iamdb.CountApproversWithParams{TenantID: p.TenantID, PropertyID: propertyID, PermissionCode: string(ki.Permission)})
+			n, err = r.svc.countApproversWith(ctx, p.TenantID, propertyID, ki.Permission)
 			if err != nil {
 				return nil, err
 			}
@@ -346,4 +347,19 @@ func (r *Rules) RegisterRules(mux *http.ServeMux, propertyID func(*http.Request)
 		}
 		return httpx.WriteJSON(w, http.StatusOK, map[string]any{"data": out})
 	}))
+}
+
+// countApproversWith is the number of active users, other than the tenant administrators, who hold the permission at the property: the warning of the screen of the rules (List) and the
+// hint of a screen that asks for an approval (CountApprovers) read it from here.
+func (s *Service) countApproversWith(ctx context.Context, tenantID, propertyID int64, perm auth.Permission) (int64, error) {
+	return s.q(ctx).CountApproversWith(ctx, iamdb.CountApproversWithParams{TenantID: tenantID, PropertyID: propertyID, PermissionCode: string(perm)})
+}
+
+// CountApprovers is countApproversWith for the permission of a kind of approval: zero means that only a tenant administrator can approve it (Verify accepts an administrator for every kind).
+func (s *Service) CountApprovers(ctx context.Context, tenantID, propertyID int64, kind ApprovalKind) (int64, error) {
+	info, ok := KindOf(kind)
+	if !ok {
+		return 0, fmt.Errorf("iam: %q is not a kind of approval", kind)
+	}
+	return s.countApproversWith(ctx, tenantID, propertyID, info.Permission)
 }

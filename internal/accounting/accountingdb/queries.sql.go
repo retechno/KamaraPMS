@@ -103,6 +103,39 @@ func (q *Queries) AccountJournalNet(ctx context.Context, arg AccountJournalNetPa
 	return net, err
 }
 
+const accountsWithLines = `-- name: AccountsWithLines :many
+SELECT a.id::bigint AS id FROM unnest($1::bigint[]) AS a(id)
+WHERE EXISTS (SELECT 1 FROM gl_journal_lines l WHERE l.tenant_id = $2 AND l.property_id = $3 AND l.account_id = a.id)
+`
+
+type AccountsWithLinesParams struct {
+	Ids        []int64
+	TenantID   int64
+	PropertyID int64
+}
+
+// The accounts among @ids that have at least one journal line (the index gl_journal_lines_account_idx answers each): Service.accountsWithLines, with which an account with lines is
+// refused as a header or a delete (ACCOUNT_HAS_ENTRIES) and with which the chart answers has_entries.
+func (q *Queries) AccountsWithLines(ctx context.Context, arg AccountsWithLinesParams) ([]int64, error) {
+	rows, err := q.db.Query(ctx, accountsWithLines, arg.Ids, arg.TenantID, arg.PropertyID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []int64{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const ancestorIDs = `-- name: AncestorIDs :many
 WITH RECURSIVE up AS (
     SELECT g.id, g.parent_id, 1 AS depth FROM gl_accounts g WHERE g.property_id = $1 AND g.id = $2

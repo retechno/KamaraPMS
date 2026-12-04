@@ -52,7 +52,7 @@ Tabel laporan tampil di layar, dan bisa diunduh sebagai CSV. Kalau tidak ada dat
 - **Okupansi dan statistik hanya menghitung hari yang sudah ditutup** oleh audit malam. Hari ini baru muncul setelah audit malam malam ini.
 - **ADR** adalah pendapatan kamar dibagi malam berbayar yang terjual. **Kamar komplimen** dihitung terisi tetapi tidak terjual. **Kamar pemakaian hotel** tidak dihitung terisi dan tidak tersedia.
 - **Kamar gratis** dinilai dengan tarif paket tarif acuan properti. Kalau properti belum punya paket tarif acuan, malamnya dihitung tetapi bernilai nol. Paket tarif acuan diatur administrator.
-- **Kolom Sejak (UTC)** di **Kamar yang belum bersih** memakai jam UTC, bukan jam hotel (misalnya WITA = UTC + 8 jam).
+- **Kolom Sejak** di **Kamar yang belum bersih** memakai jam hotel. File CSV-nya tetap menulis jam UTC, misalnya `2026-09-30 01:00 UTC` (jam hotel WITA = UTC + 8 jam).
 - **Tidak ada laporan perkiraan (forecast)** di halaman ini. Untuk melihat kamar yang terisi beberapa hari ke depan, pakai kartu **14 malam ke depan** di [Kinerja dan dasbor](kinerja-dan-dasbor.md) atau [Bagan kamar dan ketersediaan](../01-front-desk/bagan-kamar-dan-ketersediaan.md).
 - **Rentang lebih dari 366 hari**, atau **Sampai** sebelum **Dari**, tidak dijalankan. Di bawah **Sampai** tertulis "Satu laporan paling panjang 366 hari." atau "Sampai harus sama dengan atau sesudah Dari.". Ubah tanggalnya, lalu klik **Jalankan** lagi.
 - Kalau Anda melihat "Peran Anda di properti ini tidak diizinkan melihat laporan (izin "Melihat dan mengekspor laporan").", minta administrator menambahkan izin **Melihat dan mengekspor laporan** pada peran Anda. Lihat [Peran](../13-pengaturan/peran.md).

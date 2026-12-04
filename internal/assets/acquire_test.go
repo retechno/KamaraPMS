@@ -360,6 +360,7 @@ func TestVoidBillAndCreditNoteAreRefusedUnderAnAsset(t *testing.T) {
 		t.Fatalf("%+v", line)
 	}
 	res := f.makeAsset(t, line.LineID, 1, nil)
+	f.wantAssetLine(t, b.ID, true) // the flag of the bill is the guard that refuses the void
 	_, err := f.Payables.VoidBill(f.admin, f.propID, b.ID, payables.VoidInput{Reason: "wrong", Approval: f.approval()})
 	wantCode(t, err, "BILL_LINE_IS_ASSET")
 	// the credit note on the asset line is refused, on the delivery line (no asset) it is accepted
@@ -376,15 +377,31 @@ func TestVoidBillAndCreditNoteAreRefusedUnderAnAsset(t *testing.T) {
 	wantCode(t, err, "BILL_HAS_CREDIT_NOTES")
 }
 
+// wantAssetLine reads the bill as the screen does (GET one bill) and checks asset_line: it is the guard of VoidBill (CheckBillLine with line 0), so it says whether the void is refused with
+// BILL_LINE_IS_ASSET.
+func (f *fx) wantAssetLine(t *testing.T, billID int64, want bool) {
+	t.Helper()
+	b, err := f.Payables.GetBill(f.admin, f.propID, billID)
+	must(t, err)
+	if b.AssetLine == nil || *b.AssetLine != want {
+		t.Fatalf("asset_line of bill %d: %v, want %v", billID, b.AssetLine, want)
+	}
+}
+
 func TestVoidBillAfterTheAssetIsCancelled(t *testing.T) {
 	f := newFx(t)
 	f.startRegister(t, "2026-09-01", "0")
 	sup := f.supplier(t, "FURN")
 	b := f.bill(t, sup, "INV-5", payables.BillLineInput{AccountID: f.accounts["1530"], Description: "Sofa", Amount: dec("8000000")})
 	line := f.lineOf(t, b.Number, "1530")
+	f.wantAssetLine(t, b.ID, false) // no asset yet: the guard lets the void go
 	res := f.makeAsset(t, line.LineID, 1, nil)
-	_, err := f.svc.CancelAsset(f.admin, f.propID, res.Assets[0].ID, assets.CancelInput{Reason: "wrong"})
+	f.wantAssetLine(t, b.ID, true)
+	_, err := f.Payables.VoidBill(f.admin, f.propID, b.ID, payables.VoidInput{Reason: "wrong", Approval: f.approval()})
+	wantCode(t, err, "BILL_LINE_IS_ASSET")
+	_, err = f.svc.CancelAsset(f.admin, f.propID, res.Assets[0].ID, assets.CancelInput{Reason: "wrong"})
 	must(t, err)
+	f.wantAssetLine(t, b.ID, false) // the asset is cancelled: the void goes
 	_, err = f.Payables.VoidBill(f.admin, f.propID, b.ID, payables.VoidInput{Reason: "wrong", Approval: f.approval()})
 	must(t, err)
 	if w := f.waiting(t, assets.WaitingFilter{}); len(w.Data) != 0 {
