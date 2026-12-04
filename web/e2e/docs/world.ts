@@ -17,7 +17,7 @@ import { ROLES, type SeedState, type UserKey } from '../support/state'
  *    today); one of them paid on account, without saying which invoice (the receipt waits to be allocated). The hotel becomes PKP; six guests
  *    check in, two pay by card (the acquirer settles them today), one buys souvenirs with VAT and has room service charged to the room.
  *    The night audit closes yesterday, so the business date is today.
- *  - Today: the souvenir guest checks out (a closed folio for the tax invoice, and a POS charge whose room has left), the receptionist Rina has
+ *  - Today: the souvenir guest checks out (a closed folio for the tax invoice, and a POS charge whose room has left), the receptionist Yuni has
  *    a shift open on drawer FO2 (another cashier's shift; it also holds the night audit), the arrivals of today wait at the desk, one booking
  *    arriving today is still a draft (a warning of the night audit), and a platform operator and a second tenant exist for the console.
  */
@@ -72,7 +72,7 @@ const MANAGER_PERMISSIONS = [
  * The docs world renames them (the first names stay: the pages of the guide name some of them). The e-mail addresses of setup stay, the logins use them.
  */
 export const STAFF: Record<UserKey, { fullName: string; role?: string; description?: string }> = {
-  admin: { fullName: 'Wayan Sudarsana' },
+  admin: { fullName: 'Dian Paramitha' },
   frontdesk: { fullName: 'Rina Marlina', role: 'Resepsionis', description: 'Reservasi, check-in, check-out, dan kas front office' },
   supervisor: { fullName: 'Sari Wulandari', role: 'Supervisor front office', description: 'Koreksi folio, persetujuan, dan shift kasir semua kasir' },
   cashier: { fullName: 'Kevin Saputra', role: 'Kasir front office', description: 'Pembayaran dan shift kasir' },
@@ -275,10 +275,11 @@ export async function buildWorld(api: ApiClient, seed: SeedState): Promise<DocsW
   const hendra = await book('hendra', { arrival: addDays(today, 7), nights: 3, typeCode: 'SUP', confirm: false })
   const yusuf = await book('yusuf', { arrival: addDays(today, 5), nights: 2, typeCode: 'STD' })
 
-  // the receptionist opened drawer FO2 and went home without closing it
-  const rina = await ApiClient.login(seed.users.frontdesk.email, seed.users.frontdesk.password)
-  const shift = await rina.post<{ id: number; shift_number?: string; number?: string; drawer: string }>(`${P}/cashier/shifts`, { drawer: 'FO2', opening_float: '500000' })
-  const otherShift = { id: shift.id, number: shift.shift_number ?? shift.number ?? '', drawer: 'FO2', cashier: STAFF.frontdesk.fullName }
+  // the receptionist of the morning opened drawer FO2 and went home without closing it
+  await ensureReceptionist(api, seed)
+  const yuni = await ApiClient.login(RECEPTIONIST.email, USER_PASSWORD)
+  const shift = await yuni.post<{ id: number; shift_number?: string; number?: string; drawer: string }>(`${P}/cashier/shifts`, { drawer: 'FO2', opening_float: '500000' })
+  const otherShift = { id: shift.id, number: shift.shift_number ?? shift.number ?? '', drawer: 'FO2', cashier: RECEPTIONIST.fullName }
 
   const register = await api.get<{ register_from?: string | null }>(`${P}/assets/depreciation`)
   if (!register.register_from) throw new Error('pms-seed assets did not start the fixed asset register')
@@ -302,6 +303,18 @@ async function ensureManager(api: ApiClient, seed: SeedState): Promise<void> {
   if (!users.some((u) => u.email.toLowerCase() === MANAGER.email)) {
     await api.post('/users', { email: MANAGER.email, full_name: MANAGER.fullName, password: USER_PASSWORD, grants: [{ property_id: seed.propertyId, role_id: role.id }] })
   }
+}
+
+/** A second receptionist (the role of Rina): her shift is the one another cashier left open. */
+const RECEPTIONIST = { email: 'yuni.astuti@hotelkamara.example', fullName: 'Yuni Astuti' }
+
+async function ensureReceptionist(api: ApiClient, seed: SeedState): Promise<void> {
+  const users = await api.all<{ email: string }>('/users')
+  if (users.some((u) => u.email.toLowerCase() === RECEPTIONIST.email)) return
+  const roles = (await api.get<{ data: { id: number; name: string }[] }>('/roles')).data
+  const role = roles.find((r) => r.name === STAFF.frontdesk.role) ?? roles.find((r) => r.name === ROLES.frontdesk.name)
+  if (!role) throw new Error('the role of the receptionist is missing')
+  await api.post('/users', { email: RECEPTIONIST.email, full_name: RECEPTIONIST.fullName, password: USER_PASSWORD, grants: [{ property_id: seed.propertyId, role_id: role.id }] })
 }
 
 /** The users and roles of setup under the names of the hotel's staff (STAFF). */
