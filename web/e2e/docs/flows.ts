@@ -1,11 +1,12 @@
+import { createHmac, randomUUID } from 'node:crypto'
 import { expect, type Locator, type Page } from 'playwright/test'
 import { addDays, type Factories } from '../support/factories'
 import { TENANT, USER_PASSWORD } from '../support/env'
 import { tx } from '../support/i18n'
-import { ROLES, type SeedState, type UserKey } from '../support/state'
+import { type SeedState, type UserKey } from '../support/state'
 import { chooseRoomType, pickCombo, pickFirstReadyRoom, setDate } from '../support/ui'
-import { shot, shotAround, shotPage } from './shot'
-import { MANAGER, type DocsWorld } from './world'
+import { inWindow, shot, shotAround, shotPage } from './shot'
+import { MANAGER, readWorld, STAFF, type DocsWorld } from './world'
 
 /**
  * The flows of the user guide: one function per page of docs/user-guide, its steps marked `// STEP n:` with the numbers of the page's
@@ -20,6 +21,19 @@ async function choose(scope: Locator, name: string, value: string): Promise<void
   const tag = await field.evaluate((e) => e.tagName.toLowerCase())
   if (tag === 'select') await field.selectOption(value)
   else await scope.locator(`[name="${name}"][value="${value}"]`).check()
+}
+
+/** The same day n months later (or earlier), clamped to the end of a shorter month: 2026-01-31 + 1 → 2026-02-28. */
+function addMonths(iso: string, n: number): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number]
+  const first = new Date(Date.UTC(y, m - 1 + n, 1))
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate()
+  return `${first.toISOString().slice(0, 8)}${String(Math.min(d, last)).padStart(2, '0')}`
+}
+
+/** The Indonesian name of the month of a date (the month of the world in the texts the flows type). */
+function monthName(iso: string): string {
+  return ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Number(iso.slice(5, 7)) - 1]!
 }
 
 // =====================================================================================================================
@@ -557,7 +571,7 @@ export async function flowDaftarPembersihan(page: Page, loginAs: LoginAs): Promi
   await floors.getByTestId('floor-2').click()
   // STEP 4: given to the housekeeper
   const form = page.getByTestId('assign-form')
-  await pickCombo(form, 'assign_to', ROLES.housekeeping.fullName)
+  await pickCombo(form, 'assign_to', STAFF.housekeeping.fullName)
   await shotAround([floors, form], 'housekeeping-daftar-04')
   await form.getByTestId('assign').click()
   await expect(page.getByTestId('notice')).toBeVisible()
@@ -620,7 +634,7 @@ export async function flowPerawatan(page: Page, loginAs: LoginAs, w: DocsWorld):
   await row.locator('[data-testid^="select-"]').click()
   const detail = page.getByTestId('detail')
   // STEP 5: Ditugaskan ke → Simpan penugasan
-  await pickCombo(detail, 'assign_to', ROLES.housekeeping.fullName)
+  await pickCombo(detail, 'assign_to', STAFF.housekeeping.fullName)
   await detail.getByTestId('assign').click()
   await expect(page.getByTestId('notice')).toBeVisible()
   // STEP 6: Mulai dikerjakan
@@ -701,6 +715,19 @@ async function approveOwn(page: Page): Promise<void> {
   const dialog = page.getByTestId('approval-dialog')
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('input[name=approval_email]')).toHaveCount(0)
+  await dialog.getByTestId('approval-submit').click()
+  await expect(dialog).toHaveCount(0)
+}
+
+/** The approval dialog, whichever it asks: the credentials of an approver, or (when the user may approve her own) only Setujui. */
+async function approveAs(page: Page, email: string, password: string): Promise<void> {
+  const dialog = page.getByTestId('approval-dialog')
+  await expect(dialog).toBeVisible()
+  const who = dialog.locator('input[name=approval_email]')
+  if (await who.count()) {
+    await who.fill(email)
+    await dialog.locator('input[name=approval_password]').fill(password)
+  }
   await dialog.getByTestId('approval-submit').click()
   await expect(dialog).toHaveCount(0)
 }
@@ -900,7 +927,6 @@ export async function flowShiftKasir(page: Page, loginAs: LoginAs, w: DocsWorld,
   const open = page.getByTestId('open-form')
   await open.locator('input[name=drawer]').fill('FO1')
   await open.locator('input[name=opening_float]').fill('1000000')
-  await shot(open, 'kasir-shift-02')
   // STEP 3: Buka shift
   await open.getByTestId('open-shift').click()
   await expect(page.getByTestId('current-shift')).toBeVisible()
@@ -926,6 +952,19 @@ export async function flowShiftKasir(page: Page, loginAs: LoginAs, w: DocsWorld,
   // STEP 10: the shift is closed, with its Z report
   await expect(page.getByTestId('closed-card')).toBeVisible()
   await shotAround([page.getByTestId('notice'), page.getByTestId('closed-card')], 'kasir-shift-10')
+
+  // Menutup shift kasir lain, STEP 1-2: the supervisor Sari closes the shift the receptionist left open on drawer FO2
+  await loginAs('supervisor', '/cashier/shifts')
+  const other = w.otherShift
+  await page.getByTestId('shift-list').getByTestId(`close-${other.number}`).click()
+  const form = page.getByTestId('close-form')
+  await expect(form.getByTestId('close-expected')).toBeVisible()
+  const due = Number((await form.getByTestId('close-expected').innerText()).replace(/[^\d]/g, ''))
+  await form.locator('input[name=counted_cash]').fill(String(due))
+  await shot(form, 'kasir-shift-lain-02')
+  // STEP 3: Tutup shift (the count is right: no approval)
+  await form.getByTestId('confirm-close').click()
+  await expect(page.getByTestId('notice')).toBeVisible()
 }
 
 /** 03-kasir-dan-pembayaran/posting-biaya-kamar.md */
@@ -1151,13 +1190,18 @@ export async function flowKembalikanBebanKamar(page: Page, loginAs: LoginAs, w: 
   // STEP 4: the approval; the charge is gone and the bill is to pay again
   await approve(page, admin.email, admin.password)
   await expect(page.getByTestId('room-charges')).toHaveCount(0)
-  await shot(page.getByTestId('bill-panel'), 'pos-kembalikan-04')
   // STEP 5: paid another way (by card)
   await page.getByTestId('pay').click()
   await onlyMethod(pay, 'CARD')
   await pay.getByTestId('exact-CARD').click()
   await pay.getByTestId('pay-submit').click()
   await expect(page.getByTestId('bill-closed')).toBeVisible()
+
+  // Setelah tamu check-out, STEP 1: the room service of Yoga Aditya, charged to his room the night before he left
+  await page.goto(`/pos/bills/${w.departed.posBillId}`)
+  const done = page.getByTestId('room-charges')
+  await expect(done.locator('[data-testid^="return-closed-"]')).toBeVisible()
+  await shot(page.getByTestId('bill-panel'), 'pos-kembalikan-checkout-01')
 }
 
 /** 04-pos/void-diskon-komplimen.md */
@@ -1605,13 +1649,13 @@ export async function flowTransferPiutang(page: Page, loginAs: LoginAs, data: Fa
 }
 
 /** 06-corporate-group-city-ledger/invoice-dan-penerimaan.md */
-export async function flowInvoice(page: Page, loginAs: LoginAs, data: Factories): Promise<void> {
+export async function flowInvoice(page: Page, loginAs: LoginAs, data: Factories, w: DocsWorld): Promise<void> {
   const company = await clCompany(data)
   // STEP 1-4: Tagihan → Piutang perusahaan → the company, Invoice baru
   await loginAs('admin', `/city-ledger/${company.id}`)
   const b = page.getByTestId('invoice-builder')
   await b.getByTestId('pick-all').check()
-  await b.locator('input[name=invoice_notes]').fill('PO-SWB-0457, rapat kerja November')
+  await b.locator('input[name=invoice_notes]').fill(`PO-SWB-0457, rapat kerja ${monthName(readWorld().businessDate)}`)
   await shot(b, 'piutang-invoice-03')
   // STEP 5: Buat invoice
   await b.getByTestId('create-invoice').click()
@@ -1622,11 +1666,9 @@ export async function flowInvoice(page: Page, loginAs: LoginAs, data: Factories)
   const pf = page.getByTestId('pay-form')
   await pf.locator('input[name=pay_amount]').fill('300000')
   await pf.locator('select[name=pay_method]').selectOption('BANK_TRANSFER')
-  await pf.locator('input[name=pay_reference]').fill('TRF-SWB-1124')
-  await shot(pf, 'piutang-invoice-07')
+  await pf.locator('input[name=pay_reference]').fill(`TRF-SWB-${w.businessDate.slice(5, 7)}${w.businessDate.slice(8, 10)}`)
   await pf.getByTestId('pay-submit').click()
   await expect(page.getByTestId('notice')).toContainText(inv)
-  await shot(page.getByTestId('invoices'), 'piutang-invoice-09')
   // Catat pembayaran dari perusahaan: the open invoices, and what the payment pays of each from the oldest (KD-04). Not recorded:
   // the pictures of the next chapters keep their balances.
   const rf = page.getByTestId('receipt-form')
@@ -1635,6 +1677,31 @@ export async function flowInvoice(page: Page, loginAs: LoginAs, data: Factories)
   await expect(rf.getByTestId('allocations')).toContainText(inv)
   await shot(rf, 'piutang-penerimaan-03')
   await rf.locator('input[name=amount]').fill('')
+
+  // STEP 15-18: PT Tirta Mas Konsultan paid both its invoices with one transfer, recorded yesterday without saying which: Alokasikan
+  const tmk = w.prepaid
+  await page.goto(`/city-ledger/${tmk.id}`)
+  await page.getByTestId(`allocate-${tmk.receipt}`).click()
+  const af = page.getByTestId('allocate-form')
+  await expect(af).toContainText(tmk.invoices[0]!)
+  await af.getByTestId('allocate-submit').click()
+  await expect(page.getByTestId('notice')).toBeVisible()
+  // STEP 19-21: the second invoice was allocated by mistake: Lepas, the reason, the approval
+  const allocs = page.getByTestId(`allocs-${tmk.receipt}`)
+  const wrong = allocs.locator('li').filter({ hasText: tmk.invoices[1]! }).locator('[data-testid^="release-"]')
+  await wrong.click()
+  const vf = page.getByTestId('void-form')
+  await vf.locator('input[name=void_reason]').fill(`Transfer ini hanya untuk ${tmk.invoices[0]}, ${tmk.invoices[1]} dibayar terpisah`)
+  await vf.getByTestId('void-continue').click()
+  await approveAs(page, MANAGER.email, USER_PASSWORD)
+  await expect(allocs.locator('.line-through')).toHaveCount(1)
+  // the receipt has an amount left again: Alokasikan opens its card below the statement (the picture shows both)
+  await page.getByTestId(`allocate-${tmk.receipt}`).click()
+  await expect(page.getByTestId('allocate-form')).toBeVisible()
+  await inWindow(page, { height: 1500 }, async () => {
+    await page.getByTestId('statement').scrollIntoViewIfNeeded()
+    await shotAround([page.getByTestId('statement'), page.getByTestId('allocate-form')], 'piutang-alokasi-21')
+  })
 }
 
 /** 06-corporate-group-city-ledger/nota-kredit-dan-penghapusan-piutang.md */
@@ -1659,9 +1726,8 @@ export async function flowNotaKredit(page: Page, loginAs: LoginAs, data: Factori
   await shot(page.getByTestId('adjustments'), 'piutang-nota-05')
 }
 
-/** 06-corporate-group-city-ledger/surat-peringatan.md: no invoice is overdue in the pictures' hotel (that needs a night audit after
- *  the due date), so only the page and its late fee. */
-export async function flowSuratPeringatan(page: Page, loginAs: LoginAs): Promise<void> {
+/** 06-corporate-group-city-ledger/surat-peringatan.md: CV Nusa Dua Event Organizer has two invoices of yesterday, due the same day (terms 0). */
+export async function flowSuratPeringatan(page: Page, loginAs: LoginAs, w: DocsWorld): Promise<void> {
   // STEP 1-2: Tagihan → Invoice jatuh tempo, the late fee
   await loginAs('admin', '/city-ledger/overdue')
   await expect(page.getByTestId('overdue-summary')).toBeVisible()
@@ -1669,6 +1735,11 @@ export async function flowSuratPeringatan(page: Page, loginAs: LoginAs): Promise
   await lf.locator('input[name=monthly_rate]').fill('2')
   await lf.locator('input[name=grace_days]').fill('7')
   await shotAround([page.locator('main h1'), lf], 'piutang-peringatan-02')
+  // STEP 4-5: Kirim surat peringatan… on the card of the company
+  await page.getByTestId(`remind-${w.debtor.code}`).click()
+  const rf = page.getByTestId('reminder-form')
+  await rf.locator('input[name=note]').fill('Mohon konfirmasi jadwal pembayaran')
+  await shot(rf, 'piutang-peringatan-05')
 }
 
 // --- 08-keuangan-back-office. The accounting user (payables, bank, budget) and the administrator (tax: nobody else holds tax.manage,
@@ -1682,9 +1753,9 @@ export async function flowUtangUsaha(page: Page, loginAs: LoginAs, w: DocsWorld,
   await page.getByTestId('new-bill').click()
   const form = page.getByTestId('bill-form')
   await pickCombo(form, 'supplier_id', 'BERSIH')
-  await form.locator('input[name=invoice]').fill('INV/BC/1124/031')
+  await form.locator('input[name=invoice]').fill(`INV/BC/${w.businessDate.slice(5, 7)}${w.businessDate.slice(8, 10)}/031`)
   await setDate(form, 'bill_date', w.businessDate)
-  await form.locator('input[name=description]').fill('Bahan pembersih November')
+  await form.locator('input[name=description]').fill(`Bahan pembersih ${monthName(w.businessDate)}`)
   await pickCombo(form.getByTestId('line-0'), 'account_0', '5140 ·')
   await selectContaining(form.locator('select[name=department_0]'), 'ROOMS')
   await form.locator('input[name=detail_0]').fill('Cairan pembersih lantai 20 jeriken')
@@ -1712,7 +1783,7 @@ export async function flowUtangUsaha(page: Page, loginAs: LoginAs, w: DocsWorld,
 }
 
 /** 08-keuangan-back-office/pajak-dan-faktur.md */
-export async function flowPajak(page: Page, loginAs: LoginAs): Promise<void> {
+export async function flowPajak(page: Page, loginAs: LoginAs, w: DocsWorld): Promise<void> {
   // STEP 1: Pajak → Status PKP
   await loginAs('admin', '/tax/status')
   await expect(page.getByTestId('current')).toBeVisible()
@@ -1725,7 +1796,6 @@ export async function flowPajak(page: Page, loginAs: LoginAs): Promise<void> {
   await form.locator('input[name=authority]').fill('Bapenda Kabupaten Gianyar')
   await form.locator('input[name=registration_number]').fill('973/0412/BPD-GNR')
   await form.locator('input[name=due_day]').fill('15')
-  await shot(form, 'pajak-profil-04')
   await form.getByRole('button', { name: tx('common.save'), exact: true }).click()
   await expect(page.getByTestId('profile-PB1')).toBeVisible()
   // STEP 6: Pajak → SPT Masa PPN, the months of PB1
@@ -1733,6 +1803,21 @@ export async function flowPajak(page: Page, loginAs: LoginAs): Promise<void> {
   await selectContaining(page.locator('select[name=tax]'), 'PB1')
   await expect(page.getByTestId('periods')).toBeVisible()
   await shotAround([page.locator('main h1'), page.getByTestId('periods')], 'pajak-spt-06')
+  // STEP 10-11: the closed folio of Yoga Aditya (souvenirs with VAT) → Faktur pajak; the buyer's NIK and address
+  await page.goto(`/folios/${w.departed.folioId}`)
+  await page.getByTestId('tax-invoice').click()
+  const issue = page.getByTestId('issue')
+  await expect(issue.getByTestId('preview-lines')).toBeVisible()
+  if (!(await issue.locator('input[name=buyer_name]').inputValue())) {
+    await issue.locator('input[name=buyer_name]').fill(`${w.departed.guest.first_name} ${w.departed.guest.last_name}`)
+    await issue.locator('input[name=buyer_name]').press('Tab')
+  }
+  await issue.locator('input[name=buyer_npwp]').fill('5104012308900003')
+  await issue.locator('input[name=buyer_npwp]').press('Tab')
+  await issue.locator('input[name=buyer_address]').fill('Jl. Raya Mas No. 7, Ubud, Gianyar, Bali')
+  await issue.locator('input[name=buyer_address]').press('Tab')
+  await expect(issue.getByTestId('issue-post')).toBeEnabled()
+  await shot(issue, 'pajak-faktur-11')
 }
 
 /** 08-keuangan-back-office/rekonsiliasi-bank.md */
@@ -1755,10 +1840,13 @@ export async function flowRekonsiliasiBank(page: Page, loginAs: LoginAs, w: Docs
   await setDate(imp, 'period_from', addDays(w.businessDate, -6))
   await setDate(imp, 'period_to', w.businessDate)
   await imp.locator('input[name=opening_balance]').fill('50000000')
-  await imp.locator('input[name=closing_balance]').fill('49250000')
   const d1 = addDays(w.businessDate, -2)
   const d2 = addDays(w.businessDate, -1)
-  await imp.locator('textarea[name=csv]').fill(`date,description,reference,amount\n${d1},Setoran tunai,STR-0098,1500000\n${d2},Biaya administrasi,ADM-11,-250000\n${d2},Transfer keluar,TRF-7781,-2000000`)
+  // the payout of the acquirer for yesterday's card payments arrives today
+  const closing = 50000000 + 1500000 - 250000 - 2000000 + w.cardPayout.net
+  await imp.locator('input[name=closing_balance]').fill(String(closing))
+  const payout = `${w.businessDate},Settlement EDC BCA,MRC-${d2.replaceAll('-', '')},${w.cardPayout.net}`
+  await imp.locator('textarea[name=csv]').fill(`date,description,reference,amount\n${d1},Setoran tunai,STR-0098,1500000\n${d2},Biaya administrasi,ADM-11,-250000\n${d2},Transfer keluar,TRF-7781,-2000000\n${payout}`)
   await shot(imp, 'bank-impor-04')
   await imp.getByTestId('import-run').click()
   await expect(page.getByTestId('notice')).toBeVisible()
@@ -1777,25 +1865,73 @@ export async function flowSettlementKartu(page: Page, loginAs: LoginAs, w: DocsW
   await expect(page.getByTestId('expected')).toBeVisible()
   await shotAround([page.locator('main h1'), page.getByTestId('expected')], 'kartu-belum-01')
   // STEP 2-3: Aturan fee, a card rule
+  // (the rule of cards was made before yesterday's payments, in world.ts: a payment keeps the rule of its day) a rule for QRIS from today
   const r = page.getByTestId('rule-form')
-  await r.locator('select[name=rule_method]').selectOption('CARD')
-  await r.locator('input[name=mdr_rate]').fill('2.5')
+  await r.locator('select[name=rule_method]').selectOption('QRIS')
+  await r.locator('input[name=mdr_rate]').fill('0.7')
   await r.locator('input[name=vat_rate]').fill('11')
-  await r.locator('input[name=settlement_days]').fill('2')
+  await r.locator('input[name=settlement_days]').fill('1')
   await setDate(r, 'effective_from', w.businessDate)
   await r.getByTestId('add-rule').click()
   await expect(page.getByTestId('rule-list')).toBeVisible()
-  await shot(page.getByTestId('rules'), 'kartu-aturan-03')
+
+  // STEP 4-7: the payout of yesterday's card payments on the statement → Selesaikan pembayaran kartu…, shot before Selesaikan dan cocokkan
+  // (a mistake for the next steps: the commission is put on 6190 Administrasi dan umum lainnya)
+  await settleOnScreen(page, w, '6190', 'kartu-settle-06')
+  // STEP 8-11: Void settlement, the reason, the approval of the front office manager
+  await page.goto('/bank/cards')
+  const list = page.getByTestId('settlements')
+  await list.locator('[data-testid^="void-"]').first().click()
+  const vf = page.getByTestId('void-form')
+  await vf.locator('input[name=reason]').fill('Komisi dicatat ke 6190, seharusnya 6130 Komisi kartu kredit')
+  await vf.getByTestId('void-ask').click()
+  await approveAs(page, MANAGER.email, USER_PASSWORD)
+  await expect(list.locator('[data-testid^="voided-"]')).toHaveCount(1)
+  // STEP 12: recorded again, with the commission account of cards
+  await settleOnScreen(page, w, '6130')
+  await page.goto('/bank/cards')
+  await expect(list.locator('[data-testid^="void-"]')).toHaveCount(1)
+  // the table of settlements is wider than the main column: a wider window shows it whole, from Tanggal to Status
+  await inWindow(page, { width: 1760 }, () => shot(list, 'kartu-void-11'))
+}
+
+/** Rekonsiliasi bank: the payout line of the acquirer → Selesaikan pembayaran kartu…, Kartu, Sarankan, the commission account, Selesaikan dan cocokkan. */
+async function settleOnScreen(page: Page, w: DocsWorld, feeAccount: string, picture?: string): Promise<void> {
+  await page.goto('/bank/statements')
+  await page.getByTestId('statements').locator('[data-testid^="open-"]').first().click()
+  await expect(page.getByTestId('summary')).toBeVisible()
+  await page.locator('[data-testid^="line-"]').filter({ hasText: 'Settlement EDC BCA' }).locator('[data-testid^="pick-line-"]').check()
+  await page.getByTestId('settle-open').click()
+  const sf = page.getByTestId('settle-form')
+  await sf.locator('select[name=settle_key]').selectOption('CARD')
+  await expect(sf.getByTestId('settle-lines')).toBeVisible()
+  await sf.getByTestId('suggest').click()
+  await expect(sf.getByTestId('settle-summary')).toContainText(`Pembayaran ${money(w.cardPayout.gross)} `)
+  // the acquirer's report says the VAT of each payment (their sum may differ by a rupiah from the VAT of the total that the form proposes)
+  const split = await sf.getByTestId('settle-split').innerText()
+  const vat = split.match(/PPN ([\d.]+)\./)?.[1]?.replace(/\./g, '')
+  if (vat) await sf.locator('input[name=settle_vat]').fill(vat)
+  await pickCombo(sf, 'settle_fee', feeAccount)
+  await sf.locator('input[name=settle_description]').fill(`Settlement EDC BCA, ${w.cardPayout.count} transaksi kartu`)
+  if (picture) await inWindow(page, { height: 1400 }, () => shot(sf, picture))
+  await sf.getByTestId('settle-post').click()
+  await expect(page.getByTestId('notice')).toBeVisible()
+}
+
+/** An amount as the screens write it in Indonesian: 1500000 → "1.500.000". */
+function money(amount: number): string {
+  return amount.toLocaleString('id-ID', { maximumFractionDigits: 0 })
 }
 
 /** 08-keuangan-back-office/anggaran.md */
-export async function flowAnggaran(page: Page, loginAs: LoginAs, seed: SeedState): Promise<void> {
+export async function flowAnggaran(page: Page, loginAs: LoginAs, seed: SeedState, w: DocsWorld): Promise<void> {
+  const year = w.businessDate.slice(0, 4)
   // STEP 1-2: Anggaran → Anggaran baru
   await loginAs('accounting', '/budget')
   await page.getByTestId('new-budget').click()
   const form = page.getByTestId('new-form')
-  await form.locator('select[name=year_start]').selectOption('2026-01-01') // the option reads "2026 (1 Jan 2026)": its value is the first day of the year
-  await form.locator('input[name=name]').fill('Anggaran 2026')
+  await form.locator('select[name=year_start]').selectOption(`${year}-01-01`) // the option reads "2026 (1 Jan 2026)": its value is the first day of the year
+  await form.locator('input[name=name]').fill(`Anggaran ${year}`)
   await form.locator('input[name=description]').fill('Rencana pendapatan kamar dan biaya utama')
   await shot(form, 'anggaran-baru-02')
   await form.getByTestId('create').click()
@@ -1856,18 +1992,21 @@ export async function flowDaftarTunggu(page: Page, loginAs: LoginAs): Promise<vo
   await shotPage(page, 'aset-register-06')
 }
 
-export async function flowSaldoAwalAset(page: Page, loginAs: LoginAs): Promise<void> {
-  // STEP 1-2: Aset tetap → Saldo awal aset, one old asset
+export async function flowSaldoAwalAset(page: Page, loginAs: LoginAs, w: DocsWorld): Promise<void> {
+  // STEP 1-2: Aset tetap → Saldo awal aset, one old asset: as at the end of the month before the register starts, bought 34 months before
+  // (the 2nd of the month that is 33 months before that month end, so 34 months of depreciation are done; dates from the world, not fixed)
+  const asOf = addDays(w.registerFrom, -1)
+  const bought = `${addMonths(asOf, -33).slice(0, 7)}-02`
   await loginAs('admin', '/assets/opening')
   await page.getByTestId('toggle-single').click()
   const form = page.getByTestId('opening-form')
-  await setDate(form, 'as_of', '2026-10-31')
+  await setDate(form, 'as_of', asOf)
   const single = page.getByTestId('single-form')
   await single.locator('input[name=name]').fill('Meja resepsionis')
   await single.locator('select[name=category]').selectOption('FFE')
   await single.locator('input[name=cost]').fill('15000000')
-  await setDate(single, 'acquisition_date', '2024-01-02')
-  await setDate(single, 'in_service_date', '2024-01-02')
+  await setDate(single, 'acquisition_date', bought)
+  await setDate(single, 'in_service_date', bought)
   await single.locator('input[name=accumulated_depreciation]').fill('5312500')
   await single.locator('input[name=months_done]').fill('34')
   await shotAround([page.locator('main h1'), page.getByTestId('opening-form')], 'aset-saldoawal-03')
@@ -1904,10 +2043,10 @@ export async function flowPindahAset(page: Page, loginAs: LoginAs): Promise<void
   await page.keyboard.press('Escape')
 }
 
-export async function flowPenyusutan(page: Page, loginAs: LoginAs): Promise<void> {
-  // STEP 1-2: Aset tetap → Penyusutan, the preview of November (not ended yet in the E2E world)
+export async function flowPenyusutan(page: Page, loginAs: LoginAs, w: DocsWorld): Promise<void> {
+  // STEP 1-2: Aset tetap → Penyusutan, the preview of the first month of the register (not ended yet in the E2E world)
   await loginAs('admin', '/assets/depreciation')
-  await page.getByTestId('month-2026-11').click()
+  await page.getByTestId(`month-${w.registerFrom.slice(0, 7)}`).click()
   const preview = page.getByTestId('depr-preview')
   await expect(preview).toBeVisible()
   await expect(page.getByTestId('depr-journal')).toBeVisible()
@@ -2448,8 +2587,8 @@ export async function flowLaporanPersediaan(page: Page, loginAs: LoginAs): Promi
 // =====================================================================================================================
 // 11-audit-malam and 12-laporan. No seeded role holds nightaudit.* or audit.read: the administrator works the night audit, its pack and the
 // audit trail; the supervisor (report.view, cashier.shift_manage) reads the reports. The order of the tests (docs-screenshots.spec.ts) matters:
-//   (A) on 2026-11-24, before the run: the reports, the pack archive and its recipients, the screen with its blockers, then the no-shows;
-//   (B) flowJalankanAuditMalam clears what still holds the day, checks in a guest who stays over the audit and closes 2026-11-24.
+//   (A) on the business date of the world, before the run: the reports, the pack archive and its recipients, the screen with its blockers, then the no-shows;
+//   (B) flowJalankanAuditMalam clears what still holds the day, checks in a guest who stays over the audit and closes that day.
 //   The early departure of that guest after the audit (KD-06) is the permanent test NA-04 in e2e/final/night-audit.spec.ts.
 
 /** The preview of the night audit as far as these flows read it. */
@@ -2655,8 +2794,12 @@ export async function flowPenerimaPaket(page: Page, loginAs: LoginAs): Promise<v
   await expect(dialog).toHaveCount(0)
 }
 
-/** 11-audit-malam/menangani-penghalang.md: the screen with what holds 2026-11-24 after the earlier docs flows. */
+/** 11-audit-malam/menangani-penghalang.md: the screen with what holds the business date after the earlier docs flows. */
 export async function flowPenghalang(page: Page, loginAs: LoginAs, data: Factories): Promise<void> {
+  // the bar's monthly count was started this evening and not finished: a finding of the stock (flowJalankanAuditMalam cancels it)
+  const warehouses = (await data.api.get<{ data: { id: number; code: string; name: string }[] }>(`${data.P}/inventory/warehouses`)).data
+  const bar = warehouses.find((x) => /bar/i.test(`${x.code} ${x.name}`)) ?? warehouses[0]
+  if (bar) await data.api.post(`${data.P}/inventory/counts`, { client_uuid: randomUUID(), warehouse_id: bar.id, scope: 'ALL', note: 'Opname bulanan bar' })
   const preview = await naPreview(data)
   console.log(`[docs] night audit ${preview.business_date} before the no-shows: ${naSummary(preview)}`)
   // STEP 1: Akhir hari → Audit malam: the card Jalankan lists why the day cannot close
@@ -2669,10 +2812,14 @@ export async function flowPenghalang(page: Page, loginAs: LoginAs, data: Factori
   const departures = page.getByTestId('departures')
   await expect(departures).toBeVisible()
   await shot(departures, 'auditmalam-penghalang-03')
-  // STEP 6: the card Peringatan (only when the day has warnings)
+  // STEP 5-6: Biaya kamar (the count of the bar), Shift kasir (the receptionist's drawer FO2) and the card Peringatan (a draft arriving today),
+  // one under the other on the page: one picture
+  const parts = [page.getByTestId('charges'), page.getByTestId('shifts')]
+  await expect(page.getByTestId('open-shifts')).toBeVisible()
   const warnings = page.getByTestId('warnings')
-  if (await warnings.count()) await shot(warnings, 'auditmalam-penghalang-06')
-  else console.warn('[docs] the night audit shows no warnings: auditmalam-penghalang-06 keeps the picture of the last run')
+  if (await warnings.count()) parts.push(warnings)
+  else console.warn('[docs] the night audit shows no warnings: auditmalam-penghalang-05 has no card Peringatan')
+  await shotAround(parts, 'auditmalam-penghalang-05')
 }
 
 /** 11-audit-malam/menandai-no-show.md: every arrival of the day still unresolved is marked no-show the way the screen does it. */
@@ -2692,7 +2839,7 @@ export async function flowNoShow(page: Page, loginAs: LoginAs, data: Factories):
   console.log(`[docs] night audit after the no-shows: ${naSummary(left)}`)
 }
 
-// --- 11-audit-malam (B): the run that closes 2026-11-24
+// --- 11-audit-malam (B): the run that closes the business date
 
 /** The guest of the early departure of (C): arrives on the business date of (B) for three nights, checked in before the run, no extra charge. */
 const PULANG_AWAL = { first_name: 'Rahmat', last_name: 'Pulangawal' }
@@ -2793,7 +2940,7 @@ async function cancelOpenCounts(data: Factories): Promise<void> {
   }
 }
 
-/** 11-audit-malam/menjalankan-audit-malam.md: closes 2026-11-24 from the screen. Runs after every other docs flow of that day. */
+/** 11-audit-malam/menjalankan-audit-malam.md: closes the business date from the screen. Runs after every other docs flow of that day. */
 export async function flowJalankanAuditMalam(page: Page, loginAs: LoginAs, data: Factories): Promise<void> {
   const bd = await data.businessDate()
   // a guest in house over the audit, three nights from today (the pictures of the run show a guest in house)
@@ -3173,7 +3320,7 @@ export async function flowLangganan(page: Page, loginAs: LoginAs): Promise<void>
 
 /** 14-admin-platform/console-platform.md: only the sign-in page (P1). The E2E world has no platform operator, so the other steps of the page
  *  have no pictures yet (they wait for an operator made with pms-admin create-operator and an authenticator enrolment). */
-export async function flowConsolePlatform(page: Page): Promise<void> {
+export async function flowConsolePlatform(page: Page, w: DocsWorld): Promise<void> {
   // STEP 1: the sign-in page of the console, in Indonesian (the language of the browser is the one the hotel screens keep)
   await page.context().addInitScript(() => {
     try { localStorage.setItem('pms.locale', 'id') } catch { /* storage refused: the page shows its default language */ }
@@ -3182,8 +3329,53 @@ export async function flowConsolePlatform(page: Page): Promise<void> {
   const step = page.getByTestId('step-password')
   await expect(step).toBeVisible()
   await expect(step.getByRole('heading', { name: tx('platform.login.title') })).toBeVisible()
-  await step.locator('input[name=email]').fill('operator@kamarapms.example')
+  await step.locator('input[name=email]').fill(w.operator.email)
   await shot(page.locator('main > div').first(), 'platform-login-01', { pad: 24 })
+  // STEP 2-3: the password, then the first sign-in enrols the authenticator: the code of the key on screen, the recovery codes kept
+  await step.locator('input[name=password]').fill(w.operator.password)
+  await step.locator('button[type=submit]').click()
+  const enroll = page.getByTestId('step-enroll')
+  await expect(enroll.getByTestId('enroll-secret')).toBeVisible()
+  const secret = (await enroll.getByTestId('enroll-secret').innerText()).replace(/\s/g, '')
+  await enroll.locator('input[name=totp]').fill(totp(secret))
+  await enroll.locator('input[name=totp]').press('Enter')
+  await expect(enroll.getByTestId('recovery-codes')).toBeVisible()
+  await enroll.getByTestId('codes-saved').click()
+  await enroll.getByTestId('open-console').click()
+  // STEP 7: Penyewa → Buka on PT Segara Resort
+  await expect(page).toHaveURL(/\/platform\/tenants/)
+  await page.goto(`/platform/tenants/${w.otherTenant.code}`)
+  await expect(page.getByTestId('tenant-subscription')).toBeVisible()
+  await expect(page.getByTestId('tenant-invoices')).toBeVisible()
+  await shotAround([page.getByTestId('tenant-breadcrumb'), page.getByTestId('tenant-invoices')], 'platform-penyewa-07')
+  // STEP 9: Terbitkan invoice, the paid plan, three months
+  await page.getByTestId('action-issue').click()
+  const dlg = page.getByTestId('issue-invoice-dialog')
+  await expect(dlg).toBeVisible()
+  await dlg.locator('select[name=plan_code]').selectOption(PAID_PLAN)
+  await dlg.locator('input[name=periods]').fill('3')
+  await dlg.locator('input[name=periods]').press('Tab')
+  await expect(dlg.getByTestId('preview-number')).not.toHaveText('–')
+  await dlg.locator('textarea[name=notes], input[name=notes]').first().fill('Paket Profesional untuk tiga bulan pertama')
+  await shot(dlg, 'platform-invoice-09')
+  await dlg.getByTestId('dialog-cancel').click()
+}
+
+/** The paid plan of the console pictures (world.ts makes it with pms-admin). */
+const PAID_PLAN = 'PRO'
+
+/** The 6-digit code an authenticator app shows now for a base32 key (RFC 6238: HMAC-SHA1, 30 seconds). */
+function totp(base32: string): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  let bits = ''
+  for (const ch of base32.toUpperCase().replace(/=+$/, '')) bits += alphabet.indexOf(ch).toString(2).padStart(5, '0')
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 1000 / 30)))
+  const h = createHmac('sha1', key).update(counter).digest()
+  const o = h[h.length - 1]! & 0xf
+  const n = ((h[o]! & 0x7f) << 24) | (h[o + 1]! << 16) | (h[o + 2]! << 8) | h[o + 3]!
+  return String(n % 1_000_000).padStart(6, '0')
 }
 
 

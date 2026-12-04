@@ -87,9 +87,9 @@ test.describe('Panduan pengguna: screenshot', () => {
   test('06 perusahaan', async ({ page, loginAs }) => { await flows.flowPerusahaan(page, loginAs) })
   test('06 grup dan master folio', async ({ page, loginAs }) => { await flows.flowGrup(page, loginAs, readWorld()) })
   test('06 transfer ke piutang perusahaan', async ({ page, loginAs, data }) => { await flows.flowTransferPiutang(page, loginAs, data) })
-  test('06 invoice dan penerimaan', async ({ page, loginAs, data }) => { await flows.flowInvoice(page, loginAs, data) })
+  test('06 invoice dan penerimaan', async ({ page, loginAs, data }) => { await flows.flowInvoice(page, loginAs, data, readWorld()) })
   test('06 nota kredit', async ({ page, loginAs, data, seed }) => { await flows.flowNotaKredit(page, loginAs, data, seed) })
-  test('06 surat peringatan', async ({ page, loginAs }) => { await flows.flowSuratPeringatan(page, loginAs) })
+  test('06 surat peringatan', async ({ page, loginAs }) => { await flows.flowSuratPeringatan(page, loginAs, readWorld()) })
 
   // --- 07-accounting
   test('07 bagan akun', async ({ page, loginAs }) => { await flows.flowBaganAkun(page, loginAs) })
@@ -99,10 +99,10 @@ test.describe('Panduan pengguna: screenshot', () => {
   test('07 laporan keuangan', async ({ page, loginAs }) => { await flows.flowLaporanKeuangan(page, loginAs) })
   // --- 08-keuangan-back-office
   test('08 utang usaha', async ({ page, loginAs, data }) => { await flows.flowUtangUsaha(page, loginAs, readWorld(), data) })
-  test('08 pajak dan faktur', async ({ page, loginAs }) => { await flows.flowPajak(page, loginAs) })
+  test('08 pajak dan faktur', async ({ page, loginAs }) => { await flows.flowPajak(page, loginAs, readWorld()) })
   test('08 rekonsiliasi bank', async ({ page, loginAs }) => { await flows.flowRekonsiliasiBank(page, loginAs, readWorld()) })
   test('08 settlement kartu', async ({ page, loginAs }) => { await flows.flowSettlementKartu(page, loginAs, readWorld()) })
-  test('08 anggaran', async ({ page, loginAs, seed }) => { await flows.flowAnggaran(page, loginAs, seed) })
+  test('08 anggaran', async ({ page, loginAs, seed }) => { await flows.flowAnggaran(page, loginAs, seed, readWorld()) })
 
   // 09-inventory: in this order (the category of "siapkan" holds the item of "barang"; "penerimaan" receives the order of "permintaan pembelian";
   // "laporan" shows the item of "barang" below its minimum; "permintaan barang" sends the rice received by "penerimaan")
@@ -120,9 +120,9 @@ test.describe('Panduan pengguna: screenshot', () => {
 
   // --- 10-aset-tetap
   test('10 daftar tunggu dan register', async ({ page, loginAs }) => { await flows.flowDaftarTunggu(page, loginAs) })
-  test('10 saldo awal aset', async ({ page, loginAs }) => { await flows.flowSaldoAwalAset(page, loginAs) })
+  test('10 saldo awal aset', async ({ page, loginAs }) => { await flows.flowSaldoAwalAset(page, loginAs, readWorld()) })
   test('10 memindahkan dan mengubah aset', async ({ page, loginAs }) => { await flows.flowPindahAset(page, loginAs) })
-  test('10 penyusutan bulanan', async ({ page, loginAs }) => { await flows.flowPenyusutan(page, loginAs) })
+  test('10 penyusutan bulanan', async ({ page, loginAs }) => { await flows.flowPenyusutan(page, loginAs, readWorld()) })
   test('10 pelepasan aset', async ({ page, loginAs }) => { await flows.flowPelepasanAset(page, loginAs) })
   test('10 opname aset dan label QR', async ({ page, loginAs }) => { await flows.flowOpnameAset(page, loginAs) })
   test('10 laporan aset', async ({ page, loginAs }) => { await flows.flowLaporanAset(page, loginAs) })
@@ -142,9 +142,9 @@ test.describe('Panduan pengguna: screenshot', () => {
   test('13 langganan dan sistem', async ({ page, loginAs }) => { await flows.flowLangganan(page, loginAs) })
 
   // --- 14-admin-platform (no operator in the E2E world: the sign-in page only)
-  test('14 console platform', async ({ page }) => { await flows.flowConsolePlatform(page) })
+  test('14 console platform', async ({ page }) => { await flows.flowConsolePlatform(page, readWorld()) })
 
-  // --- 11-audit-malam and 12-laporan (in this order: "11 menjalankan audit malam" closes 2026-11-24, so every test of that day comes before it)
+  // --- 11-audit-malam and 12-laporan (in this order: "11 menjalankan audit malam" closes the business date of the world, so every test of that day comes before it)
   // (A) the reports, the pack archive and its recipients, the night audit screen with its blockers, then the no-shows (nothing closes the day)
   test('12 laporan front office', async ({ page, loginAs }) => { await flows.flowLaporanFrontOffice(page, loginAs) })
   test('12 laporan harian', async ({ page, loginAs }) => { await flows.flowLaporanHarian(page, loginAs) })
@@ -154,7 +154,7 @@ test.describe('Panduan pengguna: screenshot', () => {
   test('11 paket audit malam: penerima', async ({ page, loginAs }) => { await flows.flowPenerimaPaket(page, loginAs) })
   test('11 menangani penghalang', async ({ page, loginAs, data }) => { await flows.flowPenghalang(page, loginAs, data) })
   test('11 menandai no-show', async ({ page, loginAs, data }) => { await flows.flowNoShow(page, loginAs, data) })
-  // (B) the run: clears what still holds the day, checks in the guest of (C), closes 2026-11-24 from the screen
+  // (B) the run: clears what still holds the day, checks in the guest of (C), closes the business date from the screen
   test('11 menjalankan audit malam', async ({ page, loginAs, data }) => {
     test.setTimeout(300_000)
     await flows.flowJalankanAuditMalam(page, loginAs, data)

@@ -39,6 +39,20 @@ async function quiet(page: Page): Promise<void> {
 /** The height of the sticky top bar of the shell: an element above it is hidden behind the bar. */
 const TOP_BAR = 64
 
+/**
+ * Runs a picture in a larger window, then gives the window back: a form taller than 900 px, or a table wider than the main column, is not cut.
+ * Only for the few pictures that need it (a larger window is a larger file).
+ */
+export async function inWindow<T>(page: Page, size: { width?: number; height?: number }, run: () => Promise<T>): Promise<T> {
+  const before = page.viewportSize() ?? { width: 1440, height: 900 }
+  await page.setViewportSize({ width: size.width ?? before.width, height: size.height ?? before.height })
+  try {
+    return await run()
+  } finally {
+    await page.setViewportSize(before)
+  }
+}
+
 /** A picture of the whole window (1440×900). */
 export async function shotPage(page: Page, file: string, o: ShotOptions = {}): Promise<void> {
   await quiet(page)

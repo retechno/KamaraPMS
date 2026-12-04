@@ -35,6 +35,12 @@ export PMS_HTTP_ADDR="${PMS_E2E_HTTP_ADDR:-127.0.0.1:18090}"
 export PMS_RATE_LIMIT_PER_MINUTE=0
 export PMS_SMTP_HOST=""   # no e-mail from the tests: the confirmation and the night audit pack say "e-mail is off"
 export PMS_LOG_LEVEL="${PMS_LOG_LEVEL:-warn}"
+# The pictures of the user guide sign in to the platform console (14-admin-platform): it is off without a key for the operators' TOTP secrets.
+# A key of this run only (the database is new every run, and so are the operator and its authenticator).
+if [ -n "${E2E_DOCS:-}" ] && [ -z "${PMS_OPERATOR_TOTP_KEY:-}" ]; then
+  PMS_OPERATOR_TOTP_KEY="$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+  export PMS_OPERATOR_TOTP_KEY
+fi
 if [ -z "${PMS_JWT_SECRET:-}" ]; then
   if [ -f .env ] && grep -q '^PMS_JWT_SECRET=..' .env; then :   # .env has one: the API reads it
   else export PMS_JWT_SECRET="e2e-only-secret-$(date +%s)-0123456789abcdefghijklmnopqrstuvwxyz"; fi
