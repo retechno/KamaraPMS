@@ -21,8 +21,6 @@ Beban ke kamar ditarik dari bill-nya, bukan dari folio tamu. Di folio tamu, bari
 
 4. Penyetuju memasukkan email dan kata sandinya, lalu klik **Setujui**. Baris "Dibebankan ke kamar" hilang, dan **Yang harus dibayar** kembali sebesar bill.
 
-   ![Bill setelah beban kamar dikembalikan](../screenshots/pos-kembalikan-04.png)
-
 5. Bayar bill dengan cara lain: tunai, kartu, atau bebankan ke kamar yang benar. Lihat [Membayar bill](membayar-bill.md) dan [Membebankan bill ke kamar](bebankan-ke-kamar.md).
 
 ## Hasilnya
@@ -51,7 +49,7 @@ Dalam satu langkah dengan satu persetujuan, sistem membuka kembali bill (kalau s
 
 1. Buka bill outlet-nya. Anda tidak perlu mengklik **Buka kembali** lebih dulu. Baris "Dibebankan ke kamar {kamar}: {jumlah}" bertanda **Sudah check-out**. Klik **Kembalikan setelah check-out** pada baris itu.
 
-   <!-- SCREENSHOT: bill POS dengan beban kamar bertanda Sudah check-out dan tombol Kembalikan setelah check-out. Data docs belum punya tamu yang sudah check-out dengan beban outlet (lihat _laporan.md bagian 6). -->
+   ![Bill dengan beban kamar bertanda Sudah check-out dan tombol Kembalikan setelah check-out](../screenshots/pos-kembalikan-checkout-01.png)
 
 2. Jendela **Kembalikan beban kamar setelah check-out** membaca folio kamar itu, lalu menyebut apa yang akan terjadi:
    - "Folio {nomor} diseimbangkan lagi dengan refund sebesar jumlah itu ke pembayarnya.": tamu sudah membayar folionya. Pilih **Refund atas pembayaran**. Isian awalnya pembayaran terakhir yang bukan deposit dan sisanya cukup. Lalu pilih **Refund dengan** dan isi **Referensi**, misalnya nomor slip EDC. Kalau bill sudah lunas, jendela juga menulis "Bill sudah ditutup: bill dibuka kembali.".
