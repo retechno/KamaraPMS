@@ -103,8 +103,11 @@ const PREPAID = { code: 'TMK', name: 'PT Tirta Mas Konsultan', contact_name: 'Ba
 
 /** The platform operator of the console pictures and the tenant shown there (made with pms-admin, as the guide says: there is no screen for operators). */
 const OPERATOR = { email: 'dimas.prasetyo@kamarapms.example', name: 'Dimas Prasetyo', password: 'Dukungan-Kamara-2026!' }
-/** The clerk user of `pms-seed assets` (cmd/pms-seed/assets_disposals.go, demoClerkEmail) and the name it has in the pictures. */
-const ASSET_CLERK = { email: 'staf.aset@demo.test', fullName: 'Bayu Kurniawan' }
+/** The clerk user and role of `pms-seed assets` (cmd/pms-seed/assets_disposals.go: demoClerkEmail, demoClerkRole) and what they are called in the pictures. */
+const ASSET_CLERK = {
+  email: 'staf.aset@demo.test', fullName: 'Bayu Kurniawan',
+  seedRole: 'Staf aset (demo)', role: 'Staf aset', description: 'Mengajukan pelepasan aset; persetujuan oleh orang lain',
+}
 const OTHER_TENANT = { code: 'SGR', name: 'PT Segara Resort' }
 
 export function readWorld(): DocsWorld {
@@ -333,6 +336,8 @@ async function renameStaff(api: ApiClient, seed: SeedState): Promise<void> {
   // the clerk of the fixed asset demo (pms-seed assets) asks for the sale that waits for an approver: a person's name in the pictures, not "(demo)"
   const clerk = users.find((u) => u.email.toLowerCase() === ASSET_CLERK.email)
   if (clerk && clerk.full_name !== ASSET_CLERK.fullName) await api.patch(`/users/${clerk.id}`, { full_name: ASSET_CLERK.fullName })
+  const clerkRole = roles.find((r) => r.name === ASSET_CLERK.seedRole)
+  if (clerkRole) await api.patch(`/roles/${clerkRole.id}`, { name: ASSET_CLERK.role, description: ASSET_CLERK.description })
 }
 
 /**
