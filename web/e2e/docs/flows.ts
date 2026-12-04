@@ -953,7 +953,7 @@ export async function flowShiftKasir(page: Page, loginAs: LoginAs, w: DocsWorld,
   await expect(page.getByTestId('closed-card')).toBeVisible()
   await shotAround([page.getByTestId('notice'), page.getByTestId('closed-card')], 'kasir-shift-10')
 
-  // Menutup shift kasir lain, STEP 1-2: the supervisor Sari closes the shift the receptionist left open on drawer FO2
+  // Menutup shift kasir lain, STEP 1-2: the supervisor Sari closes the shift the receptionist Yuni left open on drawer FO3
   await loginAs('supervisor', '/cashier/shifts')
   const other = w.otherShift
   await page.getByTestId('shift-list').getByTestId(`close-${other.number}`).click()
@@ -2812,7 +2812,7 @@ export async function flowPenghalang(page: Page, loginAs: LoginAs, data: Factori
   const departures = page.getByTestId('departures')
   await expect(departures).toBeVisible()
   await shot(departures, 'auditmalam-penghalang-03')
-  // STEP 5-6: Biaya kamar (the count of the bar), Shift kasir (the receptionist's drawer FO2) and the card Peringatan (a draft arriving today),
+  // STEP 5-6: Biaya kamar (the count of the bar), Shift kasir (the receptionist's drawer FO3) and the card Peringatan (a draft arriving today),
   // one under the other on the page: one picture
   const parts = [page.getByTestId('charges'), page.getByTestId('shifts')]
   await expect(page.getByTestId('open-shifts')).toBeVisible()

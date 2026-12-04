@@ -18,7 +18,7 @@ import { ROLES, type SeedState, type UserKey } from '../support/state'
  *    check in, two pay by card (the acquirer settles them today), one buys souvenirs with VAT and has room service charged to the room.
  *    The night audit closes yesterday, so the business date is today.
  *  - Today: the souvenir guest checks out (a closed folio for the tax invoice, and a POS charge whose room has left), the receptionist Yuni has
- *    a shift open on drawer FO2 (another cashier's shift; it also holds the night audit), the arrivals of today wait at the desk, one booking
+ *    a shift open on drawer FO3 (another cashier's shift; it also holds the night audit), the arrivals of today wait at the desk, one booking
  *    arriving today is still a draft (a warning of the night audit), and a platform operator and a second tenant exist for the console.
  */
 export const DOCS_WORLD = new URL('../.state/docs-world.json', import.meta.url)
@@ -50,7 +50,7 @@ export interface DocsWorld {
   debtor: CityLedgerCompany
   /** Paid both its invoices of yesterday with one transfer recorded on account: the receipt waits to be allocated. */
   prepaid: CityLedgerCompany
-  /** The shift the receptionist left open (drawer FO2). */
+  /** The shift the receptionist left open (drawer FO3). */
   otherShift: { id: number; number: string; drawer: string; cashier: string }
   /** The platform operator of the console (its authenticator is enrolled at the first sign-in, by the flow) and the tenant of its pictures. */
   operator: { email: string; password: string; name: string }
@@ -275,11 +275,11 @@ export async function buildWorld(api: ApiClient, seed: SeedState): Promise<DocsW
   const hendra = await book('hendra', { arrival: addDays(today, 7), nights: 3, typeCode: 'SUP', confirm: false })
   const yusuf = await book('yusuf', { arrival: addDays(today, 5), nights: 2, typeCode: 'STD' })
 
-  // the receptionist of the morning opened drawer FO2 and went home without closing it
+  // the receptionist of the morning opened drawer FO3 and went home without closing it
   await ensureReceptionist(api, seed)
   const yuni = await ApiClient.login(RECEPTIONIST.email, USER_PASSWORD)
-  const shift = await yuni.post<{ id: number; shift_number?: string; number?: string; drawer: string }>(`${P}/cashier/shifts`, { drawer: 'FO2', opening_float: '500000' })
-  const otherShift = { id: shift.id, number: shift.shift_number ?? shift.number ?? '', drawer: 'FO2', cashier: RECEPTIONIST.fullName }
+  const shift = await yuni.post<{ id: number; shift_number?: string; number?: string; drawer: string }>(`${P}/cashier/shifts`, { drawer: 'FO3', opening_float: '500000' })
+  const otherShift = { id: shift.id, number: shift.shift_number ?? shift.number ?? '', drawer: 'FO3', cashier: RECEPTIONIST.fullName }
 
   const register = await api.get<{ register_from?: string | null }>(`${P}/assets/depreciation`)
   if (!register.register_from) throw new Error('pms-seed assets did not start the fixed asset register')

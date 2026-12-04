@@ -38,7 +38,8 @@ export PMS_LOG_LEVEL="${PMS_LOG_LEVEL:-warn}"
 # The pictures of the user guide sign in to the platform console (14-admin-platform): it is off without a key for the operators' TOTP secrets.
 # A key of this run only (the database is new every run, and so are the operator and its authenticator).
 if [ -n "${E2E_DOCS:-}" ] && [ -z "${PMS_OPERATOR_TOTP_KEY:-}" ]; then
-  PMS_OPERATOR_TOTP_KEY="$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+  # URL-safe base64 (config.ParseOperatorKey takes it): a value with "/" may be taken for a path by Git Bash on Windows
+  PMS_OPERATOR_TOTP_KEY="$(head -c 32 /dev/urandom | base64 | tr -d '\n' | tr '+/' '-_')"
   export PMS_OPERATOR_TOTP_KEY
 fi
 if [ -z "${PMS_JWT_SECRET:-}" ]; then

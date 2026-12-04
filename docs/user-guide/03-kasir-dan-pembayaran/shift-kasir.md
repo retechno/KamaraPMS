@@ -23,8 +23,6 @@
    | Laci | Tidak | Kode laci, misalnya `FO1`. Kalau kosong, **Laci utama** yang dipakai (tertulis samar di kotaknya). |
    | Modal awal | Ya | Uang di laci saat Anda mulai, misalnya `1.000.000` (titik ribuan muncul sendiri saat Anda mengetik). Terisi dengan sisa kas shift terakhir di laci itu. Ubah kalau hitungan Anda berbeda. |
 
-   ![Formulir Buka shift](../screenshots/kasir-shift-02.png)
-
 3. Klik **Buka shift**. Muncul pesan "Shift dibuka.". Kartu **Shift {nomor} di laci {laci}** menampilkan rincian kas Anda.
 
 ### Selama shift
@@ -68,11 +66,12 @@ Untuk supervisor yang perannya memegang **Melihat semua shift kasir di properti 
 
 1. Buka **Tagihan → Shift kasir**. Di daftar **Shift**, baris shift kasir itu berstatus **Buka** dan punya tombol **Tutup shift…**. Klik tombol itu.
 2. Formulir **Tutup shift {nomor} milik {nama} (laci {laci})** menampilkan **Kas yang seharusnya ada di laci:** untuk laci itu. Hitung uang di laci itu, lalu isi **Kas yang dihitung**. Isian lainnya sama seperti saat menutup shift sendiri.
+
+   ![Formulir Tutup shift untuk shift kasir lain](../screenshots/kasir-shift-lain-02.png)
+
 3. Klik **Tutup shift**. Selisih di atas batas butuh **Alasan selisih** dan persetujuan, seperti shift lain.
 
 Shift tetap atas nama kasirnya. Laporan Z mencatat Anda di **Ditutup oleh**, dan jejak audit mencatat Anda sebagai yang menutupnya.
-
-<!-- SCREENSHOT: daftar Shift dengan tombol Tutup shift pada shift kasir lain, dan formulir Tutup shift {nomor} milik {nama}. Belum diambil: data docs belum punya shift kasir lain yang terbuka (lihat _laporan.md bagian 6). -->
 
 ## Hasilnya
 
