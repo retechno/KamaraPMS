@@ -5,7 +5,7 @@ import { settle, signIn, test, expect } from '../support/fixtures'
 import { addDays } from '../support/factories'
 import { ROLES, type SeedState } from '../support/state'
 import { tx } from '../support/i18n'
-import { chooseRoomType, pickFirstReadyRoom, setDate } from '../support/ui'
+import { chooseRoomType, pickRoom, setDate } from '../support/ui'
 
 /**
  * A receptionist who may also approve rate changes (reservation.override_rate_approve) and is not a tenant administrator. Made here, not in the seed: no other test signs in as them, and the
@@ -72,14 +72,13 @@ test.describe('Front office', () => {
   test('FD-03 walk-in tamu baru tanpa reservasi', async ({ page, loginAs, data }) => {
     const bd = await data.businessDate()
     const typeId = await data.roomTypeWithSpace(bd, addDays(bd, 1))
-    await data.freeRoom(typeId, bd, addDays(bd, 1)) // at least one clean room of the type
+    const room = await data.freeRoom(typeId, bd, addDays(bd, 1)) // a clean room of the worker's share: no parallel test takes it
     const lastName = `Walkin ${Date.now().toString(36)}`
     await loginAs('frontdesk', '/walk-in')
     const form = page.getByTestId('walkin-form')
     await setDate(form, 'departure', addDays(bd, 1))
     await chooseRoomType(form, 'room_type', typeId)
-    // the first ready room the form offers: a room chosen beforehand may be taken by a parallel test before the form lists it
-    const room = { number: (await pickFirstReadyRoom(form, 'room', tx('walkIn.notReadyTag'))).split(' ')[0]! }
+    await pickRoom(form, 'room', room.id)
     await form.locator('input[name=first_name]').fill('Wayan')
     await form.locator('input[name=last_name]').fill(lastName)
     await form.getByTestId('walkin-submit').click()
@@ -102,16 +101,13 @@ test.describe('Front office', () => {
     const ih = await data.inHouse({ nights: 2 })
     const st = await data.stay(ih.stay.id)
     const bd = await data.businessDate()
-    await data.freeRoom(ih.reservation.rooms[0]!.room_type_id, bd, st.stay.departure_date) // at least one clean room of the type
+    // a clean room of the guest's own type from the worker's share (no parallel test takes it); the form opens on the first type
+    const target = await data.freeRoom(ih.reservation.rooms[0]!.room_type_id, bd, st.stay.departure_date)
     await loginAs('frontdesk', `/stays/${ih.stay.id}`)
     await page.getByTestId('open-move').click()
     const form = page.getByTestId('move-form')
-    // a room of the guest's own type (the form opens on the first type), and the first one the form offers READY: parallel tests take rooms too,
-    // so a room chosen beforehand may be gone, and a room the form marks "(belum siap)" is refused without the override (ROOM_NOT_READY;
-    // pms-seed makes 103 dirty, and it is the first room offered whenever 101 and 102 are taken)
     await chooseRoomType(form, 'room_type', ih.reservation.rooms[0]!.room_type_id)
-    const label = await pickFirstReadyRoom(form, 'room', tx('stayActions.notReadyTag'))
-    const target = { number: label.split(' ')[0]! }
+    const label = await pickRoom(form, 'room', target.id)
     await form.locator('input[name=reason]').fill('AC tidak dingin (E2E)')
     const moved = page.waitForResponse((r) => r.url().endsWith(`/stays/${ih.stay.id}/move`) && r.request().method() === 'POST')
     await form.getByRole('button', { name: tx('stayActions.move'), exact: true }).click()
