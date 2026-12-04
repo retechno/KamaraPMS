@@ -28,6 +28,7 @@ project: do not borrow conventions from other PMS products.
 go build ./... && go vet ./...
 go test ./...                     # DB tests: testcontainers (Docker) or PMS_TEST_DATABASE_URL (own temp DB per package)
 scripts/db-test.sh                # migrations up/down/up + 80 schema integrity tests
+scripts/dbtest-clean.sh           # lists the pms_test_<12 hex> databases a killed `go test` left on the PMS_TEST_DATABASE_URL server; --yes drops the unused ones
 scripts/lint.sh                   # golangci-lint v2.14.0 (must report 0 issues)
 scripts/sqlc.sh generate          # after editing any queries.sql; CI fails if generated code is stale
 go run ./cmd/migrate up|down|status

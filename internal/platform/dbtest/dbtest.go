@@ -11,6 +11,7 @@
 //     server and drops it afterwards. `go test ./...` runs packages in parallel,
 //     so sharing one database would let one package truncate another's data.
 //     The URL's role needs the CREATEDB privilege.
+//     A binary that is killed never drops its database: scripts/dbtest-clean.sh lists those (and drops them with --yes).
 //
 // Tests are skipped with -short.
 //
