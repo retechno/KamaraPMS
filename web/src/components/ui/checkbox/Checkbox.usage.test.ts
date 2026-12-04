@@ -36,7 +36,7 @@ function checkboxes(nodes: TemplateChildNode[], out: ElementNode[]): void {
 
 /** The places in a template where a Checkbox with no text has no name ("file:line"). */
 function unnamedBoxes(source: string, file = 'x.vue'): string[] {
-  const ast = parse(source, { filename: file }).descriptor.template?.ast
+  const ast = parse(source, { filename: file, sourceMap: false }).descriptor.template?.ast // only the template AST is read
   if (!ast) return []
   const found: ElementNode[] = []
   checkboxes(ast.children, found)
@@ -53,12 +53,20 @@ describe('Checkbox usage', () => {
     expect(unnamedBoxes('<template><Checkbox v-model="a">Agree</Checkbox></template>')).toEqual([])
     expect(unnamedBoxes('<template><tr v-for="r in rows"><td><Checkbox v-if="x" v-model="a" /></td></tr></template>')).toEqual(['x.vue:1'])
   })
+})
 
-  it('has a name for every Checkbox of the pages that has no text', () => {
-    const bad = vueFiles(root).flatMap((file) => {
-      const text = readFileSync(file, 'utf8')
-      return text.includes('<Checkbox') ? unnamedBoxes(text, relative(root, file).replaceAll('\\', '/')) : []
-    })
+// One test per file (as PageHeader.slots): a single test that parsed every template went past the time limit of a test when the whole suite ran
+// beside it (docs/user-guide/_laporan.md section 9); a file takes a few milliseconds, and only a file that uses a Checkbox is parsed.
+const files = vueFiles(root).map((f) => [relative(root, f).replaceAll('\\', '/'), f] as const)
+
+describe('Checkbox usage in the pages', () => {
+  it('reads every template', () => {
+    expect(files.length).toBeGreaterThan(100)
+  })
+
+  it.each(files)('has a name for every Checkbox of %s that has no text', (name, file) => {
+    const text = readFileSync(file, 'utf8')
+    const bad = text.includes('<Checkbox') ? unnamedBoxes(text, name) : []
     expect(bad, 'A Checkbox with no text needs an aria-label (a box has no name of its own).').toEqual([])
-  }, 60000)
+  })
 })

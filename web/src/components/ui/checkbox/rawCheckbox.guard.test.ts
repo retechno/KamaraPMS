@@ -115,18 +115,24 @@ describe('raw checkboxes', () => {
     expect(rawCheckboxes('<input type="radio" /><input type="text" data-type="checkbox" /><Checkbox type="checkbox" />')).toBe(0)
     expect(rawCheckboxes('<input type="checkbox" /><label><input class="a" type="checkbox" /></label>')).toBe(2)
   })
+})
 
-  it('are only where they already were, and are not more', () => {
-    const found: Record<string, number> = {}
-    for (const file of sources(root)) {
-      const n = rawCheckboxes(readFileSync(file, 'utf8'))
-      if (n > 0) found[relative(root, file).replaceAll('\\', '/')] = n
-    }
-    const grown = Object.entries(found).filter(([file, n]) => n > (LEGACY[file] ?? 0))
-    const message = grown.map(([file, n]) => `  ${file}: ${n} raw checkbox${n === 1 ? '' : 'es'}, ${LEGACY[file] ?? 0} allowed`).join('\n')
-    expect(grown, `Raw <input type="checkbox"> where it is not allowed:\n${message}\n${FIX}`).toEqual([])
+// One test per file (as PageHeader.slots): a single test that read every source went past the time limit of a test when the whole suite ran beside
+// it (docs/user-guide/_laporan.md section 9); a file takes a few milliseconds.
+const files = sources(root).map((f) => [relative(root, f).replaceAll('\\', '/'), f] as const)
+
+describe('raw checkboxes in the sources', () => {
+  it('reads every source, and every file of LEGACY is one of them', () => {
+    expect(files.length).toBeGreaterThan(100)
+    const names = new Set(files.map(([name]) => name))
+    expect(Object.keys(LEGACY).filter((file) => !names.has(file)), `LEGACY names a file that is gone: remove the entry.`).toEqual([])
+  })
+
+  it.each(files)('are in %s only as many as LEGACY allows, and LEGACY lists no more than there are', (name, file) => {
+    const n = rawCheckboxes(readFileSync(file, 'utf8'))
+    const allowed = LEGACY[name] ?? 0
+    expect(n, `Raw <input type="checkbox"> where it is not allowed: ${name}: ${n} raw checkbox${n === 1 ? '' : 'es'}, ${allowed} allowed\n${FIX}`).toBeLessThanOrEqual(allowed)
     // the list is not kept longer than it is true: a count that went down, or a file that is clean now, is taken out of it (lowered), so it cannot grow back
-    const stale = Object.entries(LEGACY).filter(([file, n]) => (found[file] ?? 0) < n)
-    expect(stale.map(([file, n]) => `${file}: ${n} listed, ${found[file] ?? 0} found`), `LEGACY lists more than there is: lower the count or remove the entry.`).toEqual([])
-  }, 60000)
+    expect(n, `LEGACY lists more than there is: ${name}: ${allowed} listed, ${n} found. Lower the count or remove the entry.`).toBeGreaterThanOrEqual(allowed)
+  })
 })

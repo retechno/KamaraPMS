@@ -47,6 +47,19 @@ export async function pickFirstReadyRoom(scope: Scope, name: string, notReadyTag
   return label
 }
 
+/**
+ * Chooses a given room in a room Combobox and returns its label ("204 · Bersih · Queen"): a room the test took from the worker's share
+ * (Factories.freeRoom), which no test running at the same time takes, so it is still offered, and offered ready.
+ */
+export async function pickRoom(scope: Scope, name: string, roomId: number): Promise<string> {
+  const option = scope.locator(`select[name="${name}"] option[value="${roomId}"]`)
+  await expect(option, `room ${roomId} is offered in ${name}`).toBeAttached()
+  const label = ((await option.textContent()) ?? '').trim()
+  await pickCombo(scope, name, label)
+  await expect(scope.locator(`select[name="${name}"]`)).toHaveValue(String(roomId))
+  return label
+}
+
 /** Chooses the first real option of a Combobox (skips a placeholder such as "Choose an account", which has the value 0). */
 export async function pickFirstCombo(scope: Scope, name: string, skip = 0): Promise<string> {
   const box = scope.locator('[data-slot=combobox]').filter({ has: pageOf(scope).locator(`select[name="${name}"]`) })

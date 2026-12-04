@@ -20,7 +20,8 @@ interface Fixtures {
 export const test = base.extend<Fixtures>({
   seed: async ({}, use) => { await use(seedState()) },
   admin: async ({ seed }, use) => { await use(await ApiClient.login(seed.users.admin.email, seed.users.admin.password)) },
-  data: async ({ admin, seed }, use) => { await use(new Factories(admin, seed)) },
+  // The rooms of the seeded room types are shared out between the workers (RoomPool): two tests that run at the same time never take the same room.
+  data: async ({ admin, seed }, use, testInfo) => { await use(new Factories(admin, seed, { index: testInfo.parallelIndex, of: testInfo.config.workers })) },
   apiAs: async ({ seed }, use) => {
     await use(async (user) => ApiClient.login(seed.users[user].email, seed.users[user].password))
   },

@@ -24,13 +24,31 @@ export interface Reservation { id: number; confirmation_number: string; version:
 export interface CheckedIn { reservation: Reservation; stay: { id: number; stay_number: string; version: number }; folio: { id: number; folio_number: string }; room: { id: number; number: string }; guest: Guest }
 
 /**
+ * The share of the rooms a worker may take: a room belongs to the worker whose parallelIndex is its id modulo the number of workers. Playwright gives
+ * each worker that runs at the same time its own parallelIndex (0 to workers - 1, kept by a worker that replaces a failed one), and a worker runs one
+ * test at a time, so two tests that run at the same time never take the same room. Without a pool (the docs world, run alone) every room is in it.
+ */
+export interface RoomPool { index: number; of: number }
+
+/**
  * Makes the data a test starts from, through the API, as the administrator. Each call makes new rows with unique names;
- * nothing here is shared between tests, so the specs run in parallel.
+ * nothing here is shared between tests, so the specs run in parallel. Rooms come from the worker's RoomPool.
  */
 export class Factories {
   readonly P: string
-  constructor(readonly api: ApiClient, readonly seed: SeedState) {
+  constructor(readonly api: ApiClient, readonly seed: SeedState, readonly pool?: RoomPool) {
     this.P = `/properties/${seed.propertyId}`
+  }
+
+  /** Whether the room is in the worker's share of the rooms. */
+  ownsRoom(roomId: number): boolean {
+    return !this.pool || this.pool.of < 2 || roomId % this.pool.of === this.pool.index
+  }
+
+  /** The rooms of the type that are free for the nights and in the worker's share. */
+  async freeRooms(roomTypeId: number, arrival: string, departure: string): Promise<{ room_id: number; room_number: string; housekeeping_status: string }[]> {
+    const free = (await this.api.get<{ data: { room_id: number; room_number: string; housekeeping_status: string }[] }>(`${this.P}/availability/rooms`, { room_type_id: roomTypeId, arrival, departure })).data
+    return free.filter((r) => this.ownsRoom(r.room_id))
   }
 
   async businessDate(): Promise<string> {
@@ -52,10 +70,10 @@ export class Factories {
     return found
   }
 
-  /** A free room of the type for the nights, made clean (ready for a check-in). Picked at random so parallel tests rarely meet. */
+  /** A free room of the type for the nights from the worker's share (no test running at the same time takes it), made clean (ready for a check-in). */
   async freeRoom(roomTypeId: number, arrival: string, departure: string): Promise<{ id: number; number: string }> {
-    const free = (await this.api.get<{ data: { room_id: number; room_number: string; housekeeping_status: string }[] }>(`${this.P}/availability/rooms`, { room_type_id: roomTypeId, arrival, departure })).data
-    if (!free.length) throw new Error(`no free room of type ${roomTypeId} for ${arrival}..${departure}`)
+    const free = await this.freeRooms(roomTypeId, arrival, departure)
+    if (!free.length) throw new Error(`no free room of type ${roomTypeId} for ${arrival}..${departure} in the share of worker ${this.pool?.index ?? 0} of ${this.pool?.of ?? 1}`)
     const r = free[randomInt(free.length)]!
     await this.makeClean(r.room_id, r.housekeeping_status)
     return { id: r.room_id, number: r.room_number }
@@ -84,12 +102,12 @@ export class Factories {
     return { id: room.id, number }
   }
 
-  /** The room type with the most free rooms for the nights (so a test does not fail on a full type). */
+  /** The room type with the most free rooms for the nights in the worker's share (so a test does not fail on a full type). */
   async roomTypeWithSpace(arrival: string, departure: string): Promise<number> {
     let best = this.seed.roomTypes[0]!.id
     let most = -1
     for (const t of this.seed.roomTypes) {
-      const n = (await this.api.get<{ data: unknown[] }>(`${this.P}/availability/rooms`, { room_type_id: t.id, arrival, departure })).data.length
+      const n = (await this.freeRooms(t.id, arrival, departure)).length
       if (n > most) { most = n; best = t.id }
     }
     return best

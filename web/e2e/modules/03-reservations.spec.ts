@@ -75,13 +75,15 @@ test.describe('Reservasi', () => {
     const arrival = addDays(await data.businessDate(), 4)
     const res = await data.reservation({ arrival, assignRoom: false })
     const line = res.rooms[0]!
+    // a room of the worker's share (no parallel test takes it), not the first room the picker offers
+    const room = await data.freeRoom(line.room_type_id, res.arrival_date, res.departure_date)
     await loginAs('frontdesk', `/reservations/${res.id}`)
     await page.getByTestId(`assign-${line.id}`).click()
     const form = page.getByTestId(`assign-form-${line.id}`)
     await expect(form).toBeVisible()
     await form.getByTestId('pick-room').click()
-    await page.getByTestId('room-picker').locator('[data-testid^=room-option-]').first().click()
-    await expect.poll(async () => (await data.api.get<{ rooms: { room_id: number | null }[] }>(`${data.P}/reservations/${res.id}`)).rooms[0]?.room_id ?? null).not.toBeNull()
+    await page.getByTestId('room-picker').getByTestId(`room-option-${room.id}`).click()
+    await expect.poll(async () => (await data.api.get<{ rooms: { room_id: number | null }[] }>(`${data.P}/reservations/${res.id}`)).rooms[0]?.room_id ?? null).toBe(room.id)
     await expect(page.getByTestId(`room-number-${line.id}`)).toBeVisible()
   })
 
