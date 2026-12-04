@@ -29,10 +29,12 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sync"
 	"testing"
 	"time"
@@ -42,6 +44,7 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 
+	"kamarapms/internal/platform/clock"
 	"kamarapms/internal/platform/config"
 	"kamarapms/internal/platform/db"
 	"kamarapms/internal/platform/migrate"
@@ -56,6 +59,7 @@ var (
 	container testcontainers.Container
 	dropDB    func() // removes the temporary database in external-server mode
 	setupErr  error
+	setupTook time.Duration // how long the setup ran, said with its error
 )
 
 func setup() {
@@ -169,11 +173,35 @@ func Pool(t testing.TB) *pgxpool.Pool {
 	if testing.Short() {
 		t.Skip("database test skipped in -short mode")
 	}
-	once.Do(setup)
+	once.Do(func() { prepare(setup) })
 	if setupErr != nil {
-		t.Fatal(setupErr)
+		setupFailed(t, setupErr, setupTook)
 	}
 	return pool
+}
+
+// prepare runs the setup once for the binary and keeps what went wrong: its error, a panic (sync.Once marks a panicking setup as done, so without
+// this every test after the first would find no pool and fail in no time without the cause), or an end without a database.
+func prepare(run func()) {
+	start := clock.System{}.Now()
+	defer func() {
+		if r := recover(); r != nil {
+			setupErr = fmt.Errorf("dbtest: setup panicked: %v\n%s", r, debug.Stack())
+		}
+		if setupErr == nil && pool == nil {
+			setupErr = errors.New("dbtest: setup ended without a database and without an error")
+		}
+		setupTook = clock.System{}.Now().Sub(start)
+	}()
+	run()
+}
+
+// setupFailed ends a test whose database could not be prepared with the error of the setup itself. The setup runs once, at the first test of the
+// binary: every later test fails at once, and says why.
+func setupFailed(t testing.TB, err error, took time.Duration) {
+	t.Helper()
+	t.Fatalf("dbtest: the database of this test binary could not be prepared, so every database test of the package fails with this same error (the setup ran once, at its first test, for %s):\n%v",
+		took.Round(10*time.Millisecond), err)
 }
 
 // Reset empties every application table (keeping the migration history) so a
