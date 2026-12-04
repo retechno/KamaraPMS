@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto'
 import { expect, type Locator, type Page } from 'playwright/test'
 import { addDays, type Factories } from '../support/factories'
-import { TENANT, USER_PASSWORD } from '../support/env'
+import { ADMIN, TENANT, USER_PASSWORD } from '../support/env'
 import { tx } from '../support/i18n'
 import { type SeedState, type UserKey } from '../support/state'
 import { chooseRoomType, pickCombo, pickFirstReadyRoom, setDate } from '../support/ui'
@@ -2909,12 +2909,34 @@ async function checkOutDepartures(page: Page, data: Factories): Promise<void> {
     console.warn(`[docs] the check-out of stay ${stayId} is not offered on the screen (${reason}): tried through the API`)
     await page.keyboard.press('Escape')
     const st = await data.stay(stayId)
-    for (const f of st.folios) await data.settle(f.id).catch(() => undefined)
+    for (const f of st.folios) {
+      await data.settle(f.id).catch(() => undefined)
+      await refundCredit(data, f.id)
+    }
     await data.api.post(`${data.P}/stays/${stayId}/check-out`, { version: st.stay.version, confirm_early_departure: true })
       .catch((e: unknown) => console.warn(`[docs] the check-out of stay ${stayId} was refused: ${e instanceof Error ? e.message : String(e)}`))
     await page.getByTestId('refresh').click()
     await expect(page.getByTestId('refresh')).toBeEnabled()
   }
+}
+
+/**
+ * A folio left in credit (a card deposit above the bill) is refunded in cash, the only refund method of the hotel of the pictures: from a drawer
+ * the administrator opens for it and closes again (an open shift would hold the night audit), approved by the administrator.
+ */
+async function refundCredit(data: Factories, folioId: number): Promise<void> {
+  const f = await data.api.get<{ balance: string; items?: { payment_id: number | null; credit: string }[] }>(`${data.P}/folios/${folioId}`)
+  const credit = -Number(f.balance)
+  if (!(credit > 0)) return
+  const paid = (f.items ?? []).filter((i) => i.payment_id && Number(i.credit) >= credit)
+  const last = paid.at(-1)
+  if (!last?.payment_id) return
+  await data.openShift(data.api, 'FO9')
+  await data.api.post(`${data.P}/payments/${last.payment_id}/refunds`, {
+    amount: String(credit), payment_method: 'CASH', reference_number: 'Diserahkan tunai ke tamu', reason: 'Kelebihan deposit kartu dikembalikan saat check-out',
+    approval: { email: ADMIN.email, password: ADMIN.password },
+  }).catch((e: unknown) => console.warn(`[docs] the credit of folio ${folioId} was not refunded: ${e instanceof Error ? e.message : String(e)}`))
+  await data.closeShift(data.api)
 }
 
 /** Step 5 of the page: the shifts still open are closed with the cash they expect (closing another cashier's shift is not offered on the screen). */
