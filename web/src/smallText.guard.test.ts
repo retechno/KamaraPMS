@@ -17,13 +17,19 @@ function sources(dir: string): string[] {
   })
 }
 
+// One test per file (as PageHeader.slots): a single test that read every source went past the time limit of a test when the whole suite ran beside
+// it (docs/user-guide/_laporan.md section 9); a file takes a few milliseconds.
+const files = sources(root).map((f) => [relative(root, f).split(sep).join('/'), f] as const)
+
 describe('the smallest text', () => {
-  it('is 12 px, but on the aria-hidden axes of a chart', () => {
-    const found = new Set<string>()
-    for (const file of sources(root)) {
-      if (/text-\[1[01]px\]/.test(readFileSync(file, 'utf8'))) found.add(relative(root, file).split(sep).join('/'))
-    }
-    expect([...found].sort()).toEqual([...AXES].sort())
+  it('reads every source, and every axis of the list is one of them', () => {
+    expect(files.length).toBeGreaterThan(100)
+    const names = new Set(files.map(([name]) => name))
+    expect([...AXES].filter((file) => !names.has(file))).toEqual([])
+  })
+
+  it.each(files)('is 12 px in %s, but on the aria-hidden axes of a chart', (name, file) => {
+    expect(/text-\[1[01]px\]/.test(readFileSync(file, 'utf8')), AXES.has(name) ? `${name} is an axis of the list and keeps its small text` : `${name} has text below 12 px`).toBe(AXES.has(name))
   })
 
   it('keeps the small text of the axes aria-hidden', () => {

@@ -68,23 +68,25 @@ describe('statusMap', () => {
       expect(f.dot).toMatch(/^bg-status-/)
     }
   })
+})
 
-  it('is not bypassed by a view that gives a status the default (teal) badge', () => {
-    const root = path.resolve(__dirname, '../..')
+// The views and components, one test per file (as PageHeader.slots): a single test that read them all went past its time limit when the whole
+// suite ran beside it (docs/user-guide/_laporan.md section 9); a file takes a few milliseconds.
+const root = path.resolve(__dirname, '../..')
+const vueFiles = (dir: string): string[] =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? vueFiles(path.join(dir, e.name)) : e.name.endsWith('.vue') ? [path.join(dir, e.name)] : []))
+const files = [...vueFiles(path.join(root, 'views')), ...vueFiles(path.join(root, 'components'))].map((f) => [path.relative(root, f).replaceAll('\\', '/'), f] as const)
+
+describe('statusMap is not bypassed', () => {
+  it('reads the views and the components', () => {
+    expect(files.length).toBeGreaterThan(100)
+  })
+
+  it.each(files)('by %s giving a status the default (teal) badge', (name, file) => {
     const hits: string[] = []
-    const walk = (dir: string): void => {
-      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-        const p = path.join(dir, e.name)
-        if (e.isDirectory()) walk(p)
-        else if (e.name.endsWith('.vue')) {
-          for (const [i, line] of fs.readFileSync(p, 'utf8').split('\n').entries()) {
-            if (/<Badge\b/.test(line) && /variant="default"|'default'/.test(line)) hits.push(`${path.relative(root, p)}:${i + 1}`)
-          }
-        }
-      }
+    for (const [i, line] of fs.readFileSync(file, 'utf8').split('\n').entries()) {
+      if (/<Badge\b/.test(line) && /variant="default"|'default'/.test(line)) hits.push(`${name}:${i + 1}`)
     }
-    walk(path.join(root, 'views'))
-    walk(path.join(root, 'components'))
     expect(hits).toEqual([])
   })
 })

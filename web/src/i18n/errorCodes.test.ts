@@ -25,20 +25,34 @@ const HELPER = /\b(?:notFound|invalidCode|sessionError|refuse)\("([A-Z][A-Z0-9_]
 const CODE_VARIABLE = /\bcode(?:, \w+)? :?= "([A-Z][A-Z0-9_]+)"/g
 const PASSES_CODE_VARIABLE = /apperr\.(?:New\(\w+\.\w+, |BadRequest\(|Unauthorized\(|Forbidden\(|NotFound\(|Conflict\(|Unavailable\(|Gone\(|Busy\()code,/
 
-describe('error codes', () => {
-  it('every code the backend can answer with has a text in both languages', () => {
-    const root = resolve(__dirname, '../../../internal')
-    const codes = new Set<string>()
-    for (const file of goFiles(root)) {
-      const text = readFileSync(file, 'utf8')
-      for (const re of [CONSTRUCTOR, CONSTRAINT_MAP, HELPER, ...(PASSES_CODE_VARIABLE.test(text) ? [CODE_VARIABLE] : [])]) {
-        for (const m of text.matchAll(re)) codes.add(m[1]!)
-      }
+/** The codes the Go files of a directory (and below) can answer with. */
+function codesOf(dir: string): Set<string> {
+  const codes = new Set<string>()
+  for (const file of goFiles(dir)) {
+    const text = readFileSync(file, 'utf8')
+    for (const re of [CONSTRUCTOR, CONSTRAINT_MAP, HELPER, ...(PASSES_CODE_VARIABLE.test(text) ? [CODE_VARIABLE] : [])]) {
+      for (const m of text.matchAll(re)) codes.add(m[1]!)
     }
-    expect(codes.size).toBeGreaterThan(100) // the scan found the backend
-    const missing = (messages: { errors: Record<string, string> }) => [...codes].filter((c) => !(c in messages.errors)).sort()
+  }
+  return codes
+}
+
+// One test per module of the backend (as PageHeader.slots): a single test that read every Go file needed its own 30 s limit and was slow when
+// the whole suite ran beside it (docs/user-guide/_laporan.md section 9); a module takes a few milliseconds.
+const root = resolve(__dirname, '../../../internal')
+const modules = readdirSync(root).filter((name) => statSync(join(root, name)).isDirectory())
+const missing = (codes: Set<string>, messages: { errors: Record<string, string> }) => [...codes].filter((c) => !(c in messages.errors)).sort()
+
+describe('error codes', () => {
+  it('finds the backend: its modules, and more than 100 codes in them', () => {
+    expect(modules.length).toBeGreaterThan(20)
+    expect(modules).toContain('platform') // the constraint map (platform/db/errors.go) is read with the rest of platform
+    expect(codesOf(join(root, 'folios')).size + codesOf(join(root, 'reservations')).size).toBeGreaterThan(20)
+  })
+
+  it.each(modules)('every code that internal/%s can answer with has a text in both languages', (name) => {
+    const codes = codesOf(join(root, name))
     // a new error code needs its sentences in locales/en.ts and locales/id.ts (namespace `errors`)
-    expect({ en: missing(en), id: missing(id) }).toEqual({ en: [], id: [] })
-    // it reads every Go file of the backend: slow when the whole suite runs at once
-  }, 30_000)
+    expect({ en: missing(codes, en), id: missing(codes, id) }).toEqual({ en: [], id: [] })
+  })
 })
