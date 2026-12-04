@@ -41,7 +41,7 @@
 ### Mencocokkan tagihan pemasok
 
 8. Buka **Persediaan → Draf tagihan**. Centang penerimaan yang ada di faktur (semuanya dari satu pemasok), lalu klik **Tagih yang dipilih ({n})**. Untuk satu penerimaan, cukup klik nomornya.
-9. Isi **Nomor faktur** (misalnya `INV/SS/1124/118`), **Tanggal faktur**, dan **Jatuh tempo** (kosong: menurut termin pemasok). Di setiap baris, sesuaikan **Jumlah faktur**, **Harga faktur**, dan **PPN** dengan faktur. Untuk ongkos kirim atau biaya lain, klik **Tambah biaya (ongkos kirim, lain-lain)**.
+9. Isi **Nomor faktur** (misalnya `INV/SS/1204/118`), **Tanggal faktur**, dan **Jatuh tempo** (kosong: menurut termin pemasok). Di setiap baris, sesuaikan **Jumlah faktur**, **Harga faktur**, dan **PPN** dengan faktur. Untuk ongkos kirim atau biaya lain, klik **Tambah biaya (ongkos kirim, lain-lain)**.
 
    ![Halaman pencocokan tagihan](../screenshots/inventaris-tagihan-09.png)
 
