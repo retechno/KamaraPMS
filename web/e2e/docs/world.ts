@@ -98,7 +98,7 @@ const PEOPLE = {
 type Person = keyof typeof PEOPLE
 
 /** The companies of yesterday (terms 0: what they owe is due the day it is invoiced). */
-const DEBTOR = { code: 'NDEO', name: 'CV Nusa Dua Event Organizer', contact_name: 'Ibu Ratna Dewi', email: 'keuangan@nusaduaevent.example', phone: '+62 361 771 200' }
+const DEBTOR = { code: 'NDEO', name: 'CV Nusa Dua Event Organizer', contact_name: 'Bapak Komang Arsana', email: 'keuangan@nusaduaevent.example', phone: '+62 361 771 200' }
 const PREPAID = { code: 'TMK', name: 'PT Tirta Mas Konsultan', contact_name: 'Bapak Gede Suarjana', email: 'ap@tirtamas.example', phone: '+62 361 234 567' }
 
 /** The platform operator of the console pictures and the tenant shown there (made with pms-admin, as the guide says: there is no screen for operators). */

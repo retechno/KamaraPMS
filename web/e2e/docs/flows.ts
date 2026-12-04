@@ -1673,7 +1673,7 @@ export async function flowInvoice(page: Page, loginAs: LoginAs, data: Factories,
   // the pictures of the next chapters keep their balances.
   const rf = page.getByTestId('receipt-form')
   await rf.locator('input[name=amount]').fill('200000')
-  await rf.locator('input[name=reference]').fill('TRF-SWB-1201')
+  await rf.locator('input[name=reference]').fill(`TRF-SWB-${w.businessDate.slice(5, 7)}${w.businessDate.slice(8, 10)}-2`)
   await expect(rf.getByTestId('allocations')).toContainText(inv)
   await shot(rf, 'piutang-penerimaan-03')
   await rf.locator('input[name=amount]').fill('')
