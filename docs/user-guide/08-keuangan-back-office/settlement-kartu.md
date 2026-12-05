@@ -30,15 +30,13 @@ Pembayaran kartu, e-wallet, dan QRIS dari tamu ditampung di akun penampung sampa
 
 3. Klik **Tambah aturan**. Muncul "Aturan ditambahkan.".
 
-   ![Kartu Aturan fee](../screenshots/kartu-aturan-03.png)
-
 ### Mencatat settlement
 
 4. Buka halaman rekonsiliasi rekening koran yang memuat pencairan. Centang satu baris uang masuk dari acquirer, lalu klik **Selesaikan pembayaran kartu atau dompet digital…**.
 5. Pilih **Pembayaran** (**Kartu**, **Dompet digital dan lainnya**, atau **QRIS**), lalu klik **Sarankan pembayarannya**. Pembayaran yang paling pas dicentang otomatis. Sesuaikan centangnya dengan laporan acquirer.
 6. Periksa ringkasannya: "Pembayaran {kotor} · dibayarkan {bersih} · komisi {jumlah}". Ubah **PPN dalam potongan** kalau acquirer menunjukkan angka lain. Pilih **Akun komisi**, lalu isi **Departemen** dan **Keterangan** kalau perlu.
 
-   <!-- SCREENSHOT: formulir Selesaikan pembayaran kartu pada halaman rekonsiliasi (butuh pembayaran kartu dari hari yang sudah ditutup dan baris pencairan di rekening koran) -->
+   ![Formulir Selesaikan pembayaran kartu dengan enam pembayaran kartu yang dicentang](../screenshots/kartu-settle-06.png)
 
 7. Klik **Selesaikan dan cocokkan**. Muncul "Baris {n} diselesaikan.". Settlement tercatat di kartu **Settlement yang dibuat**.
 
@@ -52,7 +50,7 @@ Kalau settlement dicatat dengan pembayaran, komisi, atau PPN yang keliru, batalk
 11. Muncul "Settlement {nomor} dibatalkan: pembayarannya menunggu di-settle lagi.". Status settlement menjadi **Dibatalkan**, dengan nomor jurnal pembaliknya dan alasannya.
 12. Catat ulang settlement yang benar dengan langkah 4 sampai 7.
 
-    <!-- SCREENSHOT: kartu Settlement yang dibuat dengan tombol Void settlement dan settlement yang Dibatalkan (butuh settlement yang sudah dicatat; data contoh panduan belum punya settlement) -->
+    ![Kartu Settlement yang dibuat dengan settlement yang Dibatalkan dan settlement penggantinya](../screenshots/kartu-void-11.png)
 
 Di halaman rekonsiliasi, pencocokan baris pencairan dari settlement yang masih berlaku tidak bisa dilepas dengan **batalkan**. Tautannya menjadi **void settlement**, yang membuka **Bank → Settlement kartu**.
 

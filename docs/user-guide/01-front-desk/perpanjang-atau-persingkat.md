@@ -18,7 +18,7 @@ Tamu yang pulang **hari ini** sebelum tanggal keberangkatannya cukup di-check-ou
 
    ![Kotak Ubah keberangkatan](../screenshots/frontdesk-perpanjang-03.png)
 
-4. Klik **Simpan**. Muncul pesan "Keberangkatan sekarang …" dengan tanggal yang baru, misalnya "Keberangkatan sekarang 26 Nov 2026.".
+4. Klik **Simpan**. Muncul pesan "Keberangkatan sekarang …" dengan tanggal yang baru, misalnya "Keberangkatan sekarang 6 Des 2026.".
 
    ![Pesan keberangkatan baru](../screenshots/frontdesk-perpanjang-04.png)
 

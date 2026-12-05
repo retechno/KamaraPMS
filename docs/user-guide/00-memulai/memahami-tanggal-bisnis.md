@@ -20,7 +20,7 @@ Contohnya, tanggal bisnis 24 Nov 2026. Seorang tamu check-out pukul 01.30 dini h
    |---|---|
    | **Audit malam nanti** | Belum waktunya menutup hari. Hari baru bisa ditutup mulai jam yang diatur di properti (**Jam paling awal audit malam**). |
    | **Audit malam · memeriksa** | KamaraPMS sedang memeriksa apa saja yang masih harus diselesaikan. |
-   | **Audit malam · 2 tertunda** | Ada hal yang harus diselesaikan dulu sebelum hari bisa ditutup, dalam contoh ini dua. Klik tanggalnya untuk membuka **Audit malam** dan melihat daftarnya. |
+   | **Audit malam · 3 tertunda** | Ada hal yang harus diselesaikan dulu sebelum hari bisa ditutup, dalam contoh ini tiga. Klik tanggalnya untuk membuka **Audit malam** dan melihat daftarnya. |
    | **Audit malam siap** | Hari bisa ditutup sekarang. |
    | **Audit malam terlambat** | Audit malam tertinggal lebih dari satu hari. Semua staf juga melihat pita peringatan di atas halaman. |
 

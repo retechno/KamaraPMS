@@ -25,7 +25,7 @@
 ## Hasilnya
 
 - Di halaman **Menginap** muncul pesan "Dipindah ke kamar 206; kamar lama sekarang kotor." (dengan nomor kamar barunya).
-- Kartu **Kamar** mencatat kedua kamar, misalnya "Kamar 105 mulai 23 Nov 2026 sampai 24 Nov 2026" dan "Kamar 206 mulai 24 Nov 2026 (saat ini)".
+- Kartu **Kamar** mencatat kedua kamar, misalnya "Kamar 105 mulai 3 Des 2026 sampai 4 Des 2026" dan "Kamar 206 mulai 4 Des 2026 (saat ini)".
 - Kamar lama otomatis berstatus **Kotor**, supaya dibersihkan housekeeping.
 - Biaya kamar malam ini dan seterusnya mengikuti kamar baru.
 

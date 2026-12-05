@@ -24,7 +24,7 @@
    ![Paket amenities otomatis](../screenshots/inventaris-amenities-03.png)
 
 4. Klik **Simpan paket**. Muncul "Paket disimpan sebagai versi {version}.". Perubahan berlaku mulai tutup hari berikutnya.
-5. Periksa kotak di samping. **Malam ini** menunjukkan perkiraan kebutuhan malam ini ("{rooms} kamar, {guests} tamu, sekitar …") dan barang yang stoknya kurang. **Tutup hari terakhir** berisi dokumen amenities yang sudah dibuat, misalnya `AMN-20261124`.
+5. Periksa kotak di samping. **Malam ini** menunjukkan perkiraan kebutuhan malam ini ("{rooms} kamar, {guests} tamu, sekitar …") dan barang yang stoknya kurang. **Tutup hari terakhir** berisi dokumen amenities yang sudah dibuat, misalnya `AMN-20261203`.
 6. Klik nomor dokumen untuk membuka **Amenities {tanggal}**: jumlah kamar terisi dan tamu, biaya amenities per kamar, barang yang dipakai, rincian per tipe kamar (**Lihat daftar kamar**), dan **Jurnal tutup hari**.
 
    ![Dokumen amenities satu malam](../screenshots/inventaris-amenities-06.png)

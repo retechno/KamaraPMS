@@ -31,7 +31,7 @@
    | Catatan untuk surat | Tidak | Misalnya `Mohon konfirmasi jadwal pembayaran`. |
    | Invoice di surat | Ya | Semua invoice yang lewat jatuh tempo tercentang. Hapus centang yang tidak perlu. |
 
-   <!-- SCREENSHOT: formulir Surat peringatan untuk satu perusahaan (butuh invoice yang sudah lewat jatuh tempo; hotel contoh belum punya) -->
+   ![Formulir Surat peringatan untuk CV Nusa Dua Event Organizer](../screenshots/piutang-peringatan-05.png)
 
 6. Klik **Catat dan cetak**. Muncul "Surat peringatan {nomor} tercatat.", dan PDF suratnya terbuka di tab baru. Kirim surat itu ke perusahaan.
 

@@ -25,11 +25,11 @@
 4. **Kedatangan yang belum selesai:** check-in tamu yang sudah tiba lewat **Kedatangan**, atau tandai yang tidak datang. Lihat [Menandai tamu tidak datang](menandai-no-show.md).
 5. **Biaya kamar** dan **Shift kasir:** cari pesannya di tabel di bawah, lalu kerjakan yang tertulis di kolom **Yang dilakukan**.
 
-   <!-- SCREENSHOT: kotak merah di langkah 4 Biaya kamar (malam yang gagal dibebankan, temuan persediaan, atau akuntansi belum siap) dan daftar shift terbuka di langkah 5; tidak terjadi di hotel contoh -->
+   ![Kotak merah temuan persediaan di langkah 4 Biaya kamar, shift kasir yang masih terbuka di langkah 5, dan kartu Peringatan](../screenshots/auditmalam-penghalang-05.png)
 
 6. Baca kartu **Peringatan (tidak menghentikan audit malam)**. Peringatan boleh ditinggal untuk besok, tetapi sebaiknya dicatat.
 
-   <!-- SCREENSHOT: kartu Peringatan (tidak menghentikan audit malam) di halaman Audit malam; hotel contoh tidak punya peringatan -->
+   Gambar pada langkah 5 juga menunjukkan kartu ini, di bagian bawahnya.
 
 7. Klik **Muat ulang**. Kalau tanda di samping judul menjadi **Siap dijalankan**, lanjutkan ke [Menjalankan audit malam](menjalankan-audit-malam.md).
 

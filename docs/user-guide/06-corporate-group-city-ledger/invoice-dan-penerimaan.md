@@ -36,18 +36,14 @@
    | Metode | Ya | **Transfer bank** (bawaan), **Tunai**, **Kartu**, **Lainnya**, atau **QRIS**. Tunai butuh shift kasir yang terbuka. |
    | Referensi | Tidak | Misalnya nomor bukti transfer `TRF-SWB-1124`. |
 
-   ![Formulir Pembayaran untuk invoice](../screenshots/piutang-invoice-07.png)
-
 8. Klik **Catat pembayaran**. Muncul "Pembayaran dicatat untuk invoice {nomor}.".
 9. Periksa kolom **Dibayar**, **Sisa**, dan **Status** invoice: **Belum dibayar**, **Dibayar sebagian**, atau **Lunas**.
-
-   ![Daftar invoice setelah pembayaran sebagian](../screenshots/piutang-invoice-09.png)
 
 ### Mencatat pembayaran untuk beberapa invoice
 
 Pakai kartu **Catat pembayaran dari perusahaan** untuk satu transfer yang melunasi beberapa invoice, atau yang lebih besar dari tagihannya.
 
-10. Di kartu **Catat pembayaran dari perusahaan**, isi **Jumlah**, **Metode**, dan **Referensi**, misalnya `200000`, **Transfer bank**, dan `TRF-SWB-1201`.
+10. Di kartu **Catat pembayaran dari perusahaan**, isi **Jumlah**, **Metode**, dan **Referensi**, misalnya `200000`, **Transfer bank**, dan `TRF-SWB-1204-2`.
 11. Tabel **Invoice yang dibayar** menampilkan invoice perusahaan yang belum lunas, dari yang tertua, dengan **Sisa** tagihannya. Kolom **Dibayar sekarang** terisi otomatis dari invoice tertua sampai jumlahnya habis.
 
     ![Catat pembayaran dari perusahaan dengan invoice yang dibayar](../screenshots/piutang-penerimaan-03.png)
@@ -64,7 +60,7 @@ Pakai langkah ini kalau penerimaan sudah dicatat tetapi belum (atau belum seluru
 16. Klik **Alokasikan** pada baris penerimaan itu. Tombol hanya muncul kalau perusahaan punya invoice yang belum lunas.
 17. Kartu **Alokasikan penerimaan {nomor}** muncul di bagian bawah halaman. Tabel **Invoice yang dibayar** terisi dari invoice tertua sampai sisa penerimaan habis. Ubah angka **Dibayar sekarang** kalau perusahaan menyebut invoice lain, sama seperti saat mencatat penerimaan.
 
-    <!-- SCREENSHOT: kartu Alokasikan penerimaan dengan tabel Invoice yang dibayar (butuh penerimaan dari hari yang sudah ditutup dengan sisa yang belum dialokasikan, dan invoice yang belum lunas; data contoh panduan belum punya) -->
+    Gambar pada langkah 21 menunjukkan kartu ini di bawah **Rekening koran**.
 
 18. Klik **Alokasikan**. Muncul "Penerimaan {nomor} sekarang membayar {invoice}.". Invoice yang dibayar penuh menjadi **Lunas** dan hilang dari **Invoice jatuh tempo**.
 
@@ -78,7 +74,7 @@ Kalau penerimaan dialokasikan ke invoice yang salah, lepas alokasinya, lalu alok
 20. Klik **Lepas** pada alokasi yang salah. Isi **Alasan** di kartu **Lepas alokasi ke {nomor}** yang muncul di bagian bawah halaman, lalu klik **Lanjutkan**.
 21. Mintalah persetujuan untuk jumlah alokasi itu, sama seperti membatalkan penerimaan. Muncul "Alokasi dilepas: invoice kembali terutang sebesar itu, dan jumlahnya kembali ke sisa penerimaan.".
 
-    <!-- SCREENSHOT: daftar alokasi di bawah penerimaan dengan tombol Lepas, dan alokasi yang dilepas dicoret dengan tanggal dan alasannya (butuh penerimaan yang sudah dialokasikan; data contoh panduan belum punya) -->
+    ![Rekening koran dengan alokasi yang dilepas dicoret, dan kartu Alokasikan penerimaan untuk sisanya](../screenshots/piutang-alokasi-21.png)
 
 Alokasi yang dilepas tetap tampil dicoret, dengan tanggal dan alasannya. Invoice kembali **Belum dibayar** atau **Dibayar sebagian**, dan bisa masuk lagi ke **Invoice jatuh tempo**. Sisa penerimaan bertambah sebesar alokasi itu. Pelepasan juga tidak membuat jurnal. Alokasi bisa dilepas kapan saja, selama penerimaannya belum dibatalkan dan invoicenya belum di-void.
 

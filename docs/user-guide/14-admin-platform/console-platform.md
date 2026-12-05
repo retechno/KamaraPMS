@@ -44,14 +44,14 @@ Console terpisah dari aplikasi hotel: sesi masuknya sendiri, menunya sendiri (**
 
 7. Klik **Buka** pada sebuah penyewa untuk membuka halamannya: kartu **Langganan**, **Kuota & pemakaian**, **Modul dalam paket**, **Invoice**, **Admin penyewa** (dengan waktu terakhir masuk), dan **Aktivitas langganan**. Kalimat di atas kartu memberi tahu keadaannya, misalnya "Masa percobaan berakhir {tanggal} ({n} hari lagi).".
 
-   <!-- SCREENSHOT: halaman satu penyewa: tombol Ubah langganan / Terbitkan invoice / Tangguhkan, kalimat keadaan, dan kartu Langganan, Kuota & pemakaian, Invoice -->
+   ![Halaman penyewa PT Segara Resort dengan kartu Langganan, Kuota & pemakaian, dan Invoice](../screenshots/platform-penyewa-07.png)
 
 ### Langganan dan invoice
 
 8. **Ubah langganan**: klik **Ubah langganan**. Ubah **Paket**, **Status** (**Aktif** atau **Percobaan**), **Dibayar sampai** (atau centang **Tanpa tanggal berakhir**), **Hari tenggang** (0 sampai 90), dan **Kuota khusus penyewa** untuk **Properti**, **Kamar**, dan **Pengguna** (kosong berarti ikut paket). Klik **Simpan**. Tanpa invoice, perubahan langsung berlaku.
 9. **Terbitkan invoice**: klik **Terbitkan invoice**. Pilih **Paket ditagih**, isi **Jumlah periode** (1 sampai 36), periksa **Periode (otomatis)** dan **Nomor berikutnya**, ubah **Jumlah** kalau ada diskon, isi **Jatuh tempo** dan **Catatan (opsional)**, lalu klik **Terbitkan**. Untuk naik ke paket berbayar, terbitkan invoice dengan paket baru: paketnya berganti saat invoice dibayar.
 
-   <!-- SCREENSHOT: jendela Terbitkan invoice dengan Periode (otomatis), Nomor berikutnya, dan Jumlah -->
+   ![Jendela Terbitkan invoice dengan Periode (otomatis), Nomor berikutnya, dan Jumlah](../screenshots/platform-invoice-09.png)
 
 10. **Catat pembayaran**: setelah uang diterima, klik **Catat bayar** pada invoice (atau **Catat pembayaran** di kalimat atas halaman). Isi **Tanggal bayar** dan **Referensi** (misalnya nomor transfer), periksa kotak **Setelah disimpan**, lalu klik **Catat pembayaran**. Langganan langsung diperpanjang, dan banner masa tenggang di hotel hilang.
 11. **Batalkan invoice**: untuk invoice yang salah, klik **Batalkan**, isi **Alasan**, lalu klik **Batalkan invoice**.
