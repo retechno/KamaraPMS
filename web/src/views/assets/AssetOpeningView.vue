@@ -215,7 +215,8 @@ const canImport = computed(() => !!result.value && result.value.valid && result.
         <FormField :label="t('assets.opening.paste')" :error="csvError"><template #default="{ id }"><textarea :id="id" v-model="csv" name="csv" rows="5" class="w-full rounded-md border border-input bg-background p-2 font-mono text-xs" data-testid="csv-text" /></template></FormField>
       </template>
       <form v-else ref="singleForm" novalidate class="flex flex-col gap-3" data-testid="single-form" @submit.prevent="guardForm($event, datesRow) && run(true)">
-        <div class="grid gap-x-3 gap-y-7 sm:grid-cols-3">
+        <!-- pb-5: the weekday under a date of the last row floats (no hint here) and must not touch "Kolom lain" below -->
+        <div class="grid gap-x-3 gap-y-7 pb-5 sm:grid-cols-3">
           <FormField :label="t('assets.asset.name')" required><template #default="{ id }"><Input :id="id" v-model="row.name" name="name" maxlength="150" /></template></FormField>
           <FormField :label="t('assets.col.category')" required>
             <template #default="{ id }"><NativeSelect :id="id" v-model="row.category" name="category"><option value="">–</option><option v-for="c in categories" :key="c.id" :value="c.code">{{ c.code }} · {{ c.name }}</option></NativeSelect></template>

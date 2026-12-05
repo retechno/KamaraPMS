@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { CalendarDays } from 'lucide-vue-next'
-import { computed, onMounted, ref, useAttrs, useId, watch, type HTMLAttributes } from 'vue'
+import { computed, inject, onMounted, ref, useAttrs, useId, watch, type HTMLAttributes } from 'vue'
 import { t } from '@/i18n'
+import { FIELD_HAS_NOTE } from '@/lib/formField'
 import { cn } from '@/lib/utils'
 import { addDays, formatDisplayDate, looksLikeWholeDate, maskDateInput, parseDisplayDate } from '@/utils/dates'
 import { formatDateWeekdayLong } from '@/utils/format'
@@ -20,6 +21,9 @@ import { formatDateWeekdayLong } from '@/utils/format'
  *
  * `exclusiveEnd` is for the end of a range of nights that does not include it ("until"): the line under the field then says the last night ("Last night: Thursday, 5 Nov 2026") instead of the weekday. `compact` draws no line.
  *
+ * The line under the field floats (it takes no room: a row of filters keeps its button level with the field), except in a `FormField` that draws a hint or an
+ * error under its control: there the line is in the flow, so the weekday comes first and the hint after it, one under the other, instead of on top of each other.
+ *
  * What is seen must be what is sent: the text field also carries the reason in its validity (`setCustomValidity`: a text that is not complete, a date that is
  * not on the calendar, a date outside `min` and `max`; '' when it is valid or empty). A form that is about to be sent asks `guardForm` (utils/forms.ts), which
  * stops it and puts the cursor on the first field that is not valid; the field then shows its message (the `invalid` event).
@@ -29,6 +33,9 @@ const props = defineProps<{ name?: string; min?: string; max?: string; disabled?
 const model = defineModel<string | null>()
 const emit = defineEmits<{ change: [value: string] }>()
 const attrs = useAttrs()
+// In a FormField with a hint or an error under the control, the lines of this field take their place in the flow (see above).
+const fieldHasNote = inject(FIELD_HAS_NOTE, null)
+const inFlow = computed(() => fieldHasNote?.value === true)
 
 const problemId = useId()
 const nativeEl = ref<HTMLInputElement | null>(null)
@@ -197,8 +204,8 @@ function openCalendar(): void {
         @change="onNativeChange"
       />
     </div>
-    <p v-if="message" :id="problemId" :class="cn('m-0 mt-0.5 w-full text-xs leading-tight text-destructive', compact ? 'break-words' : 'absolute left-0 top-full')" role="alert" data-slot="date-input-problem">{{ message }}</p>
-    <p v-else-if="weekday" class="absolute left-0 top-full m-0 mt-0.5 whitespace-nowrap text-xs text-muted-foreground" data-slot="date-input-weekday">{{ weekday }}</p>
-    <p v-else-if="lastNight" class="absolute left-0 top-full m-0 mt-0.5 whitespace-nowrap text-xs text-muted-foreground" data-slot="date-input-last-night">{{ lastNight }}</p>
+    <p v-if="message" :id="problemId" :class="cn('m-0 mt-0.5 w-full text-xs leading-tight text-destructive', compact || inFlow ? 'break-words' : 'absolute left-0 top-full')" role="alert" data-slot="date-input-problem">{{ message }}</p>
+    <p v-else-if="weekday" :class="cn('m-0 mt-0.5 text-xs text-muted-foreground', inFlow ? '' : 'absolute left-0 top-full whitespace-nowrap')" data-slot="date-input-weekday">{{ weekday }}</p>
+    <p v-else-if="lastNight" :class="cn('m-0 mt-0.5 text-xs text-muted-foreground', inFlow ? '' : 'absolute left-0 top-full whitespace-nowrap')" data-slot="date-input-last-night">{{ lastNight }}</p>
   </div>
 </template>

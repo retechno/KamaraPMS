@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, provide, ref, useId, watch } from 'vue'
 import { t } from '@/i18n'
 import { focusProgrammatically } from '@/lib/focus'
+import { FIELD_HAS_NOTE } from '@/lib/formField'
 
 /**
  * A label, a control, a hint and an error, tied together for assistive technology. The control comes from the slot and
@@ -29,6 +30,8 @@ watch(() => props.error, (now, before) => {
   })
 })
 const describedBy = computed(() => [props.hint ? hintId : '', props.error ? errorId : ''].filter(Boolean).join(' ') || undefined)
+// A control that floats a line under itself (the weekday of DateInput) puts it in the flow when a hint or an error follows it here: the two lines come one after the other.
+provide(FIELD_HAS_NOTE, computed(() => !!props.hint || !!props.error))
 </script>
 
 <template>

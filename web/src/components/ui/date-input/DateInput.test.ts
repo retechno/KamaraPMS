@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import { setLocale } from '@/i18n'
+import FormField from '@/components/app/FormField.vue'
 import DateInput from './DateInput.vue'
 
 const mounted: VueWrapper[] = []
@@ -321,5 +322,37 @@ describe('DateInput, what is seen is what is sent', () => {
     expect(document.body.querySelector('[data-slot=date-input-problem]')?.textContent).toBe('31/02/2026 is not on the calendar')
     mountField({ compact: true, exclusiveEnd: true }, '2026-11-03')
     expect(document.body.querySelector('[data-slot=date-input-last-night]')).toBeNull()
+  })
+
+  it('puts the weekday and the hint of a FormField one after the other, not on top of each other', () => {
+    const Host = defineComponent({
+      components: { DateInput, FormField },
+      setup: () => ({ value: ref('2026-12-04') }),
+      template: '<FormField label="Opening date" hint="Today at the property is 4 Dec 2026."><template #default="{ id }"><DateInput :id="id" v-model="value" name="opening_business_date" /></template></FormField>',
+    })
+    mounted.push(mount(Host, { attachTo: document.body }))
+    const weekday = document.body.querySelector('[data-slot=date-input-weekday]')
+    const hint = [...document.body.querySelectorAll('[data-slot=form-field] > p')].find((p) => p.textContent === 'Today at the property is 4 Dec 2026.')
+    expect(weekday?.textContent).toBe('Friday, 4 Dec 2026')
+    expect(hint).toBeDefined()
+    // both lines take their room: neither floats, and the weekday comes first
+    expect(weekday?.classList.contains('absolute')).toBe(false)
+    expect(hint?.classList.contains('absolute')).toBe(false)
+    expect(weekday!.compareDocumentPosition(hint!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // the name stays on the native field
+    expect(document.body.querySelector('input[name=opening_business_date]')?.getAttribute('type')).toBe('date')
+  })
+
+  it('still floats the weekday outside a FormField with a hint (a row of filters keeps its button level with the field)', () => {
+    mountField({}, '2026-12-04')
+    expect(document.body.querySelector('[data-slot=date-input-weekday]')?.classList.contains('absolute')).toBe(true)
+    const Host = defineComponent({
+      components: { DateInput, FormField },
+      setup: () => ({ value: ref('2026-12-04') }),
+      template: '<FormField label="Date"><template #default="{ id }"><DateInput :id="id" v-model="value" name="d2" /></template></FormField>',
+    })
+    mounted.push(mount(Host, { attachTo: document.body }))
+    const lines = document.body.querySelectorAll('[data-slot=date-input-weekday]')
+    expect(lines[1]?.classList.contains('absolute')).toBe(true)
   })
 })
